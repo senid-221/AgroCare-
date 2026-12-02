@@ -2,12 +2,13 @@
 
 import React from 'react';
 import { LogOut, Sprout } from 'lucide-react';
-import type { AppSection, Language } from '@/lib/types';
+import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface TopHeaderProps {
   dict: Dictionary;
+  role: UserRole;
   activeSection: AppSection;
   isAuthenticated: boolean;
   language: Language;
@@ -20,6 +21,7 @@ interface TopHeaderProps {
 
 export function TopHeader({
   dict,
+  role,
   activeSection,
   isAuthenticated,
   language,
@@ -29,11 +31,13 @@ export function TopHeader({
   onOpenLogin,
   onSignOut,
 }: TopHeaderProps) {
-  const navItems: Array<{ id: AppSection; label: string }> = [
-    { id: 'wizard', label: dict.nav.wizard },
-    { id: 'cases', label: dict.nav.cases },
-    { id: 'yield', label: dict.nav.yield },
-  ];
+  const navItems: Array<{ id: AppSection; label: string }> = role === 'umworozi'
+    ? [{ id: 'wizard', label: language === 'rw' ? 'Amatungo' : language === 'fr' ? 'Animaux' : 'Livestock' }]
+    : [
+        { id: 'wizard', label: dict.nav.wizard },
+        { id: 'cases', label: dict.nav.cases },
+        { id: 'yield', label: dict.nav.yield },
+      ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#00427D] bg-[#00549E] text-white shadow-xs">
