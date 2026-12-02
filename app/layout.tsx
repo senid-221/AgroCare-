@@ -28,27 +28,27 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Umusaruro AI — RAB, Farmers & Agronomists',
+  title: 'AgroCare — RAB, Farmers & Agronomists',
   description:
     'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Umusaruro',
+    title: 'AgroCare',
   },
   icons: {
     icon: '/icon.svg',
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
-    title: 'Umusaruro AI',
+    title: 'AgroCare',
     description:
       'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Umusaruro AI',
+    title: 'AgroCare',
     description:
       'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
   },
