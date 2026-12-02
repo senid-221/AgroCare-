@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import type { Language } from '@/lib/types';
+import { getSessionUser } from '@/lib/auth-server';
+import { query } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
@@ -90,12 +92,21 @@ Give a differential assessment, never claim certainty from a photo. Consider com
       image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
     });
 
-    return NextResponse.json({
+    const assessment = {
       ...parsed,
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
       animalImageDetection,
-    });
+    };
+    const user = await getSessionUser();
+    if (user) {
+      await query(
+        `INSERT INTO animal_cases (user_id, species, age, district, duration, symptoms, assessment)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)`,
+        [user.id, species, age, district, duration, JSON.stringify(symptoms), JSON.stringify(assessment)],
+      );
+    }
+    return NextResponse.json(assessment);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Animal assessment failed';
     return NextResponse.json({ error: message }, { status: 500 });
