@@ -207,7 +207,7 @@ export function LoginPortalView({
           {/* Official AgroCare wordmark shared by Sign In and Sign Up */}
           <div className="flex min-h-14 items-center">
             <img
-              src="/agrocare-logo.webp"
+              src="/agrocare-logo(1).webp"
               alt="AgroCare"
               width={240}
               height={96}
