@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
+    const clientCaseId = typeof body.id === 'string' ? body.id.slice(0, 80) : '';
     const cropId = typeof body.cropId === 'string' ? body.cropId.slice(0, 40) : '';
     const district = typeof body.district === 'string' ? body.district.trim().slice(0, 80) : '';
     const sector = typeof body.sector === 'string' ? body.sector.trim().slice(0, 80) : '';
@@ -49,16 +50,17 @@ export async function POST(request: NextRequest) {
     const diagnosis = body.diagnosis && typeof body.diagnosis === 'object' ? body.diagnosis : null;
     const ussdPayload = typeof body.ussdPayload === 'string' ? body.ussdPayload.slice(0, 2000) : '';
 
-    if (!cropId || !district || !Number.isFinite(areaAres) || areaAres <= 0 || !diagnosis) {
+    if (!clientCaseId || !cropId || !district || !Number.isFinite(areaAres) || areaAres <= 0 || !diagnosis) {
       return NextResponse.json({ error: 'Missing or invalid crop case fields.' }, { status: 400 });
     }
 
     const result = await query(
       `INSERT INTO field_cases
-        (user_id, crop_id, district, sector, farmer_name, farmer_phone, area_ares, symptom_ids, diagnosis, ussd_payload)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10)
+        (user_id, client_case_id, crop_id, district, sector, farmer_name, farmer_phone, area_ares, symptom_ids, diagnosis, ussd_payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb, $11)
+       ON CONFLICT (user_id, client_case_id) DO UPDATE SET updated_at = NOW()
        RETURNING id, created_at AS "createdAt", case_status AS "caseStatus"`,
-      [user.id, cropId, district, sector, farmerName || user.fullName, farmerPhone, areaAres,
+      [user.id, clientCaseId, cropId, district, sector, farmerName || user.fullName, farmerPhone, areaAres,
        JSON.stringify(symptoms), JSON.stringify(diagnosis), ussdPayload],
     );
     return NextResponse.json({ case: result.rows[0] }, { status: 201 });
