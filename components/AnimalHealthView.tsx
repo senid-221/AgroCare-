@@ -1,0 +1,305 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Activity, AlertTriangle, ArrowRight, Camera, CheckCircle2, HeartPulse, Loader2, ShieldAlert, Upload } from 'lucide-react';
+import { compressImageForLowBandwidth } from '@/lib/image-compress';
+import type { Language } from '@/lib/types';
+
+type AnimalDiagnosis = {
+  possibleDisease: string;
+  confidencePct: number;
+  urgency: 'low' | 'medium' | 'high';
+  summary: string;
+  possibleCauses: string[];
+  immediateActions: string[];
+  veterinaryCare: string[];
+  prevention: string[];
+  warningSigns: string[];
+};
+
+interface AnimalHealthViewProps {
+  language: Language;
+  district: string;
+  currentUserName?: string;
+  effectiveOffline: boolean;
+}
+
+const COPY = {
+  rw: {
+    eyebrow: 'AGROCARE · UBWOROZI',
+    title: 'Gusuzuma indwara z’amatungo',
+    subtitle: 'Hitamo ubwoko bw’itungo, sobanura ibimenyetso cyangwa wohereze ifoto kugira ngo ubone amakuru y’ibanze afasha kwihutira gufata icyemezo.',
+    animal: 'Ubwoko bw’itungo',
+    species: ['Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe', 'Irindi tungo'],
+    age: 'Imyaka cyangwa amezi',
+    district: 'Akarere',
+    symptoms: 'Ibimenyetso wabonye',
+    symptomsList: ['Kunanirwa kurya cyangwa kunywa', 'Kugira umuriro', 'Guhitwa cyangwa kuruka', 'Gukorora cyangwa guhumeka nabi', 'Kubyimba', 'Kugenda bigoranye cyangwa gucumbagira', 'Kuva amaraso cyangwa ibisebe', 'Kugabanuka kw’amata cyangwa umusaruro', 'Gupfa kw’amatungo mu buryo butunguranye', 'Ibindi bimenyetso'],
+    duration: 'Bimaze igihe kingana iki?',
+    durationPlaceholder: 'Urugero: iminsi 2',
+    photo: 'Ifoto y’itungo (si ngombwa)',
+    upload: 'Ongeraho ifoto',
+    analyze: 'Suzuma ibimenyetso',
+    analyzing: 'Turimo gusesengura...',
+    result: 'Ibisubizo by’isuzuma ry’ibanze',
+    possible: 'Indwara ishobora kuba ihari',
+    summary: 'Ibisobanuro',
+    causes: 'Impamvu zishobora kubitera',
+    actions: 'Ibyo wakora nonaha',
+    vet: 'Ibyo kuganiraho na veterineri',
+    prevention: 'Uburyo bwo kwirinda',
+    warning: 'Ibimenyetso bisaba ubufasha bwihuse',
+    low: 'Ibyago bike',
+    medium: 'Ibyago biciriritse',
+    high: 'Ibyago byinshi',
+    disclaimer: 'Iri ni isuzuma ry’ibanze rikorwa na AI, si icyemezo cya veterineri. Indwara zinyuranye zishobora kugira ibimenyetso bisa. Ntukoreshe imiti cyangwa ngo utange urugero rwawo utabanje kugisha inama veterineri.',
+    emergency: 'Niba itungo rihumeka nabi cyane, ridashobora guhaguruka, rifite kuva amaraso menshi, rigaragaza ububabare bukabije cyangwa amatungo menshi apfa, hamagara veterineri ako kanya.',
+    offline: 'Kugira ngo AI isuzume ibimenyetso n’ifoto, ukeneye internet. Ongera uhuze na internet hanyuma ugerageze.',
+    required: 'Hitamo nibura ikimenyetso kimwe cyangwa wohereze ifoto.',
+    failed: 'Isuzuma ntiryashoboye kurangira. Ongera ugerageze.',
+    select: 'Hitamo...',
+    animalName: 'Izina ryawe (si ngombwa)',
+  },
+  en: {
+    eyebrow: 'AGROCARE · LIVESTOCK',
+    title: 'Animal disease assessment',
+    subtitle: 'Select the animal, describe its symptoms or upload a photo to receive preliminary guidance on the next steps.',
+    animal: 'Animal type',
+    species: ['Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Other animal'],
+    age: 'Age (years or months)',
+    district: 'District',
+    symptoms: 'Observed symptoms',
+    symptomsList: ['Loss of appetite or drinking', 'Fever', 'Diarrhea or vomiting', 'Coughing or difficulty breathing', 'Swelling', 'Limping or difficulty walking', 'Bleeding or wounds', 'Reduced milk or production', 'Sudden animal deaths', 'Other symptoms'],
+    duration: 'How long has this been happening?',
+    durationPlaceholder: 'Example: 2 days',
+    photo: 'Animal photo (optional)',
+    upload: 'Upload photo',
+    analyze: 'Assess symptoms',
+    analyzing: 'Assessing...',
+    result: 'Preliminary assessment',
+    possible: 'Possible condition',
+    summary: 'Summary',
+    causes: 'Possible causes',
+    actions: 'What to do now',
+    vet: 'Discuss with a veterinarian',
+    prevention: 'Prevention',
+    warning: 'Warning signs requiring urgent help',
+    low: 'Low concern',
+    medium: 'Moderate concern',
+    high: 'High concern',
+    disclaimer: 'This is an AI-generated preliminary assessment, not a veterinary diagnosis. Different diseases can have similar symptoms. Do not give medicines or choose doses without advice from a qualified veterinarian.',
+    emergency: 'If the animal has severe breathing difficulty, cannot stand, has heavy bleeding, severe pain, or several animals are dying, contact a veterinarian immediately.',
+    offline: 'Internet is required for AI assessment of symptoms and photos. Reconnect and try again.',
+    required: 'Select at least one symptom or upload a photo.',
+    failed: 'The assessment could not be completed. Please try again.',
+    select: 'Select...',
+    animalName: 'Your name (optional)',
+  },
+  fr: {
+    eyebrow: 'AGROCARE · ÉLEVAGE',
+    title: 'Évaluation des maladies animales',
+    subtitle: 'Choisissez l’animal, décrivez les symptômes ou ajoutez une photo pour recevoir des conseils préliminaires.',
+    animal: 'Type d’animal',
+    species: ['Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Autre animal'],
+    age: 'Âge (années ou mois)',
+    district: 'District',
+    symptoms: 'Symptômes observés',
+    symptomsList: ['Perte d’appétit ou de boisson', 'Fièvre', 'Diarrhée ou vomissements', 'Toux ou difficulté respiratoire', 'Gonflement', 'Boiterie ou difficulté à marcher', 'Saignement ou plaies', 'Baisse du lait ou de la production', 'Mort soudaine d’animaux', 'Autres symptômes'],
+    duration: 'Depuis combien de temps ?',
+    durationPlaceholder: 'Exemple : 2 jours',
+    photo: 'Photo de l’animal (facultatif)',
+    upload: 'Ajouter une photo',
+    analyze: 'Évaluer les symptômes',
+    analyzing: 'Évaluation en cours...',
+    result: 'Évaluation préliminaire',
+    possible: 'Affection possible',
+    summary: 'Résumé',
+    causes: 'Causes possibles',
+    actions: 'Mesures immédiates',
+    vet: 'À discuter avec un vétérinaire',
+    prevention: 'Prévention',
+    warning: 'Signes nécessitant une aide urgente',
+    low: 'Risque faible',
+    medium: 'Risque modéré',
+    high: 'Risque élevé',
+    disclaimer: 'Cette évaluation préliminaire est générée par IA et ne remplace pas un diagnostic vétérinaire. Ne donnez aucun médicament et ne choisissez aucune dose sans avis vétérinaire.',
+    emergency: 'En cas de forte difficulté respiratoire, incapacité à se lever, saignement important, douleur intense ou décès de plusieurs animaux, contactez immédiatement un vétérinaire.',
+    offline: 'Une connexion Internet est nécessaire pour évaluer les symptômes et les photos par IA.',
+    required: 'Sélectionnez au moins un symptôme ou ajoutez une photo.',
+    failed: 'L’évaluation a échoué. Veuillez réessayer.',
+    select: 'Choisir...',
+    animalName: 'Votre nom (facultatif)',
+  },
+} as const;
+
+export function AnimalHealthView({ language, district, currentUserName, effectiveOffline }: AnimalHealthViewProps) {
+  const t = COPY[language];
+  const [speciesIndex, setSpeciesIndex] = useState(0);
+  const [age, setAge] = useState('');
+  const [symptoms, setSymptoms] = useState<string[]>([]);
+  const [duration, setDuration] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [photoMime, setPhotoMime] = useState('image/jpeg');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<AnimalDiagnosis | null>(null);
+
+  const toggleSymptom = (symptom: string) => {
+    setSymptoms((current) => current.includes(symptom) ? current.filter((item) => item !== symptom) : [...current, symptom]);
+    setError('');
+  };
+
+  const handlePhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError(language === 'rw' ? 'Hitamo ifoto gusa.' : 'Please select an image file.');
+      return;
+    }
+    try {
+      const compressed = await compressImageForLowBandwidth(file, false);
+      setPhoto(compressed.dataUrl);
+      setPhotoMime(compressed.mimeType);
+      setError('');
+    } catch {
+      setError(language === 'rw' ? 'Ifoto ntiyashoboye gufunguka.' : 'Could not process the photo.');
+    }
+  };
+
+  const assess = async () => {
+    if (!symptoms.length && !photo) {
+      setError(t.required);
+      return;
+    }
+    if (effectiveOffline) {
+      setError(t.offline);
+      return;
+    }
+    setLoading(true);
+    setError('');
+    setResult(null);
+    try {
+      const response = await fetch('/api/animal-diagnose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          species: t.species[speciesIndex],
+          age,
+          symptoms,
+          duration,
+          district,
+          language,
+          imageBase64: photo,
+          imageMimeType: photoMime,
+          farmerName: currentUserName || '',
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || t.failed);
+      setResult(data as AnimalDiagnosis);
+    } catch {
+      setError(t.failed);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const urgencyLabel = result?.urgency === 'high' ? t.high : result?.urgency === 'low' ? t.low : t.medium;
+
+  return (
+    <section aria-labelledby="animal-health-heading" className="space-y-6">
+      <div className="space-y-2.5">
+        <p className="text-xs font-medium tracking-wide uppercase text-[#4C5A67]">{t.eyebrow}</p>
+        <h1 id="animal-health-heading" className="max-w-2xl text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">{t.title}</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-[#4C5A67] sm:text-base">{t.subtitle}</p>
+      </div>
+
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:p-8 space-y-6">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="space-y-1.5 text-sm font-medium text-[#0F172A]">
+            {t.animal}
+            <select value={speciesIndex} onChange={(e) => setSpeciesIndex(Number(e.target.value))} className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-base">
+              {t.species.map((species, index) => <option key={species} value={index}>{species}</option>)}
+            </select>
+          </label>
+          <label className="space-y-1.5 text-sm font-medium text-[#0F172A]">
+            {t.age}
+            <input value={age} onChange={(e) => setAge(e.target.value)} placeholder="Urugero: amezi 8 / 2 years" className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-base" />
+          </label>
+          <label className="space-y-1.5 text-sm font-medium text-[#0F172A]">
+            {t.district}
+            <input value={district} readOnly className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3 text-base text-[#64748B]" />
+          </label>
+          <label className="space-y-1.5 text-sm font-medium text-[#0F172A]">
+            {t.duration}
+            <input value={duration} onChange={(e) => setDuration(e.target.value)} placeholder={t.durationPlaceholder} className="min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-base" />
+          </label>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-base font-semibold text-[#0F172A]">{t.symptoms}</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {t.symptomsList.map((symptom) => {
+              const checked = symptoms.includes(symptom);
+              return (
+                <label key={symptom} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors ${checked ? 'border-[#00549E] bg-[#EEF4FB] text-[#00549E]' : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'}`}>
+                  <input type="checkbox" checked={checked} onChange={() => toggleSymptom(symptom)} className="h-4 w-4 accent-[#00549E]" />
+                  <span>{symptom}</span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <h2 className="text-base font-semibold text-[#0F172A]">{t.photo}</h2>
+          <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#00549E] hover:bg-[#EEF4FB]">
+            <Camera className="h-5 w-5" />
+            {t.upload}
+            <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} className="sr-only" />
+          </label>
+          {photo && <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3"><img src={photo} alt="Animal uploaded" className="h-20 w-20 rounded-lg object-cover" /><span className="text-sm text-[#15803D]">Photo attached</span><button type="button" onClick={() => setPhoto('')} className="ml-auto text-sm text-[#B91C1C]">Remove</button></div>}
+        </div>
+
+        {error && <p role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">{error}</p>}
+
+        <button type="button" onClick={assess} disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#00427D] disabled:opacity-60 sm:w-auto">
+          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
+          {loading ? t.analyzing : t.analyze}
+        </button>
+      </div>
+
+      {result && (
+        <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+            <div className="flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-[#15803D]" /><h2 className="text-lg font-semibold text-[#0F172A]">{t.result}</h2></div>
+            <span className={`rounded-full px-3 py-1 text-xs font-bold ${result.urgency === 'high' ? 'bg-[#FEE2E2] text-[#B91C1C]' : result.urgency === 'low' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEF3C7] text-[#92400E]'}`}>{urgencyLabel}</span>
+          </div>
+          <div className="rounded-xl bg-[#EEF4FB] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#4C5A67]">{t.possible}</p>
+            <p className="mt-1 text-lg font-bold text-[#00549E]">{result.possibleDisease}</p>
+            <p className="mt-1 text-sm text-[#334155]">{result.summary}</p>
+            <p className="mt-2 text-xs text-[#64748B]">{result.confidencePct}% preliminary AI confidence</p>
+          </div>
+          {[
+            { title: t.causes, items: result.possibleCauses, icon: Activity },
+            { title: t.actions, items: result.immediateActions, icon: HeartPulse },
+            { title: t.vet, items: result.veterinaryCare, icon: ShieldAlert },
+            { title: t.prevention, items: result.prevention, icon: CheckCircle2 },
+            { title: t.warning, items: result.warningSigns, icon: AlertTriangle },
+          ].map((group) => (
+            <div key={group.title} className="space-y-2">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"><group.icon className="h-4 w-4 text-[#00549E]" />{group.title}</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#475569]">{group.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="space-y-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm leading-relaxed text-[#92400E]">
+        <p className="font-semibold">{t.disclaimer}</p>
+        <p>{t.emergency}</p>
+      </div>
+    </section>
+  );
+}
