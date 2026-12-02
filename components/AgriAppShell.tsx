@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  markCasesSynced,
   updateCaseAgronomeReview,
 } from '@/lib/agronomy-engine';
 import { DICTIONARIES } from '@/lib/i18n';
