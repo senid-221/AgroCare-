@@ -98,6 +98,7 @@ export function LoginPortalView({
 
   const switchMode = (nextMode: AuthMode) => {
     setAuthMode(nextMode);
+    if (nextMode === 'signup' && role === 'agronome') onChangeRole('farmer');
     setErrorMessage('');
     setShowForgotHelp(false);
   };
@@ -255,8 +256,9 @@ export function LoginPortalView({
                 <button
                   key={r.id}
                   type="button"
+                  disabled={isSignUp && r.id === 'agronome'}
                   onClick={() => handleSelectRole(r.id)}
-                  className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap sm:text-sm ${
+                  className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${
                     role === r.id
                       ? 'bg-[#00549E] text-white shadow-xs'
                       : 'text-[#4C5A67] hover:text-[#0F172A]'
