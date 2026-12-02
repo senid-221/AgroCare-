@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Type, ThinkingLevel } from '@google/genai';
-import { getGeminiClient } from '@/lib/gemini-server';
+import { generateOpenAIJson } from '@/lib/openai-server';
 import type { Language } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
@@ -85,39 +84,12 @@ Animal labels from Animal Detect (species/animal image detection only; NOT a dis
 Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
 Give a differential assessment, never claim certainty from a photo. Consider common infectious, parasitic, nutritional, toxic and environmental causes when relevant. Do not prescribe drugs, dosages, injections, or withdrawal periods. Recommend contacting a qualified veterinarian for examination and treatment. Emphasize isolation/biosecurity when contagious disease is possible, clean water, and not slaughtering or selling a sick animal until veterinary advice. If signs could indicate a notifiable outbreak or multiple sudden deaths, advise immediate contact with local veterinary authorities. Avoid panic and avoid unsupported claims.`;
 
-    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
-    if (imageBase64) {
-      const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
-      parts.push({ inlineData: { mimeType: imageMimeType, data: clean } });
-    }
-    parts.push({ text: prompt });
-
-    const response = await getGeminiClient().models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: { parts },
-      config: {
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            possibleDisease: { type: Type.STRING },
-            confidencePct: { type: Type.INTEGER },
-            urgency: { type: Type.STRING, enum: ['low', 'medium', 'high'] },
-            summary: { type: Type.STRING },
-            possibleCauses: { type: Type.ARRAY, items: { type: Type.STRING } },
-            immediateActions: { type: Type.ARRAY, items: { type: Type.STRING } },
-            veterinaryCare: { type: Type.ARRAY, items: { type: Type.STRING } },
-            prevention: { type: Type.ARRAY, items: { type: Type.STRING } },
-            warningSigns: { type: Type.ARRAY, items: { type: Type.STRING } },
-          },
-          required: ['possibleDisease', 'confidencePct', 'urgency', 'summary', 'possibleCauses', 'immediateActions', 'veterinaryCare', 'prevention', 'warningSigns'],
-        },
-      },
+    const parsed = await generateOpenAIJson({
+      prompt,
+      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+      image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
     });
-    const raw = (response.text ?? '').trim();
-    if (!raw) return NextResponse.json({ error: 'Empty AI response.' }, { status: 502 });
-    const parsed = JSON.parse(raw);
+
     return NextResponse.json({
       ...parsed,
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
