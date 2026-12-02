@@ -37,9 +37,15 @@ CREATE TABLE IF NOT EXISTS field_cases (
   image_url TEXT,
   ussd_payload TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id, client_case_id)
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Also upgrades databases created by an earlier development version of this migration.
+ALTER TABLE field_cases ADD COLUMN IF NOT EXISTS client_case_id VARCHAR(80);
+UPDATE field_cases SET client_case_id = 'legacy-' || id::text WHERE client_case_id IS NULL;
+ALTER TABLE field_cases ALTER COLUMN client_case_id SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS field_cases_user_client_case_idx
+  ON field_cases(user_id, client_case_id);
 
 CREATE INDEX IF NOT EXISTS field_cases_created_at_idx ON field_cases(created_at DESC);
 CREATE INDEX IF NOT EXISTS field_cases_district_status_idx ON field_cases(district, case_status);
