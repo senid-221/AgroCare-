@@ -1,0 +1,278 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  markCasesSynced,
+  updateCaseAgronomeReview,
+} from '@/lib/agronomy-engine';
+import { DICTIONARIES } from '@/lib/i18n';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import type {
+  AppSection,
+  CaseStatus,
+  CropId,
+  FieldCase,
+  Language,
+  UserRole,
+} from '@/lib/types';
+import { TopHeader } from './TopHeader';
+import { MobileBottomNav } from './MobileBottomNav';
+import { LoginPortalView } from './LoginPortalView';
+import { NextNextWizard } from './NextNextWizard';
+import { CasesCollaborationView } from './CasesCollaborationView';
+import { YieldOptimizerView } from './YieldOptimizerView';
+
+const STORAGE_CASES_KEY = 'umusaruro_ai_cases_v2';
+const STORAGE_PREFS_KEY = 'umusaruro_ai_prefs_v2';
+
+export function AgriAppShell() {
+  const browserOnline = useOnlineStatus();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [activeUserName, setActiveUserName] = useState('');
+  const [role, setRole] = useState<UserRole>('farmer');
+  const [language, setLanguage] = useState<Language>('rw');
+  const [activeSection, setActiveSection] = useState<AppSection>('wizard');
+  const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
+  const [forcedOffline, setForcedOffline] = useState(false);
+  const [lowDataMode, setLowDataMode] = useState(false);
+  const [selectedCrop, setSelectedCrop] = useState<CropId>('potatoes');
+  const [selectedDistrict, setSelectedDistrict] = useState('Musanze');
+  const [areaAres, setAreaAres] = useState(30);
+  const [cases, setCases] = useState<FieldCase[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Hydrate persisted offline queue & preferences on mount
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const savedCases = localStorage.getItem(STORAGE_CASES_KEY);
+        if (savedCases) {
+          const parsed = JSON.parse(savedCases) as FieldCase[];
+          if (Array.isArray(parsed)) {
+            setCases(parsed);
+          }
+        }
+        const savedPrefs = localStorage.getItem(STORAGE_PREFS_KEY);
+        if (savedPrefs) {
+          const prefs = JSON.parse(savedPrefs);
+          if (prefs.language === 'rw' || prefs.language === 'en' || prefs.language === 'fr') {
+            setLanguage(prefs.language);
+          }
+          if (prefs.role === 'farmer' || prefs.role === 'agronome' || prefs.role === 'rab') {
+            setRole(prefs.role);
+          }
+          if (typeof prefs.lowDataMode === 'boolean') setLowDataMode(prefs.lowDataMode);
+          if (typeof prefs.forcedOffline === 'boolean') setForcedOffline(prefs.forcedOffline);
+          if (typeof prefs.activeUserName === 'string') setActiveUserName(prefs.activeUserName);
+          if (typeof prefs.isAuthenticated === 'boolean') {
+            setIsAuthenticated(prefs.isAuthenticated);
+          }
+        }
+      } catch {
+        // Ignore malformed local storage
+      } finally {
+        setHydrated(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_CASES_KEY, JSON.stringify(cases));
+    } catch {
+      // Storage quota safeguard
+    }
+  }, [cases, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(
+        STORAGE_PREFS_KEY,
+        JSON.stringify({
+          language,
+          role,
+          lowDataMode,
+          forcedOffline,
+          isAuthenticated,
+          activeUserName,
+        })
+      );
+    } catch {
+      // Ignore storage error
+    }
+  }, [language, role, lowDataMode, forcedOffline, isAuthenticated, activeUserName, hydrated]);
+
+  const effectiveOffline = !browserOnline || forcedOffline;
+  const dict = DICTIONARIES[language];
+
+  const pendingSyncCount = useMemo(
+    () => cases.filter((c) => c.syncStatus === 'pending_sync').length,
+    [cases]
+  );
+
+  const handleSaveCase = (newCase: FieldCase) => {
+    setCases((prev) => [newCase, ...prev]);
+  };
+
+  const handleSyncAll = () => {
+    if (effectiveOffline) return;
+    setCases((prev) => markCasesSynced(prev));
+  };
+
+  const handleUpdateReview = (
+    caseId: string,
+    caseStatus: CaseStatus,
+    agronomeNotes: string,
+    agronomeName: string
+  ) => {
+    setCases((prev) =>
+      updateCaseAgronomeReview(prev, caseId, { caseStatus, agronomeNotes, agronomeName })
+    );
+  };
+
+  const handleSelectSection = (section: AppSection) => {
+    setIsAuthenticated(true);
+    setActiveSection(section);
+  };
+
+  const handleStartNewWizard = () => {
+    setIsAuthenticated(true);
+    setActiveSection('wizard');
+    setWizardStep(1);
+  };
+
+  const handleSignIn = (selectedRole: UserRole, _identifier: string, fullName: string) => {
+    setRole(selectedRole);
+    setActiveUserName(fullName);
+    setIsAuthenticated(true);
+    setActiveSection(selectedRole === 'agronome' || selectedRole === 'rab' ? 'cases' : 'wizard');
+    if (selectedRole === 'farmer') setWizardStep(1);
+  };
+
+  const handleContinueOffline = () => {
+    setForcedOffline(true);
+    setIsAuthenticated(true);
+    setActiveSection('wizard');
+    setWizardStep(1);
+  };
+
+  const handleOpenLogin = () => {
+    setIsAuthenticated(false);
+    const input = document.getElementById('login-identifier');
+    if (input) input.focus();
+  };
+
+  const handleSignOut = () => {
+    setIsAuthenticated(false);
+    setActiveUserName('');
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F6F8FC] text-[#0F172A]">
+      <TopHeader
+        dict={dict}
+        activeSection={activeSection}
+        isAuthenticated={isAuthenticated}
+        language={language}
+        onChangeLanguage={setLanguage}
+        onSelectSection={handleSelectSection}
+        onStartNewWizard={handleStartNewWizard}
+        onOpenLogin={handleOpenLogin}
+        onSignOut={handleSignOut}
+      />
+
+      {!isAuthenticated ? (
+        <main className="flex-1">
+          <LoginPortalView
+            dict={dict}
+            role={role}
+            onChangeRole={setRole}
+            selectedDistrict={selectedDistrict}
+            onChangeDistrict={setSelectedDistrict}
+            effectiveOffline={effectiveOffline}
+            onToggleForcedOffline={() => setForcedOffline((v) => !v)}
+            onSignIn={handleSignIn}
+            onContinueOffline={handleContinueOffline}
+          />
+        </main>
+      ) : (
+        <>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12">
+            {activeSection === 'wizard' && (
+              <NextNextWizard
+                dict={dict}
+                language={language}
+                role={role}
+                currentUserName={activeUserName}
+                effectiveOffline={effectiveOffline}
+                lowDataMode={lowDataMode}
+                wizardStep={wizardStep}
+                onStepChange={setWizardStep}
+                selectedCrop={selectedCrop}
+                onChangeCrop={setSelectedCrop}
+                selectedDistrict={selectedDistrict}
+                onChangeDistrict={setSelectedDistrict}
+                areaAres={areaAres}
+                onChangeAreaAres={setAreaAres}
+                onSaveCase={handleSaveCase}
+                onGoToCases={() => setActiveSection('cases')}
+              />
+            )}
+
+            {activeSection === 'cases' && (
+              <CasesCollaborationView
+                dict={dict}
+                language={language}
+                role={role}
+                currentUserName={activeUserName}
+                cases={cases}
+                pendingSyncCount={pendingSyncCount}
+                effectiveOffline={effectiveOffline}
+                onSyncAll={handleSyncAll}
+                onUpdateReview={handleUpdateReview}
+              />
+            )}
+
+            {activeSection === 'yield' && (
+              <YieldOptimizerView
+                dict={dict}
+                language={language}
+                effectiveOffline={effectiveOffline}
+                selectedCrop={selectedCrop}
+                onChangeCrop={setSelectedCrop}
+                selectedDistrict={selectedDistrict}
+                onChangeDistrict={setSelectedDistrict}
+                areaAres={areaAres}
+                onChangeAreaAres={setAreaAres}
+              />
+            )}
+          </main>
+
+          <MobileBottomNav
+            dict={dict}
+            activeSection={activeSection}
+            onSelectSection={handleSelectSection}
+            pendingSyncCount={pendingSyncCount}
+          />
+        </>
+      )}
+
+      <footer
+        className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-4 text-center text-xs text-[#4C5A67] sm:px-6 ${
+          isAuthenticated ? 'pb-20 md:pb-4' : ''
+        }`}
+      >
+        <div className="mx-auto flex max-w-6xl items-center justify-center sm:justify-end">
+          <span>{dict.footer.poweredBy}</span>
+        </div>
+      </footer>
+    </div>
+  );
+}

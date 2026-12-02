@@ -1,0 +1,841 @@
+'use client';
+
+import React, { useState } from 'react';
+import Image from 'next/image';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Bug,
+  Camera,
+  Check,
+  CheckCircle2,
+  CircleAlert,
+  CircleDot,
+  CloudFog,
+  Droplets,
+  Flame,
+  Leaf,
+  Loader2,
+  ShieldAlert,
+  SunMedium,
+  Undo2,
+  Upload,
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  CROPS,
+  RWANDA_DISTRICTS,
+  SYMPTOMS,
+  diagnoseCropOffline,
+  formatUssdReport,
+  getCropById,
+  localize,
+} from '@/lib/agronomy-engine';
+import { compressImageForLowBandwidth } from '@/lib/image-compress';
+import type { Dictionary } from '@/lib/i18n';
+import type {
+  CropId,
+  DiagnosisResult,
+  FieldCase,
+  Language,
+  SymptomId,
+  UserRole,
+} from '@/lib/types';
+
+interface NextNextWizardProps {
+  dict: Dictionary;
+  language: Language;
+  role: UserRole;
+  currentUserName?: string;
+  effectiveOffline: boolean;
+  lowDataMode: boolean;
+  wizardStep: 1 | 2 | 3 | 4;
+  onStepChange: (step: 1 | 2 | 3 | 4) => void;
+  selectedCrop: CropId;
+  onChangeCrop: (crop: CropId) => void;
+  selectedDistrict: string;
+  onChangeDistrict: (district: string) => void;
+  areaAres: number;
+  onChangeAreaAres: (ares: number) => void;
+  onSaveCase: (newCase: FieldCase) => void;
+  onGoToCases: () => void;
+}
+
+const SYMPTOM_ICONS: Record<SymptomId, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
+  yellow_leaves: SunMedium,
+  brown_spots: CircleDot,
+  wilting: Droplets,
+  white_mold: CloudFog,
+  rust_pustules: Flame,
+  leaf_curl: Undo2,
+  stem_rot: AlertTriangle,
+  insect_holes: Bug,
+  mosaic_streaks: Activity,
+  fruit_lesions: CircleAlert,
+};
+
+export function NextNextWizard({
+  dict,
+  language,
+  currentUserName,
+  effectiveOffline,
+  lowDataMode,
+  wizardStep,
+  onStepChange,
+  selectedCrop,
+  onChangeCrop,
+  selectedDistrict,
+  onChangeDistrict,
+  areaAres,
+  onChangeAreaAres,
+  onSaveCase,
+  onGoToCases,
+}: NextNextWizardProps) {
+  const [sector, setSector] = useState('');
+  const [farmerName, setFarmerName] = useState(currentUserName || '');
+  const [farmerPhone, setFarmerPhone] = useState('');
+  const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomId[]>([]);
+  const [imageDataUrl, setImageDataUrl] = useState<string>('');
+  const [imageMimeType, setImageMimeType] = useState<string>('image/jpeg');
+  const [imageKb, setImageKb] = useState<number>(0);
+  const [validationError, setValidationError] = useState<string>('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [apiError, setApiError] = useState<string>('');
+  const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
+  const [submittedCaseId, setSubmittedCaseId] = useState<string>('');
+
+  const steps: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
+    { num: 1, label: dict.wizard.step1Label },
+    { num: 2, label: dict.wizard.step2Label },
+    { num: 3, label: dict.wizard.step3Label },
+    { num: 4, label: dict.wizard.step4Label },
+  ];
+
+  const toggleSymptom = (id: SymptomId) => {
+    setValidationError('');
+    setSelectedSymptoms((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setValidationError('');
+    try {
+      const compressed = await compressImageForLowBandwidth(file, lowDataMode);
+      setImageDataUrl(compressed.dataUrl);
+      setImageMimeType(compressed.mimeType);
+      setImageKb(compressed.kbSize);
+    } catch {
+      setValidationError('Could not process selected photo.');
+    }
+  };
+
+  const runDiagnosis = async (forceOffline = false) => {
+    if (selectedSymptoms.length === 0 && !imageDataUrl) {
+      setValidationError(
+        language === 'rw'
+          ? 'Hitamo nibura ikimenyetso kimwe cyangwa ushyiremo ifoto y’ikibabi.'
+          : language === 'fr'
+          ? 'Sélectionnez au moins un symptôme ou ajoutez une photo.'
+          : 'Please select at least one symptom or attach a leaf photo.'
+      );
+      return;
+    }
+
+    setValidationError('');
+    setApiError('');
+    setSubmittedCaseId('');
+    onStepChange(3);
+
+    if (effectiveOffline || forceOffline) {
+      const offlineResult = diagnoseCropOffline({
+        cropId: selectedCrop,
+        symptomIds: selectedSymptoms,
+        district: selectedDistrict,
+        language,
+      });
+      setDiagnosis(offlineResult);
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const res = await fetch('/api/diagnose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cropId: selectedCrop,
+          symptomIds: selectedSymptoms,
+          district: selectedDistrict,
+          language,
+          imageBase64: imageDataUrl && imageDataUrl.startsWith('data:') ? imageDataUrl : '',
+          imageMimeType,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Diagnosis request failed');
+      }
+      setDiagnosis(data as DiagnosisResult);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : dict.wizard.aiErrorNotice;
+      setApiError(msg);
+      setDiagnosis(null);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleSaveAndSubmit = () => {
+    if (!diagnosis) return;
+    const id = `RAB-2026-${String(Math.floor(1000 + Math.random() * 8999))}`;
+    const ussdPayload = formatUssdReport({
+      cropId: selectedCrop,
+      district: selectedDistrict,
+      areaAres,
+      diagnosis,
+      symptomIds: selectedSymptoms,
+    });
+    const newCase: FieldCase = {
+      id,
+      createdAt: new Date().toISOString(),
+      cropId: selectedCrop,
+      district: selectedDistrict,
+      sector: sector.trim() || 'Center',
+      farmerName: farmerName.trim() || 'Umuhinzi',
+      farmerPhone: farmerPhone.trim() || undefined,
+      areaAres,
+      symptomIds: selectedSymptoms,
+      diagnosis,
+      syncStatus: effectiveOffline ? 'pending_sync' : 'synced',
+      caseStatus: 'pending_agronome',
+      imagePreview: imageDataUrl || undefined,
+      ussdPayload,
+    };
+    onSaveCase(newCase);
+    setSubmittedCaseId(id);
+  };
+
+  const resetWizard = () => {
+    setSubmittedCaseId('');
+    setDiagnosis(null);
+    setApiError('');
+    setValidationError('');
+    setSelectedSymptoms([]);
+    setImageDataUrl('');
+    setImageKb(0);
+    onStepChange(1);
+  };
+
+  const activeCropInfo = getCropById(selectedCrop);
+  const previewUssd = diagnosis
+    ? formatUssdReport({
+        cropId: selectedCrop,
+        district: selectedDistrict,
+        areaAres,
+        diagnosis,
+        symptomIds: selectedSymptoms,
+      })
+    : '';
+
+  return (
+    <section aria-labelledby="wizard-heading" className="space-y-6">
+      {/* Clean Hero & Guided Stepper */}
+      <div className="space-y-2.5">
+        <p className="text-xs font-medium tracking-wide uppercase text-[#4C5A67]">{dict.wizard.kicker}</p>
+        <h1
+          id="wizard-heading"
+          className="max-w-2xl text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl"
+        >
+          {dict.wizard.title}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-[#4C5A67] sm:text-base">
+          {dict.wizard.subtitle}
+        </p>
+
+        {/* Next-Next Step Indicator */}
+        <ol className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-4">
+          {steps.map((s) => {
+            const isCurrent = wizardStep === s.num;
+            const isCompleted = wizardStep > s.num;
+            return (
+              <li key={s.num}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (s.num <= wizardStep || (s.num === 3 && diagnosis)) {
+                      onStepChange(s.num);
+                    }
+                  }}
+                  disabled={s.num > wizardStep && !(s.num === 3 && diagnosis)}
+                  className={`flex min-h-[50px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-colors whitespace-nowrap ${
+                    isCurrent
+                      ? 'border-[#00549E] bg-[#00549E] text-[#F8FAFC]'
+                      : isCompleted
+                      ? 'border-[#00549E]/40 bg-[#EEF4FB] text-[#0F172A]'
+                      : 'border-[#E2E8F0] bg-white text-[#4C5A67] disabled:opacity-60'
+                  }`}
+                >
+                  <span className="truncate">{s.label}</span>
+                  {isCompleted && <Check className="h-5 w-5 shrink-0 text-[#00549E]" strokeWidth={2.2} />}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {/* Main Wizard Surface */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)] p-5 sm:p-8">
+        <AnimatePresence mode="wait">
+          {wizardStep === 1 && (
+            <motion.div
+              key="step1"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-6"
+            >
+              <div className="flex items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+                <h2 className="text-lg font-semibold text-[#0F172A] sm:text-xl">{dict.wizard.cropQuestion}</h2>
+                <span className="text-sm font-semibold text-[#4C5A67] tabular-nums whitespace-nowrap shrink-0">
+                  1 / 4
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
+                {CROPS.map((crop) => {
+                  const isSelected = selectedCrop === crop.id;
+                  return (
+                    <button
+                      key={crop.id}
+                      type="button"
+                      onClick={() => onChangeCrop(crop.id)}
+                      className={`group overflow-hidden rounded-xl border text-left transition-colors ${
+                        isSelected
+                          ? 'border-[#00549E] bg-[#EEF4FB] ring-2 ring-[#00549E]/20'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#00549E]/50'
+                      }`}
+                    >
+                      <div className="relative h-24 w-full overflow-hidden bg-[#EEF4FB] sm:h-28">
+                        <Image
+                          src={crop.sampleImage || '/samples/potato-blight.jpg'}
+                          alt={localize(crop.name, language)}
+                          fill
+                          sizes="(max-width: 640px) 46vw, 230px"
+                          referrerPolicy="no-referrer"
+                          className="object-cover transition-transform duration-200 group-hover:scale-105"
+                        />
+                        {isSelected && (
+                          <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#00549E] text-white shadow-xs">
+                            <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                          </span>
+                        )}
+                      </div>
+                      <div className="px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] sm:text-base">
+                        {localize(crop.name, language)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label htmlFor="wizard-district" className="block text-sm font-medium text-[#4C5A67]">
+                    {dict.wizard.districtLabel}
+                  </label>
+                  <select
+                    id="wizard-district"
+                    value={selectedDistrict}
+                    onChange={(e) => onChangeDistrict(e.target.value)}
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                  >
+                    {RWANDA_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="wizard-sector" className="block text-sm font-medium text-[#4C5A67]">
+                    {dict.wizard.sectorLabel}
+                  </label>
+                  <input
+                    id="wizard-sector"
+                    type="text"
+                    value={sector}
+                    onChange={(e) => setSector(e.target.value)}
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="wizard-area" className="block text-sm font-medium text-[#4C5A67]">
+                    {dict.wizard.areaLabel}
+                  </label>
+                  <input
+                    id="wizard-area"
+                    type="number"
+                    min={1}
+                    max={5000}
+                    value={areaAres}
+                    onChange={(e) => onChangeAreaAres(Math.max(1, Number(e.target.value) || 1))}
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#00549E] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="wizard-farmer" className="block text-sm font-medium text-[#4C5A67]">
+                    {dict.wizard.farmerLabel}
+                  </label>
+                  <input
+                    id="wizard-farmer"
+                    type="text"
+                    value={farmerName}
+                    onChange={(e) => setFarmerName(e.target.value)}
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end border-t border-[#E2E8F0] pt-5">
+                <button
+                  type="button"
+                  onClick={() => onStepChange(2)}
+                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap sm:w-auto"
+                >
+                  <span>{dict.wizard.nextBtn}</span>
+                  <ArrowRight className="h-5 w-5" strokeWidth={2} />
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {wizardStep === 2 && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-6"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-[#0F172A] sm:text-xl">{dict.wizard.step2Title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[#4C5A67] sm:text-base">{dict.wizard.step2Hint}</p>
+                </div>
+                <span className="text-sm font-medium text-[#4C5A67] tabular-nums">
+                  {localize(activeCropInfo.name, language)} · {selectedDistrict}
+                </span>
+              </div>
+
+              {/* Photo capture + 3 sample leaf presets */}
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="space-y-4 lg:col-span-5">
+                  <label
+                    htmlFor="leaf-photo-input"
+                    className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#00549E]/50 bg-[#F8FAFC] p-5 text-center transition-colors hover:bg-[#EEF4FB]"
+                  >
+                    <Camera className="h-7 w-7 text-[#00549E]" strokeWidth={1.85} />
+                    <span className="mt-2.5 text-base font-semibold text-[#0F172A]">
+                      {dict.wizard.uploadPhoto}
+                    </span>
+                    <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#4C5A67]">
+                      <Upload className="h-4 w-4" strokeWidth={1.85} />
+                      <span>JPG / PNG</span>
+                    </span>
+                    <input
+                      id="leaf-photo-input"
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handlePhotoUpload}
+                      className="sr-only"
+                    />
+                  </label>
+
+                  {imageDataUrl && (
+                    <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                      <div className="relative h-40 w-full overflow-hidden rounded-md bg-[#EEF4FB]">
+                        <Image
+                          src={imageDataUrl}
+                          alt="Crop leaf preview"
+                          fill
+                          sizes="(max-width: 768px) 100vw, 400px"
+                          referrerPolicy="no-referrer"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-[#4C5A67]">
+                        <span className="tabular-nums">
+                          {dict.wizard.compressedNotice} ({imageKb} KB)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImageDataUrl('');
+                            setImageKb(0);
+                          }}
+                          className="font-medium text-[#B45309] hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Visual Symptom Checkboxes */}
+                <div className="space-y-3.5 lg:col-span-7">
+                  <div className="flex items-center justify-between">
+                    <span className="text-base font-semibold text-[#0F172A]">
+                      {dict.wizard.symptomsTitle}
+                    </span>
+                    <span className="text-sm font-medium text-[#4C5A67] tabular-nums">
+                      {selectedSymptoms.length} {dict.wizard.selectedCount}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {SYMPTOMS.map((symptom) => {
+                      const active = selectedSymptoms.includes(symptom.id);
+                      const Icon = SYMPTOM_ICONS[symptom.id] || Leaf;
+                      return (
+                        <button
+                          key={symptom.id}
+                          type="button"
+                          onClick={() => toggleSymptom(symptom.id)}
+                          aria-pressed={active}
+                          className={`flex min-h-[72px] items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors ${
+                            active
+                              ? 'border-[#00549E] bg-[#EEF4FB] text-[#0F172A]'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#4C5A67] hover:border-[#00549E]/40'
+                          }`}
+                        >
+                          <Icon
+                            className={`mt-0.5 h-5 w-5 shrink-0 ${
+                              active ? 'text-[#00549E]' : 'text-[#4C5A67]'
+                            }`}
+                            strokeWidth={1.85}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-semibold text-[#0F172A]">
+                              {localize(symptom.label, language)}
+                            </div>
+                            <div className="mt-1 text-xs leading-snug text-[#4C5A67]">
+                              {localize(symptom.shortHint, language)}
+                            </div>
+                          </div>
+                          {active && (
+                            <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#00549E]" strokeWidth={2.2} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {validationError && (
+                <p role="alert" className="text-base font-medium text-[#B91C1C]">
+                  {validationError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => onStepChange(1)}
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-base font-medium text-[#0F172A] hover:bg-[#EEF4FB] whitespace-nowrap"
+                >
+                  <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
+                  <span>{dict.wizard.backBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void runDiagnosis(false)}
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                >
+                  <span>{dict.wizard.analyzeBtn}</span>
+                  <ArrowRight className="h-5 w-5" strokeWidth={2} />
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {wizardStep === 3 && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-6"
+            >
+              {isAnalyzing && (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-[#00549E]" strokeWidth={1.75} />
+                  <h2 className="mt-4 text-lg font-semibold text-[#0F172A]">
+                    {dict.wizard.analyzingTitle}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#4C5A67]">{dict.wizard.analyzingSub}</p>
+                </div>
+              )}
+
+              {!isAnalyzing && apiError && (
+                <div className="space-y-4 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7]/40 p-5">
+                  <div className="flex items-start gap-3">
+                    <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" strokeWidth={1.75} />
+                    <div>
+                      <h3 className="text-base font-semibold text-[#0F172A]">{dict.wizard.aiErrorNotice}</h3>
+                      <p className="mt-1 text-sm text-[#4C5A67]">{apiError}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void runDiagnosis(true)}
+                      className="min-h-[44px] rounded-lg bg-[#00549E] px-4 py-2 text-sm font-semibold text-[#F8FAFC] hover:bg-[#00427D]"
+                    >
+                      {dict.wizard.useOfflineFallbackBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onStepChange(2)}
+                      className="min-h-[44px] rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#EEF4FB]"
+                    >
+                      {dict.wizard.backBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!isAnalyzing && !apiError && diagnosis && (
+                <div className="space-y-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2 text-sm text-[#4C5A67]">
+                        <span>
+                          {diagnosis.source === 'gemini-ai'
+                            ? dict.wizard.diagnosisSourceAi
+                            : dict.wizard.diagnosisSourceOffline}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{diagnosis.pathogenType}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{diagnosis.diseaseCode}</span>
+                      </div>
+                      <h2 className="text-2xl font-bold text-[#0F172A] sm:text-3xl">{diagnosis.diseaseName}</h2>
+                      <p className="max-w-2xl text-base leading-relaxed text-[#4C5A67]">
+                        {diagnosis.summary}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-6 border-t border-[#E2E8F0] pt-3 sm:border-t-0 sm:pt-0">
+                      <div>
+                        <div className="text-sm text-[#4C5A67]">{dict.wizard.confidence}</div>
+                        <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
+                          {diagnosis.confidencePct}%
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-sm text-[#4C5A67]">{dict.wizard.severityLabel}</div>
+                        <div
+                          className={`inline-flex items-center gap-2 text-base font-bold ${
+                            diagnosis.severity === 'high'
+                              ? 'text-[#B91C1C]'
+                              : diagnosis.severity === 'medium'
+                              ? 'text-[#B45309]'
+                              : 'text-[#00549E]'
+                          }`}
+                        >
+                          <ShieldAlert className="h-5 w-5" strokeWidth={1.85} />
+                          <span>{dict.wizard.severity[diagnosis.severity]}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    <div className="space-y-3">
+                      <h3 className="text-base font-bold text-[#0F172A]">
+                        {dict.wizard.immediateTitle}
+                      </h3>
+                      <ul className="space-y-2.5 text-base leading-relaxed text-[#4C5A67]">
+                        {diagnosis.immediateActions.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#00549E]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h3 className="text-base font-bold text-[#0F172A]">
+                        {dict.wizard.treatmentTitle}
+                      </h3>
+                      <ul className="space-y-2.5 text-base leading-relaxed text-[#4C5A67]">
+                        {diagnosis.treatmentPlan.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#B45309]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h3 className="text-base font-bold text-[#0F172A]">
+                        {dict.wizard.yieldTitle}
+                      </h3>
+                      <ul className="space-y-2.5 text-base leading-relaxed text-[#4C5A67]">
+                        {diagnosis.yieldProtectionAdvice.map((item, idx) => (
+                          <li key={idx} className="flex items-start gap-2.5">
+                            <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#0F766E]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="pt-2 text-sm text-[#4C5A67]">
+                        <span className="font-semibold text-[#0F172A]">{dict.wizard.snsInputLabel}: </span>
+                        <span>{diagnosis.smartNkunganireInput}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      onClick={() => onStepChange(2)}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-base font-medium text-[#0F172A] hover:bg-[#EEF4FB] whitespace-nowrap"
+                    >
+                      <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
+                      <span>{dict.wizard.backBtn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onStepChange(4)}
+                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                    >
+                      <span>{dict.wizard.nextBtn}</span>
+                      <ArrowRight className="h-5 w-5" strokeWidth={2} />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+
+          {wizardStep === 4 && (
+            <motion.div
+              key="step4"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="space-y-6"
+            >
+              {submittedCaseId ? (
+                <div className="space-y-5 py-4">
+                  <div className="flex items-start gap-3.5">
+                    <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-[#00549E]" strokeWidth={1.9} />
+                    <div>
+                      <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{dict.wizard.submittedSuccess}</h2>
+                      <p className="mt-1.5 text-base text-[#4C5A67] tabular-nums">
+                        ID: <span className="font-mono font-semibold text-[#0F172A]">{submittedCaseId}</span> ·{' '}
+                        {effectiveOffline ? dict.cases.pendingSyncLabel : dict.cases.syncedLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={onGoToCases}
+                      className="min-h-[48px] rounded-xl bg-[#00549E] px-6 py-2.5 text-base font-semibold text-[#F8FAFC] hover:bg-[#00427D]"
+                    >
+                      {dict.wizard.viewInCasesBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetWizard}
+                      className="min-h-[48px] rounded-xl border border-[#E2E8F0] bg-white px-6 py-2.5 text-base font-medium text-[#0F172A] hover:bg-[#EEF4FB]"
+                    >
+                      {dict.wizard.startAnotherBtn}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="border-b border-[#E2E8F0] pb-4">
+                    <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{dict.wizard.step4Title}</h2>
+                    <p className="mt-1 text-base text-[#4C5A67]">{dict.wizard.step4Sub}</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div>
+                      <label htmlFor="wizard-phone" className="block text-sm font-medium text-[#4C5A67]">
+                        {dict.wizard.phoneLabel}
+                      </label>
+                      <input
+                        id="wizard-phone"
+                        type="tel"
+                        placeholder="078..."
+                        value={farmerPhone}
+                        onChange={(e) => setFarmerPhone(e.target.value)}
+                        className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#00549E] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="text-sm font-medium text-[#4C5A67]">
+                        {dict.wizard.ussdPreviewLabel}
+                      </div>
+                      <div className="mt-1.5 min-h-[48px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-3 font-mono text-sm text-[#0F172A] break-all">
+                        {previewUssd}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                      type="button"
+                      onClick={() => onStepChange(3)}
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-5 py-2.5 text-base font-medium text-[#0F172A] hover:bg-[#EEF4FB] whitespace-nowrap"
+                    >
+                      <ArrowLeft className="h-5 w-5" strokeWidth={1.85} />
+                      <span>{dict.wizard.backBtn}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSaveAndSubmit}
+                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                    >
+                      <Check className="h-5 w-5" strokeWidth={2.1} />
+                      <span>
+                        {effectiveOffline ? dict.wizard.saveOfflineBtn : dict.wizard.submitOnlineBtn}
+                      </span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}

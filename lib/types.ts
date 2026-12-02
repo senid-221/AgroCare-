@@ -1,0 +1,114 @@
+export type Language = 'rw' | 'en' | 'fr';
+
+export type UserRole = 'farmer' | 'agronome' | 'rab';
+
+export type AppSection = 'wizard' | 'cases' | 'yield';
+
+export type CropId =
+  | 'beans'
+  | 'maize'
+  | 'potatoes'
+  | 'cassava'
+  | 'rice'
+  | 'tomatoes'
+  | 'coffee'
+  | 'bananas';
+
+export type SymptomId =
+  | 'yellow_leaves'
+  | 'brown_spots'
+  | 'wilting'
+  | 'white_mold'
+  | 'rust_pustules'
+  | 'leaf_curl'
+  | 'stem_rot'
+  | 'insect_holes'
+  | 'mosaic_streaks'
+  | 'fruit_lesions';
+
+export type SeverityLevel = 'low' | 'medium' | 'high';
+
+export type SyncStatus = 'synced' | 'pending_sync';
+
+export type CaseStatus = 'pending_agronome' | 'verified' | 'escalated_rab';
+
+export interface LocalizedText {
+  rw: string;
+  en: string;
+  fr: string;
+}
+
+export interface CropInfo {
+  id: CropId;
+  name: LocalizedText;
+  baseYieldKgPerAre: number;
+  esokoPriceRwfPerKg: number;
+  fertilizerCode: string;
+  sampleImage?: string;
+}
+
+export interface SymptomInfo {
+  id: SymptomId;
+  label: LocalizedText;
+  shortHint: LocalizedText;
+}
+
+export interface DiagnosisResult {
+  diseaseCode: string;
+  diseaseName: string;
+  pathogenType: string;
+  confidencePct: number;
+  severity: SeverityLevel;
+  summary: string;
+  immediateActions: string[];
+  treatmentPlan: string[];
+  yieldProtectionAdvice: string[];
+  smartNkunganireInput: string;
+  source: 'gemini-ai' | 'offline-engine';
+}
+
+export interface FieldCase {
+  id: string;
+  createdAt: string;
+  cropId: CropId;
+  district: string;
+  sector: string;
+  farmerName: string;
+  farmerPhone?: string;
+  areaAres: number;
+  symptomIds: SymptomId[];
+  diagnosis: DiagnosisResult;
+  syncStatus: SyncStatus;
+  caseStatus: CaseStatus;
+  agronomeNotes?: string;
+  agronomeName?: string;
+  imagePreview?: string;
+  ussdPayload: string;
+}
+
+export type SoilType = 'volcanic' | 'clay_loam' | 'sandy_loam' | 'marshland';
+export type SeasonType = 'Season A (Nzeri - Mutarama)' | 'Season B (Gashyantare - Kamena)' | 'Season C (Kamena - Nzeri)';
+export type InputTier = 'organic' | 'standard' | 'intensive';
+
+export interface YieldPlanInput {
+  cropId: CropId;
+  areaAres: number;
+  soilType: SoilType;
+  season: SeasonType;
+  inputTier: InputTier;
+  district: string;
+}
+
+export interface YieldPlanResult {
+  cropId: CropId;
+  expectedYieldKg: number;
+  yieldPerHaTons: number;
+  estimatedRevenueRwf: number;
+  seedRequiredKg: number;
+  npkOrDapKg: number;
+  ureaKg: number;
+  organicCompostKg: number;
+  limeKg: number;
+  blightRiskLevel: SeverityLevel;
+  recommendations: LocalizedText[];
+}
