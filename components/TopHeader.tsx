@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LogOut, Sprout } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -48,9 +48,11 @@ export function TopHeader({
           onClick={() => (isAuthenticated ? onSelectSection('wizard') : onOpenLogin())}
           className="inline-flex min-h-[44px] items-center gap-2 text-left text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#00549E] shadow-2xs sm:h-9 sm:w-9">
-            <Sprout className="h-4.5 w-4.5 text-[#15803D] sm:h-5 sm:w-5" strokeWidth={2.1} />
-          </span>
+          <img
+            src="/agrocare-icon.png"
+            alt="AgroCare logo"
+            className="h-9 w-9 shrink-0 rounded-full object-contain bg-white shadow-2xs sm:h-10 sm:w-10"
+          />
           <span>{dict.brand}</span>
         </button>
 
