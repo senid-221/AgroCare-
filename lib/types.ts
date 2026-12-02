@@ -64,7 +64,7 @@ export interface DiagnosisResult {
   treatmentPlan: string[];
   yieldProtectionAdvice: string[];
   smartNkunganireInput: string;
-  source: 'gemini-ai' | 'offline-engine';
+  source: 'openai' | 'offline-engine';
   plantNetEvidence?: Array<{ name: string; description: string; score: number }>;
   plantNetStatus?: 'used' | 'not_configured' | 'no_image' | 'unsupported_or_unavailable';
 }
