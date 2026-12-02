@@ -80,7 +80,7 @@ export function LoginPortalView({
   const roles: Array<{ id: UserRole; label: string }> = [
     { id: 'farmer', label: dict.roles.farmer },
     { id: 'agronome', label: dict.roles.agronome },
-    { id: 'rab', label: dict.roles.rab },
+    { id: 'umworozi', label: dict.roles.umworozi },
   ];
 
   useEffect(() => {
@@ -147,7 +147,7 @@ export function LoginPortalView({
     setSuccessPopup({
       mode: 'signin',
       name: matchedAccount.fullName,
-      role: matchedAccount.role,
+      role: matchedAccount.role === 'rab' ? 'umworozi' : matchedAccount.role,
       identifier: matchedAccount.identifier,
       district: matchedAccount.district,
     });
