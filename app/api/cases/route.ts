@@ -18,6 +18,7 @@ export async function GET() {
               c.diagnosis, c.case_status AS "caseStatus",
               c.agronome_notes AS "agronomeNotes", c.agronome_name AS "agronomeName",
               c.ussd_payload AS "ussdPayload", c.created_at AS "createdAt",
+              'synced'::text AS "syncStatus", NULL::text AS "imagePreview",
               u.full_name AS "createdBy"
        FROM field_cases c JOIN users u ON u.id = c.user_id
        WHERE ($1::boolean = TRUE OR c.user_id = $2)
@@ -64,5 +65,35 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Case creation failed:', error);
     return NextResponse.json({ error: 'Unable to save case.' }, { status: 500 });
+  }
+}
+
+
+export async function PATCH(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  if (user.role !== 'agronome') return NextResponse.json({ error: 'Only agronomists can review cases.' }, { status: 403 });
+
+  try {
+    const body = await request.json();
+    const caseId = typeof body.caseId === 'string' ? body.caseId : '';
+    const caseStatus = body.caseStatus;
+    const notes = typeof body.agronomeNotes === 'string' ? body.agronomeNotes.slice(0, 5000) : '';
+    if (!/^[0-9a-f-]{36}$/i.test(caseId) || !['pending_agronome', 'verified', 'escalated_rab'].includes(caseStatus)) {
+      return NextResponse.json({ error: 'Invalid case review details.' }, { status: 400 });
+    }
+    const result = await query(
+      `UPDATE field_cases
+       SET case_status = $1, agronome_notes = $2, agronome_name = $3
+       WHERE id = $4
+       RETURNING id, case_status AS "caseStatus", agronome_notes AS "agronomeNotes",
+                 agronome_name AS "agronomeName", updated_at AS "updatedAt"`,
+      [caseStatus, notes, user.fullName, caseId],
+    );
+    if (!result.rowCount) return NextResponse.json({ error: 'Case not found.' }, { status: 404 });
+    return NextResponse.json({ case: result.rows[0] });
+  } catch (error) {
+    console.error('Case review failed:', error);
+    return NextResponse.json({ error: 'Unable to update case review.' }, { status: 500 });
   }
 }
