@@ -23,11 +23,65 @@ export async function POST(req: NextRequest) {
     }
 
     const languageName = language === 'rw' ? 'Kinyarwanda' : language === 'fr' ? 'French' : 'English';
+
+    // Animal Detect identifies animals in images; it does NOT diagnose diseases.
+    // Its urban-scene endpoint is the better fit for farm/domestic settings.
+    let animalImageDetection: { status: 'used' | 'not_configured' | 'no_image' | 'unavailable'; detections: Array<{ label: string; score: number; family?: string; species?: string }> } = {
+      status: 'no_image',
+      detections: [],
+    };
+    const animalDetectKey = process.env.ANIMAL_DETECT_API_KEY;
+    if (imageBase64 && animalDetectKey) {
+      try {
+        const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+        const bytes = Buffer.from(clean, 'base64');
+        const safeMime = imageMimeType === 'image/png' || imageMimeType === 'image/webp' ? imageMimeType : 'image/jpeg';
+        const form = new FormData();
+        form.append('image', new Blob([bytes], { type: safeMime }), safeMime === 'image/png' ? 'animal.png' : safeMime === 'image/webp' ? 'animal.webp' : 'animal.jpg');
+        form.append('country', 'Rwanda');
+        form.append('threshold', '0.2');
+        form.append('classify', 'true');
+        form.append('metadata', 'true');
+        form.append('top_candidate', '2');
+        const detectResponse = await fetch('https://api.animaldetect.com/v1/detect-urban', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + animalDetectKey },
+          body: form,
+          signal: AbortSignal.timeout(20000),
+        });
+        if (detectResponse.ok) {
+          const detectJson = await detectResponse.json();
+          animalImageDetection = {
+            status: 'used',
+            detections: Array.isArray(detectJson.annotations)
+              ? detectJson.annotations.slice(0, 5).map((item: any) => ({
+                  label: String(item.label || 'Animal detected').slice(0, 100),
+                  score: Math.max(0, Math.min(1, Number(item.score) || 0)),
+                  family: typeof item.taxonomy?.family === 'string' ? item.taxonomy.family : undefined,
+                  species: typeof item.taxonomy?.species === 'string' ? item.taxonomy.species : undefined,
+                }))
+              : [],
+          };
+        } else {
+          animalImageDetection.status = 'unavailable';
+        }
+      } catch {
+        animalImageDetection.status = 'unavailable';
+      }
+    } else if (imageBase64 && !animalDetectKey) {
+      animalImageDetection.status = 'not_configured';
+    }
+
+    const animalDetectionHint = animalImageDetection.detections.length
+      ? animalImageDetection.detections.map((item) => `${item.label} (${Math.round(item.score * 100)}% image detector score)`).join('; ')
+      : 'No animal detector labels available.';
+
     const prompt = `You are a cautious veterinary information assistant supporting livestock keepers in Rwanda. This is NOT a veterinary diagnosis. Assess the following animal case and respond strictly in ${languageName}.
 Animal: ${species}
 Age: ${age}
 District: ${district}
 Duration: ${duration}
+Animal labels from Animal Detect (species/animal image detection only; NOT a disease result): ${animalDetectionHint}
 Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
 Give a differential assessment, never claim certainty from a photo. Consider common infectious, parasitic, nutritional, toxic and environmental causes when relevant. Do not prescribe drugs, dosages, injections, or withdrawal periods. Recommend contacting a qualified veterinarian for examination and treatment. Emphasize isolation/biosecurity when contagious disease is possible, clean water, and not slaughtering or selling a sick animal until veterinary advice. If signs could indicate a notifiable outbreak or multiple sudden deaths, advise immediate contact with local veterinary authorities. Avoid panic and avoid unsupported claims.`;
 
@@ -68,6 +122,7 @@ Give a differential assessment, never claim certainty from a photo. Consider com
       ...parsed,
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
+      animalImageDetection,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Animal assessment failed';
