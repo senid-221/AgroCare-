@@ -60,8 +60,8 @@ export function AgriAppShell() {
           if (prefs.language === 'rw' || prefs.language === 'en' || prefs.language === 'fr') {
             setLanguage(prefs.language);
           }
-          if (prefs.role === 'farmer' || prefs.role === 'agronome' || prefs.role === 'rab') {
-            setRole(prefs.role);
+          if (prefs.role === 'farmer' || prefs.role === 'agronome' || prefs.role === 'umworozi' || prefs.role === 'rab') {
+            setRole(prefs.role === 'rab' ? 'umworozi' : prefs.role);
           }
           if (typeof prefs.lowDataMode === 'boolean') setLowDataMode(prefs.lowDataMode);
           if (typeof prefs.forcedOffline === 'boolean') setForcedOffline(prefs.forcedOffline);
@@ -152,8 +152,8 @@ export function AgriAppShell() {
     setRole(selectedRole);
     setActiveUserName(fullName);
     setIsAuthenticated(true);
-    setActiveSection(selectedRole === 'agronome' || selectedRole === 'rab' ? 'cases' : 'wizard');
-    if (selectedRole === 'farmer') setWizardStep(1);
+    setActiveSection(selectedRole === 'agronome' ? 'cases' : 'wizard');
+    if (selectedRole === 'farmer' || selectedRole === 'umworozi') setWizardStep(1);
   };
 
   const handleContinueOffline = () => {
