@@ -22,8 +22,8 @@ export async function POST(request: NextRequest) {
     if (password.length < 8 || password.length > 128) {
       return NextResponse.json({ error: 'Password must contain 8 to 128 characters.' }, { status: 400 });
     }
-    if (!ROLES.includes(role) || !district) {
-      return NextResponse.json({ error: 'Select a valid account role and district.' }, { status: 400 });
+    if (!ROLES.includes(role) || role === 'agronome' || !district) {
+      return NextResponse.json({ error: 'Choose a farmer or livestock keeper account. Agronomist accounts must be provisioned by an administrator.' }, { status: 400 });
     }
 
     const passwordHash = await hash(password, 12);
