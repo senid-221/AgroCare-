@@ -105,7 +105,7 @@ export function AgriAppShell() {
               farmerName: item.farmerName || data.user.fullName,
               areaAres: Number(item.areaAres || 1),
               symptomIds: Array.isArray(item.symptomIds) ? item.symptomIds : [],
-              diagnosis: item.diagnosis || {},
+              diagnosis: (item.diagnosis || {}) as FieldCase['diagnosis'],
               syncStatus: 'synced',
               caseStatus: item.caseStatus || 'pending_agronome',
               ussdPayload: item.ussdPayload || '',
@@ -180,7 +180,32 @@ export function AgriAppShell() {
 
   const handleSyncAll = () => {
     if (effectiveOffline) return;
-    setCases((prev) => markCasesSynced(prev));
+    const queued = cases.filter((item) => item.syncStatus === 'pending_sync');
+    void Promise.all(queued.map(async (item) => {
+      try {
+        const response = await fetch('/api/cases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(item),
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.case) return null;
+        return { oldId: item.id, id: payload.case.id, createdAt: payload.case.createdAt };
+      } catch {
+        return null;
+      }
+    })).then((synced) => {
+      const successful = synced.filter((item): item is NonNullable<typeof item> => item !== null);
+      if (!successful.length) return;
+      setCases((previous) => {
+        const replacements = new Map(successful.map((item) => [item.oldId, item]));
+        return previous.map((item) => {
+          const saved = replacements.get(item.id);
+          return saved ? { ...item, id: saved.id, createdAt: saved.createdAt, syncStatus: 'synced' } : item;
+        });
+      });
+    });
   };
 
   const handleUpdateReview = (
