@@ -11,7 +11,7 @@ export interface Dictionary {
   roles: {
     farmer: string;
     agronome: string;
-    rab: string;
+    umworozi: string;
   };
   connectivity: {
     online: string;
@@ -198,7 +198,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     roles: {
       farmer: 'Umuhinzi',
       agronome: 'Agronome',
-      rab: 'RAB',
+      umworozi: 'Umworozi',
     },
     connectivity: {
       online: 'Interineti irahari',
@@ -388,7 +388,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     roles: {
       farmer: 'Farmer',
       agronome: 'Agronomist',
-      rab: 'RAB Officer',
+      umworozi: 'Livestock Farmer',
     },
     connectivity: {
       online: 'Online',
@@ -578,7 +578,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     roles: {
       farmer: 'Agriculteur',
       agronome: 'Agronome',
-      rab: 'Officier RAB',
+      umworozi: 'Éleveur',
     },
     connectivity: {
       online: 'En ligne',
