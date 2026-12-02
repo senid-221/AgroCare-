@@ -92,6 +92,27 @@ export function AgriAppShell() {
         setSelectedDistrict(data.user.district || 'Musanze');
         setIsAuthenticated(true);
         setActiveSection(data.user.role === 'agronome' ? 'cases' : 'wizard');
+        fetch('/api/cases', { credentials: 'same-origin', cache: 'no-store' })
+          .then((response) => response.ok ? response.json() : null)
+          .then((payload) => {
+            if (cancelled || !Array.isArray(payload?.cases)) return;
+            const restored = payload.cases.map((item: Partial<FieldCase>) => ({
+              ...item,
+              id: String(item.id || ''),
+              createdAt: String(item.createdAt || new Date().toISOString()),
+              cropId: item.cropId || 'beans',
+              sector: item.sector || '',
+              farmerName: item.farmerName || data.user.fullName,
+              areaAres: Number(item.areaAres || 1),
+              symptomIds: Array.isArray(item.symptomIds) ? item.symptomIds : [],
+              diagnosis: item.diagnosis || {},
+              syncStatus: 'synced',
+              caseStatus: item.caseStatus || 'pending_agronome',
+              ussdPayload: item.ussdPayload || '',
+            })) as FieldCase[];
+            setCases(restored);
+          })
+          .catch(() => undefined);
       })
       .catch(() => {
         if (!cancelled) setIsAuthenticated(false);
@@ -136,7 +157,25 @@ export function AgriAppShell() {
   );
 
   const handleSaveCase = (newCase: FieldCase) => {
-    setCases((prev) => [newCase, ...prev]);
+    if (effectiveOffline) {
+      setCases((prev) => [newCase, ...prev]);
+      return;
+    }
+    void fetch('/api/cases', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(newCase),
+    })
+      .then(async (response) => {
+        const payload = await response.json();
+        if (!response.ok || !payload.case) throw new Error(payload.error || 'Case save failed');
+        setCases((prev) => [{ ...newCase, id: payload.case.id, createdAt: payload.case.createdAt, syncStatus: 'synced' }, ...prev]);
+      })
+      .catch(() => {
+        // Keep the field report locally so it can be retried when the connection returns.
+        setCases((prev) => [{ ...newCase, syncStatus: 'pending_sync' }, ...prev]);
+      });
   };
 
   const handleSyncAll = () => {
@@ -150,9 +189,21 @@ export function AgriAppShell() {
     agronomeNotes: string,
     agronomeName: string
   ) => {
-    setCases((prev) =>
+    const updateLocal = () => setCases((prev) =>
       updateCaseAgronomeReview(prev, caseId, { caseStatus, agronomeNotes, agronomeName })
     );
+    if (effectiveOffline) {
+      updateLocal();
+      return;
+    }
+    void fetch('/api/cases', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ caseId, caseStatus, agronomeNotes }),
+    }).then((response) => {
+      if (response.ok) updateLocal();
+    }).catch(() => undefined);
   };
 
   const handleSelectSection = (section: AppSection) => {
