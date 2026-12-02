@@ -109,7 +109,7 @@ export function AgriAppShell() {
               caseStatus: item.caseStatus || 'pending_agronome',
               ussdPayload: item.ussdPayload || '',
             })) as FieldCase[];
-            setCases(restored);
+            setCases((previous) => [...previous.filter((item) => item.syncStatus === 'pending_sync'), ...restored]);
           })
           .catch(() => undefined);
       })
