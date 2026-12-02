@@ -64,7 +64,7 @@ The endpoint does not expose the database name, connection string, or credential
 - Neon PostgreSQL connection pool, server-only.
 - Versioned SQL migration and migration runner.
 - Password hashing with bcrypt and signed, HTTP-only session cookies.
-- Server-side registration, login, session restore, and logout.
+- Server-side registration, login, session restore, and logout. Public sign-up is limited to farmer and livestock-keeper roles; agronomist access must be provisioned by an administrator.
 - Role-protected field case submission and agronomist review.
 - Persistence of authenticated livestock assessments and yield-advice requests.
 - Offline crop cases are queued locally and submitted to Neon when synchronization is requested.
