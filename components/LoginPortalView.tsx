@@ -205,15 +205,17 @@ export function LoginPortalView({
           className={`p-6 sm:p-8 md:p-9 ${isSignUp ? 'md:order-2' : 'md:order-1'}`}
         >
           {/* AgroCare brand lockup shared by Sign In and Sign Up */}
-          <div className="flex items-center">
+          <div className="flex items-center gap-3">
             <img
-              src="/agrocare-logo.webp"
-              alt="AgroCare"
-              width={240}
-              height={160}
-              className="h-auto max-h-20 w-auto max-w-[240px] object-contain object-left"
+              src="/icon.svg"
+              alt=""
+              aria-hidden="true"
+              width={52}
+              height={52}
+              className="h-12 w-12 shrink-0 object-contain"
               fetchPriority="high"
             />
+            <span className="text-2xl font-bold tracking-tight text-[#0F172A]">AgroCare</span>
           </div>
 
           {/* Fluid Sliding Sign In / Sign Up Mode Switcher */}
