@@ -204,18 +204,23 @@ export function LoginPortalView({
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           className={`p-6 sm:p-8 md:p-9 ${isSignUp ? 'md:order-2' : 'md:order-1'}`}
         >
-          {/* AgroCare brand lockup shared by Sign In and Sign Up */}
-          <div className="flex items-center gap-3">
+          {/* Official AgroCare wordmark shared by Sign In and Sign Up */}
+          <div className="flex min-h-14 items-center">
             <img
-              src="/icon.svg"
-              alt=""
-              aria-hidden="true"
-              width={52}
-              height={52}
-              className="h-12 w-12 shrink-0 object-contain"
+              src="/agrocare-logo.webp"
+              alt="AgroCare"
+              width={240}
+              height={96}
+              className="h-auto max-h-16 w-auto max-w-[240px] object-contain object-left"
               fetchPriority="high"
+              onError={(event) => {
+                const image = event.currentTarget;
+                image.onerror = null;
+                image.src = '/icon.svg';
+                image.className = 'h-12 w-12 shrink-0 object-contain';
+                image.alt = 'AgroCare';
+              }}
             />
-            <span className="text-2xl font-bold tracking-tight text-[#0F172A]">AgroCare</span>
           </div>
 
           {/* Fluid Sliding Sign In / Sign Up Mode Switcher */}
