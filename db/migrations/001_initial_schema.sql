@@ -21,6 +21,7 @@ CREATE INDEX IF NOT EXISTS users_role_district_idx ON users(role, district);
 CREATE TABLE IF NOT EXISTS field_cases (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  client_case_id VARCHAR(80) NOT NULL,
   crop_id VARCHAR(40) NOT NULL,
   district VARCHAR(80) NOT NULL,
   sector VARCHAR(80) NOT NULL DEFAULT '',
@@ -36,7 +37,8 @@ CREATE TABLE IF NOT EXISTS field_cases (
   image_url TEXT,
   ussd_payload TEXT NOT NULL DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, client_case_id)
 );
 
 CREATE INDEX IF NOT EXISTS field_cases_created_at_idx ON field_cases(created_at DESC);
