@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import { getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language } from '@/lib/types';
+import { getSessionUser } from '@/lib/auth-server';
+import { query } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,7 +23,16 @@ export async function POST(req: NextRequest) {
       prompt: `You are a practical Rwanda agronomy extension specialist. Give exactly 3 concise, safe, actionable yield-improvement tips in ${langName} for ${localize(crop.name, 'en')} grown on ${areaAres} ares of ${soilType} soil in ${district} District during ${season}. Cover crop spacing, appropriate fertilizer/organic-input timing, and post-harvest handling. Avoid inventing exact fertilizer rates where soil-test or local RAB recommendations are needed. Return JSON with a "tips" array of 3 strings.`,
     });
 
-    return NextResponse.json({ tips: Array.isArray(parsed.tips) ? parsed.tips.slice(0, 3) : [] });
+    const tips = Array.isArray(parsed.tips) ? parsed.tips.slice(0, 3) : [];
+    const user = await getSessionUser();
+    if (user) {
+      await query(
+        `INSERT INTO yield_advice_requests (user_id, crop_id, district, area_ares, soil_type, season, language, tips)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)`,
+        [user.id, cropId, district, areaAres, soilType, season, language, JSON.stringify(tips)],
+      );
+    }
+    return NextResponse.json({ tips });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to generate yield advice';
     return NextResponse.json({ error: message }, { status: 500 });
