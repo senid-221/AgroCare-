@@ -626,7 +626,7 @@ export function NextNextWizard({
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-sm text-[#4C5A67]">
                         <span>
-                          {diagnosis.source === 'gemini-ai'
+                          {diagnosis.source === 'openai'
                             ? dict.wizard.diagnosisSourceAi
                             : dict.wizard.diagnosisSourceOffline}
                         </span>
