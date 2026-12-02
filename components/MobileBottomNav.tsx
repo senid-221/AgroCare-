@@ -2,11 +2,13 @@
 
 import React from 'react';
 import { Stethoscope, ClipboardList, TrendingUp } from 'lucide-react';
-import type { AppSection } from '@/lib/types';
+import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 
 interface MobileBottomNavProps {
   dict: Dictionary;
+  role: UserRole;
+  language: Language;
   activeSection: AppSection;
   onSelectSection: (section: AppSection) => void;
   pendingSyncCount: number;
@@ -14,6 +16,8 @@ interface MobileBottomNavProps {
 
 export function MobileBottomNav({
   dict,
+  role,
+  language,
   activeSection,
   onSelectSection,
   pendingSyncCount,
@@ -22,16 +26,18 @@ export function MobileBottomNav({
     id: AppSection;
     label: string;
     Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  }> = [
-    { id: 'wizard', label: dict.nav.wizard, Icon: Stethoscope },
-    { id: 'cases', label: dict.nav.cases, Icon: ClipboardList },
-    { id: 'yield', label: dict.nav.yield, Icon: TrendingUp },
-  ];
+  }> = role === 'umworozi'
+    ? [{ id: 'wizard', label: language === 'rw' ? 'Amatungo' : language === 'fr' ? 'Animaux' : 'Livestock', Icon: Stethoscope }]
+    : [
+        { id: 'wizard', label: dict.nav.wizard, Icon: Stethoscope },
+        { id: 'cases', label: dict.nav.cases, Icon: ClipboardList },
+        { id: 'yield', label: dict.nav.yield, Icon: TrendingUp },
+      ];
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden"
+      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] ${role === 'umworozi' ? 'grid-cols-1' : 'grid-cols-3'} border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden`}
     >
       {items.map(({ id, label, Icon }) => {
         const isActive = activeSection === id;
