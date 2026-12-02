@@ -49,9 +49,9 @@ export function TopHeader({
           className="inline-flex min-h-[44px] items-center gap-2 text-left text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <img
-            src="/agrocare-icon.png"
+            src="/pwa-192x192.png"
             alt="AgroCare logo"
-            className="h-9 w-9 shrink-0 rounded-full object-contain bg-white shadow-2xs sm:h-10 sm:w-10"
+            className="h-9 w-9 shrink-0 rounded-full object-contain bg-white p-0.5 shadow-2xs sm:h-10 sm:w-10"
           />
           <span>{dict.brand}</span>
         </button>
