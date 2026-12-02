@@ -11,13 +11,25 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     background_color: '#F6F8F5',
-    theme_color: '#2E6F40',
+    theme_color: '#00549E',
     icons: [
       {
-        src: '/agrocare-icon.png',
+        src: '/pwa-192x192.png',
         sizes: '192x192',
         type: 'image/png',
         purpose: 'any',
+      },
+      {
+        src: '/pwa-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: '/pwa-maskable-512x512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
       },
     ],
   };
