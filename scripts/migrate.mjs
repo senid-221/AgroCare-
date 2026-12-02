@@ -1,0 +1,27 @@
+import 'dotenv/config';
+import { readFile } from 'node:fs/promises';
+import { Pool } from 'pg';
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('DATABASE_URL is missing. Add it to .env.local or your environment.');
+  process.exit(1);
+}
+
+const pool = new Pool({
+  connectionString,
+  max: 1,
+  connectionTimeoutMillis: 10000,
+  ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: true },
+});
+
+try {
+  const sql = await readFile(new URL('../db/migrations/001_initial_schema.sql', import.meta.url), 'utf8');
+  await pool.query(sql);
+  console.log('AgroCare database migration 001 applied successfully.');
+} catch (error) {
+  console.error('AgroCare database migration failed:', error);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}
