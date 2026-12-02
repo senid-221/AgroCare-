@@ -33,14 +33,6 @@ interface LoginPortalViewProps {
 
 type AuthMode = 'signin' | 'signup';
 
-interface StoredAccount {
-  fullName: string;
-  identifier: string;
-  password: string;
-  role: UserRole | 'rab';
-  district: string;
-}
-
 interface SuccessPopupState {
   mode: AuthMode;
   name: string;
@@ -48,8 +40,6 @@ interface SuccessPopupState {
   identifier: string;
   district?: string;
 }
-
-const STORAGE_ACCOUNTS_KEY = 'umusaruro_ai_accounts_v1';
 
 export function LoginPortalView({
   dict,
@@ -112,84 +102,83 @@ export function LoginPortalView({
     setShowForgotHelp(false);
   };
 
-  const handleSignInSubmit = (e: React.FormEvent) => {
+  const handleSignInSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedId = identifier.trim();
     if (!trimmedId || !password.trim()) {
       setErrorMessage(dict.login.validationError);
       return;
     }
-
-    let matchedAccount: StoredAccount | undefined;
     try {
-      const raw = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
-      if (raw) {
-        const accounts = JSON.parse(raw) as StoredAccount[];
-        if (Array.isArray(accounts)) {
-          matchedAccount = accounts.find(
-            (acc) =>
-              acc.identifier.toLowerCase() === trimmedId.toLowerCase() &&
-              acc.password === password
-          );
-        }
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ identifier: trimmedId, password }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.user) {
+        setErrorMessage(data.error || dict.login.invalidCredentialsError);
+        return;
       }
+      setErrorMessage('');
+      setSuccessPopup({
+        mode: 'signin',
+        name: data.user.fullName,
+        role: data.user.role,
+        identifier: data.user.identifier,
+        district: data.user.district,
+      });
     } catch {
-      // Ignore malformed storage
+      setErrorMessage(language === 'rw'
+        ? 'Ntibyashobotse kwinjira. Reba internet wongere ugerageze.'
+        : 'Unable to sign in. Check your connection and try again.');
     }
-
-    if (!matchedAccount) {
-      setErrorMessage(dict.login.invalidCredentialsError);
-      return;
-    }
-
-    setErrorMessage('');
-    setSuccessPopup({
-      mode: 'signin',
-      name: matchedAccount.fullName,
-      role: matchedAccount.role === 'rab' ? 'umworozi' : matchedAccount.role,
-      identifier: matchedAccount.identifier,
-      district: matchedAccount.district,
-    });
   };
 
-  const handleSignUpSubmit = (e: React.FormEvent) => {
+  const handleSignUpSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = fullName.trim();
     const cleanId = signupIdentifier.trim();
-    if (!cleanName || !cleanId || signupPassword.trim().length < 4) {
-      setErrorMessage(dict.login.signupValidationError);
+    if (!cleanName || !cleanId || signupPassword.length < 8) {
+      setErrorMessage(language === 'rw'
+        ? 'Uzuza amakuru yose kandi ijambo ry’ibanga rigire nibura inyuguti 8.'
+        : 'Complete all fields and use a password with at least 8 characters.');
       return;
     }
-
-    const newAccount: StoredAccount = {
-      fullName: cleanName,
-      identifier: cleanId,
-      password: signupPassword,
-      role,
-      district: signupDistrict,
-    };
-
     try {
-      const raw = localStorage.getItem(STORAGE_ACCOUNTS_KEY);
-      const existing = raw ? (JSON.parse(raw) as StoredAccount[]) : [];
-      const filtered = Array.isArray(existing)
-        ? existing.filter((a) => a.identifier.toLowerCase() !== cleanId.toLowerCase())
-        : [];
-      localStorage.setItem(STORAGE_ACCOUNTS_KEY, JSON.stringify([newAccount, ...filtered]));
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          fullName: cleanName,
+          identifier: cleanId,
+          password: signupPassword,
+          role,
+          district: signupDistrict,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.user) {
+        setErrorMessage(data.error || 'Unable to create your account.');
+        return;
+      }
+      setIdentifier(cleanId);
+      setPassword('');
+      setErrorMessage('');
+      setSuccessPopup({
+        mode: 'signup',
+        name: data.user.fullName,
+        role: data.user.role,
+        identifier: data.user.identifier,
+        district: data.user.district,
+      });
     } catch {
-      // Storage quota safeguard
+      setErrorMessage(language === 'rw'
+        ? 'Kwiyandikisha ntibyashobotse. Reba internet wongere ugerageze.'
+        : 'Registration failed. Check your connection and try again.');
     }
-
-    setIdentifier(cleanId);
-    setPassword(signupPassword);
-    setErrorMessage('');
-    setSuccessPopup({
-      mode: 'signup',
-      name: cleanName,
-      role,
-      identifier: cleanId,
-      district: signupDistrict,
-    });
   };
 
   return (
