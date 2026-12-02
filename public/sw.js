@@ -1,10 +1,8 @@
-const CACHE_NAME = 'umusaruro-ai-v4';
+const CACHE_NAME = 'agrocare-v5';
 const STATIC_ASSET_URLS = [
   '/manifest.webmanifest',
-  '/icon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/apple-touch-icon.png',
+  '/agrocare-icon.png',
+  '/agrocare-logo.webp',
   '/samples/maize-blight.jpg',
   '/samples/potato-blight.jpg',
   '/samples/bean-rust.jpg',
