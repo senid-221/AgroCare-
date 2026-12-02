@@ -1,6 +1,6 @@
 export type Language = 'rw' | 'en' | 'fr';
 
-export type UserRole = 'farmer' | 'agronome' | 'rab';
+export type UserRole = 'farmer' | 'agronome' | 'umworozi';
 
 export type AppSection = 'wizard' | 'cases' | 'yield';
 
