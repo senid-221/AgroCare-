@@ -1,0 +1,38 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { compare } from 'bcryptjs';
+import { query } from '@/lib/db';
+import { createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
+
+export const runtime = 'nodejs';
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const identifier = typeof body.identifier === 'string' ? body.identifier.trim().toLowerCase().slice(0, 190) : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    if (!identifier || !password || password.length > 128) {
+      return NextResponse.json({ error: 'Enter your email/phone and password.' }, { status: 400 });
+    }
+
+    const result = await query<{
+      id: string; full_name: string; identifier: string; password_hash: string; role: AppRole; district: string;
+    }>(
+      `SELECT id, full_name, identifier, password_hash, role, district
+       FROM users WHERE identifier = $1 AND is_active = TRUE LIMIT 1`,
+      [identifier],
+    );
+    const row = result.rows[0];
+    if (!row || !(await compare(password, row.password_hash))) {
+      return NextResponse.json({ error: 'Incorrect email/phone or password.' }, { status: 401 });
+    }
+    const user: SessionUser = {
+      id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
+    };
+    await createSession(user);
+    await query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [user.id]);
+    return NextResponse.json({ user });
+  } catch (error) {
+    console.error('Login failed:', error);
+    return NextResponse.json({ error: 'Unable to sign in. Check server configuration and try again.' }, { status: 500 });
+  }
+}
