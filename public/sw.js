@@ -1,8 +1,11 @@
-const CACHE_NAME = 'agrocare-v5';
+const CACHE_NAME = 'agrocare-v6';
 const STATIC_ASSET_URLS = [
   '/manifest.webmanifest',
-  '/agrocare-icon.png',
-  '/agrocare-logo.webp',
+  '/icon.svg',
+  '/apple-touch-icon.png',
+  '/pwa-192x192.png',
+  '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
   '/samples/maize-blight.jpg',
   '/samples/potato-blight.jpg',
   '/samples/bean-rust.jpg',
