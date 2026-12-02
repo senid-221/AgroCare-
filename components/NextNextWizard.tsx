@@ -666,6 +666,20 @@ export function NextNextWizard({
                     </div>
                   </div>
 
+                  {diagnosis.plantNetEvidence && diagnosis.plantNetEvidence.length > 0 && (
+                    <div className="space-y-2 rounded-xl border border-[#B7D7C8] bg-[#F0FDF4] p-4">
+                      <h3 className="text-sm font-bold text-[#166534]">Pl@ntNet · {language === 'rw' ? 'Ibimenyetso by’indwara z’ibihingwa' : language === 'fr' ? 'Indices de maladies végétales' : 'Plant disease image evidence'}</h3>
+                      <p className="text-xs text-[#475569]">{language === 'rw' ? 'Ibisubizo bifasha mu isuzuma; ntibihamya indwara.' : language === 'fr' ? 'Indices complémentaires, non une confirmation.' : 'Supporting evidence only, not a confirmed diagnosis.'}</p>
+                      <ul className="space-y-1 text-sm text-[#334155]">
+                        {diagnosis.plantNetEvidence.slice(0, 3).map((item, index) => (
+                          <li key={item.name + index} className="flex flex-wrap justify-between gap-2">
+                            <span>{item.description || item.name}</span>
+                            <span className="font-semibold tabular-nums">{Math.round(item.score * 100)}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="space-y-3">
                       <h3 className="text-base font-bold text-[#0F172A]">
