@@ -15,6 +15,7 @@ type AnimalDiagnosis = {
   veterinaryCare: string[];
   prevention: string[];
   warningSigns: string[];
+  animalImageDetection?: { status: 'used' | 'not_configured' | 'no_image' | 'unavailable'; detections: Array<{ label: string; score: number; family?: string; species?: string }> };
 };
 
 interface AnimalHealthViewProps {
@@ -281,6 +282,20 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             <p className="mt-1 text-sm text-[#334155]">{result.summary}</p>
             <p className="mt-2 text-xs text-[#64748B]">{result.confidencePct}% preliminary AI confidence</p>
           </div>
+          {result.animalImageDetection?.detections?.length ? (
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'AnimalDetect · Ibyagaragaye ku ifoto' : language === 'fr' ? 'AnimalDetect · Détection sur la photo' : 'AnimalDetect · Image detections'}</h3>
+              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Iyi API imenya inyamaswa mu ifoto gusa; ntisuzuma indwara.' : language === 'fr' ? 'Cette API identifie les animaux sur l’image, pas les maladies.' : 'This API identifies animals in images; it does not diagnose diseases.'}</p>
+              <ul className="mt-2 space-y-1 text-sm text-[#334155]">
+                {result.animalImageDetection.detections.map((item, index) => (
+                  <li key={item.label + index} className="flex flex-wrap justify-between gap-2">
+                    <span>{item.label}{item.species ? ' · ' + item.species : ''}</span>
+                    <span className="font-semibold tabular-nums">{Math.round(item.score * 100)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {[
             { title: t.causes, items: result.possibleCauses, icon: Activity },
             { title: t.actions, items: result.immediateActions, icon: HeartPulse },
