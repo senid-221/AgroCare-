@@ -67,9 +67,6 @@ export function AgriAppShell() {
           if (typeof prefs.lowDataMode === 'boolean') setLowDataMode(prefs.lowDataMode);
           if (typeof prefs.forcedOffline === 'boolean') setForcedOffline(prefs.forcedOffline);
           if (typeof prefs.activeUserName === 'string') setActiveUserName(prefs.activeUserName);
-          if (typeof prefs.isAuthenticated === 'boolean') {
-            setIsAuthenticated(prefs.isAuthenticated);
-          }
         }
       } catch {
         // Ignore malformed local storage
@@ -81,6 +78,26 @@ export function AgriAppShell() {
       active = false;
     };
   }, []);
+
+  // Restore a verified server session; localStorage is never trusted for authentication.
+  useEffect(() => {
+    if (!hydrated || forcedOffline) return;
+    let cancelled = false;
+    fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled || !data.user) return;
+        setRole(data.user.role);
+        setActiveUserName(data.user.fullName);
+        setSelectedDistrict(data.user.district || 'Musanze');
+        setIsAuthenticated(true);
+        setActiveSection(data.user.role === 'agronome' ? 'cases' : 'wizard');
+      })
+      .catch(() => {
+        if (!cancelled) setIsAuthenticated(false);
+      });
+    return () => { cancelled = true; };
+  }, [hydrated, forcedOffline]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -171,6 +188,7 @@ export function AgriAppShell() {
   };
 
   const handleSignOut = () => {
+    void fetch('/api/auth/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => undefined);
     setIsAuthenticated(false);
     setActiveUserName('');
   };
