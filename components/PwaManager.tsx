@@ -86,7 +86,7 @@ export function PWAInstallButton({ label }: { label: string }) {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-xs">
             <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-lg">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-semibold text-[#0F172A]">Install Umusaruro AI</h3>
+                <h3 className="text-base font-semibold text-[#0F172A]">Install AgroCare</h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
@@ -98,7 +98,7 @@ export function PWAInstallButton({ label }: { label: string }) {
               </div>
               <p className="mt-3 text-sm leading-relaxed text-[#4C5A67]">
                 1. Tap the <strong>Share</strong> icon in Safari.<br />
-                2. Select <strong>Add to Home Screen</strong> to use Umusaruro AI offline in the field.
+                2. Select <strong>Add to Home Screen</strong> to use AgroCare offline in the field.
               </p>
               <button
                 type="button"
