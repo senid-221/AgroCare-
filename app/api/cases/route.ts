@@ -1,0 +1,68 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { getSessionUser } from '@/lib/auth-server';
+import { query } from '@/lib/db';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+
+  try {
+    const isAgronome = user.role === 'agronome';
+    const result = await query(
+      `SELECT c.id, c.crop_id AS "cropId", c.district, c.sector,
+              c.farmer_name AS "farmerName", c.farmer_phone AS "farmerPhone",
+              c.area_ares AS "areaAres", c.symptom_ids AS "symptomIds",
+              c.diagnosis, c.case_status AS "caseStatus",
+              c.agronome_notes AS "agronomeNotes", c.agronome_name AS "agronomeName",
+              c.ussd_payload AS "ussdPayload", c.created_at AS "createdAt",
+              u.full_name AS "createdBy"
+       FROM field_cases c JOIN users u ON u.id = c.user_id
+       WHERE ($1::boolean = TRUE OR c.user_id = $2)
+       ORDER BY c.created_at DESC LIMIT 250`,
+      [isAgronome, user.id],
+    );
+    return NextResponse.json({ cases: result.rows });
+  } catch (error) {
+    console.error('Cases fetch failed:', error);
+    return NextResponse.json({ error: 'Unable to load cases.' }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  if (user.role === 'agronome') return NextResponse.json({ error: 'Agronomists cannot submit farmer cases.' }, { status: 403 });
+
+  try {
+    const body = await request.json();
+    const cropId = typeof body.cropId === 'string' ? body.cropId.slice(0, 40) : '';
+    const district = typeof body.district === 'string' ? body.district.trim().slice(0, 80) : '';
+    const sector = typeof body.sector === 'string' ? body.sector.trim().slice(0, 80) : '';
+    const farmerName = typeof body.farmerName === 'string' ? body.farmerName.trim().slice(0, 120) : user.fullName;
+    const farmerPhone = typeof body.farmerPhone === 'string' ? body.farmerPhone.trim().slice(0, 30) : null;
+    const areaAres = Number(body.areaAres);
+    const symptoms = Array.isArray(body.symptomIds) ? body.symptomIds.slice(0, 30) : [];
+    const diagnosis = body.diagnosis && typeof body.diagnosis === 'object' ? body.diagnosis : null;
+    const ussdPayload = typeof body.ussdPayload === 'string' ? body.ussdPayload.slice(0, 2000) : '';
+
+    if (!cropId || !district || !Number.isFinite(areaAres) || areaAres <= 0 || !diagnosis) {
+      return NextResponse.json({ error: 'Missing or invalid crop case fields.' }, { status: 400 });
+    }
+
+    const result = await query(
+      `INSERT INTO field_cases
+        (user_id, crop_id, district, sector, farmer_name, farmer_phone, area_ares, symptom_ids, diagnosis, ussd_payload)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10)
+       RETURNING id, created_at AS "createdAt", case_status AS "caseStatus"`,
+      [user.id, cropId, district, sector, farmerName || user.fullName, farmerPhone, areaAres,
+       JSON.stringify(symptoms), JSON.stringify(diagnosis), ussdPayload],
+    );
+    return NextResponse.json({ case: result.rows[0] }, { status: 201 });
+  } catch (error) {
+    console.error('Case creation failed:', error);
+    return NextResponse.json({ error: 'Unable to save case.' }, { status: 500 });
+  }
+}
