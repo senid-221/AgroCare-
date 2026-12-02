@@ -188,7 +188,7 @@ export interface Dictionary {
 
 export const DICTIONARIES: Record<Language, Dictionary> = {
   rw: {
-    brand: 'Umusaruro AI',
+    brand: 'AgroCare',
     nav: {
       wizard: 'Isuzuma',
       cases: 'Imirima',
@@ -362,7 +362,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signupValidationError: 'Nyamuneka uzuza izina ryuzuye, telefoni/imeyili, n’ijambo ry’ibanga (inyuguti 4+).',
       switchAccountBtn: 'Sohoka',
       signedInAs: 'Winjiye nka',
-      overlaySigninTitle: 'Murakaza neza muri Umusaruro AI',
+      overlaySigninTitle: 'Murakaza neza muri AgroCare',
       overlaySigninDesc: 'Niba udafite konti, fungura konti nshya mu masegonda make kugira ngo ukorane na RAB n’aba-Agronome.',
       overlaySigninAction: 'Fungura Konti',
       overlaySignupTitle: 'Usanzwe ufite konti?',
@@ -370,15 +370,15 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       overlaySignupAction: 'Injira mu Konti',
       successSigninTitle: 'Winjiye neza!',
       successSignupTitle: 'Konti yawe yafunguwe neza!',
-      successPreparingDesc: 'Turi kugutegurira urubuga rwa Umusaruro AI...',
+      successPreparingDesc: 'Turi kugutegurira urubuga rwa AgroCare...',
       enterAppNow: 'Komeza mu rubuga',
     },
     footer: {
-      poweredBy: 'Umusaruro AI · RAB & MINAGRI',
+      poweredBy: 'AgroCare · RAB & MINAGRI',
     },
   },
   en: {
-    brand: 'Umusaruro AI',
+    brand: 'AgroCare',
     nav: {
       wizard: 'Diagnose',
       cases: 'Field Cases',
@@ -552,7 +552,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signupValidationError: 'Please fill in your full name, phone/email, and a password (4+ characters).',
       switchAccountBtn: 'Sign Out',
       signedInAs: 'Signed in as',
-      overlaySigninTitle: 'Welcome to Umusaruro AI',
+      overlaySigninTitle: 'Welcome to AgroCare',
       overlaySigninDesc: 'New to the platform? Create an account in seconds to diagnose crops and sync directly with RAB agronomists.',
       overlaySigninAction: 'Create Account',
       overlaySignupTitle: 'Already have an account?',
@@ -560,15 +560,15 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       overlaySignupAction: 'Sign In',
       successSigninTitle: 'Login Successful!',
       successSignupTitle: 'Account Created!',
-      successPreparingDesc: 'Preparing your Umusaruro AI field workspace...',
+      successPreparingDesc: 'Preparing your AgroCare field workspace...',
       enterAppNow: 'Enter Workspace',
     },
     footer: {
-      poweredBy: 'Umusaruro AI · RAB & MINAGRI',
+      poweredBy: 'AgroCare · RAB & MINAGRI',
     },
   },
   fr: {
-    brand: 'Umusaruro AI',
+    brand: 'AgroCare',
     nav: {
       wizard: 'Diagnostic',
       cases: 'Parcelles',
@@ -742,7 +742,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signupValidationError: 'Veuillez saisir votre nom complet, identifiant et un mot de passe (4+ caractères).',
       switchAccountBtn: 'Déconnexion',
       signedInAs: 'Connecté en tant que',
-      overlaySigninTitle: 'Bienvenue sur Umusaruro AI',
+      overlaySigninTitle: 'Bienvenue sur AgroCare',
       overlaySigninDesc: 'Nouveau sur la plateforme ? Créez un compte en quelques secondes pour diagnostiquer vos cultures et collaborer avec RAB.',
       overlaySigninAction: 'Créer un compte',
       overlaySignupTitle: 'Vous avez déjà un compte ?',
@@ -750,11 +750,11 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       overlaySignupAction: 'Se connecter',
       successSigninTitle: 'Connexion réussie !',
       successSignupTitle: 'Compte créé avec succès !',
-      successPreparingDesc: 'Préparation de votre espace Umusaruro AI...',
+      successPreparingDesc: 'Préparation de votre espace AgroCare...',
       enterAppNow: 'Accéder à l’espace',
     },
     footer: {
-      poweredBy: 'Umusaruro AI · RAB & MINAGRI',
+      poweredBy: 'AgroCare · RAB & MINAGRI',
     },
   },
 };
