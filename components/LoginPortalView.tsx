@@ -130,9 +130,7 @@ export function LoginPortalView({
         district: data.user.district,
       });
     } catch {
-      setErrorMessage(language === 'rw'
-        ? 'Ntibyashobotse kwinjira. Reba internet wongere ugerageze.'
-        : 'Unable to sign in. Check your connection and try again.');
+      setErrorMessage('Unable to sign in. Check your connection and try again.');
     }
   };
 
@@ -141,9 +139,7 @@ export function LoginPortalView({
     const cleanName = fullName.trim();
     const cleanId = signupIdentifier.trim();
     if (!cleanName || !cleanId || signupPassword.length < 8) {
-      setErrorMessage(language === 'rw'
-        ? 'Uzuza amakuru yose kandi ijambo ry’ibanga rigire nibura inyuguti 8.'
-        : 'Complete all fields and use a password with at least 8 characters.');
+      setErrorMessage('Complete all fields and use a password with at least 8 characters.');
       return;
     }
     try {
@@ -175,9 +171,7 @@ export function LoginPortalView({
         district: data.user.district,
       });
     } catch {
-      setErrorMessage(language === 'rw'
-        ? 'Kwiyandikisha ntibyashobotse. Reba internet wongere ugerageze.'
-        : 'Registration failed. Check your connection and try again.');
+      setErrorMessage('Registration failed. Check your connection and try again.');
     }
   };
 
