@@ -21,6 +21,7 @@ import { LoginPortalView } from './LoginPortalView';
 import { NextNextWizard } from './NextNextWizard';
 import { CasesCollaborationView } from './CasesCollaborationView';
 import { YieldOptimizerView } from './YieldOptimizerView';
+import { AnimalHealthView } from './AnimalHealthView';
 
 const STORAGE_CASES_KEY = 'umusaruro_ai_cases_v2';
 const STORAGE_PREFS_KEY = 'umusaruro_ai_prefs_v2';
@@ -205,7 +206,16 @@ export function AgriAppShell() {
       ) : (
         <>
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12">
-            {activeSection === 'wizard' && (
+            {activeSection === 'wizard' && role === 'umworozi' && (
+              <AnimalHealthView
+                language={language}
+                district={selectedDistrict}
+                currentUserName={activeUserName}
+                effectiveOffline={effectiveOffline}
+              />
+            )}
+
+            {activeSection === 'wizard' && role !== 'umworozi' && (
               <NextNextWizard
                 dict={dict}
                 language={language}
