@@ -10,10 +10,10 @@ export async function generateOpenAIJson(options: {
   if (!apiKey) throw new Error('OPENAI_API_KEY is not configured on the server.');
 
   const content: Array<Record<string, string>> = [
-    { type: 'input_text', text: options.prompt + '\\n\\nReturn only a valid JSON object. Do not wrap it in Markdown.' },
+    { type: 'input_text', text: options.prompt + '\n\nReturn only a valid JSON object. Do not wrap it in Markdown.' },
   ];
   if (options.image?.data) {
-    const mimeType = /^image\\/(jpeg|png|webp|gif)$/.test(options.image.mimeType) ? options.image.mimeType : 'image/jpeg';
+    const mimeType = /^image\/(jpeg|png|webp|gif)$/.test(options.image.mimeType) ? options.image.mimeType : 'image/jpeg';
     content.push({ type: 'input_image', image_url: `data:${mimeType};base64,${options.image.data}`, detail: 'high' });
   }
 
@@ -44,7 +44,7 @@ export async function generateOpenAIJson(options: {
         .flatMap((item: any) => Array.isArray(item.content) ? item.content : [])
         .filter((item: any) => item.type === 'output_text' && typeof item.text === 'string')
         .map((item: any) => item.text)
-        .join('\\n');
+        .join('\n');
 
   if (!outputText.trim()) throw new Error('OpenAI returned an empty response.');
   try {
