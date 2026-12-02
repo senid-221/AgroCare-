@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Umusaruro AI — RAB, Farmers & Agronomists',
-    short_name: 'Umusaruro',
+    name: 'AgroCare — RAB, Farmers & Agronomists',
+    short_name: 'AgroCare',
     description:
       'Offline-first AI crop disease surveillance and yield advisory system for RAB, Farmers (Abahinzi), and Agronomists.',
     start_url: '/',
