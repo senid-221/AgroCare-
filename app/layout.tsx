@@ -37,22 +37,23 @@ export const metadata: Metadata = {
     title: 'AgroCare',
   },
   icons: {
-    icon: '/agrocare-icon.png',
-    shortcut: '/agrocare-icon.png',
-    apple: '/agrocare-icon.png',
+    icon: '/icon.svg',
+    shortcut: '/icon.svg',
+    apple: '/apple-touch-icon.png',
   },
   openGraph: {
     title: 'AgroCare',
     description:
       'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
     type: 'website',
-    images: ['/agrocare-logo.webp'],
+    images: ['/pwa-512x512.png'],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'AgroCare',
     description:
       'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
+    images: ['/pwa-512x512.png'],
   },
 };
 
