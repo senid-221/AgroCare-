@@ -179,6 +179,7 @@ export function AgriAppShell() {
     <div className="flex min-h-screen flex-col bg-[#F6F8FC] text-[#0F172A]">
       <TopHeader
         dict={dict}
+        role={role}
         activeSection={activeSection}
         isAuthenticated={isAuthenticated}
         language={language}
@@ -267,6 +268,8 @@ export function AgriAppShell() {
 
           <MobileBottomNav
             dict={dict}
+            role={role}
+            language={language}
             activeSection={activeSection}
             onSelectSection={handleSelectSection}
             pendingSyncCount={pendingSyncCount}
