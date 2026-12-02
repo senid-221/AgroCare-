@@ -10,7 +10,6 @@ import {
   Lock,
   Mail,
   MapPin,
-  ShieldCheck,
   Sprout,
   User,
   WifiOff,
@@ -205,19 +204,16 @@ export function LoginPortalView({
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           className={`p-6 sm:p-8 md:p-9 ${isSignUp ? 'md:order-2' : 'md:order-1'}`}
         >
-          {/* Institutional Lockup */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#00549E]/20 bg-[#EEF4FB] text-[#00549E]">
-              <div className="relative flex items-center justify-center">
-                <ShieldCheck className="h-7 w-7 text-[#00549E]" strokeWidth={1.75} />
-                <Sprout className="absolute h-3.5 w-3.5 text-[#15803D]" strokeWidth={2.2} />
-              </div>
-            </div>
-            <div>
-              <div className="text-[11px] font-medium text-[#4C5A67]">{dict.login.republicLabel}</div>
-              <div className="text-xs font-semibold text-[#0F172A]">{dict.login.ministryLabel}</div>
-              <div className="text-lg font-bold tracking-tight text-[#0F172A]">{dict.brand}</div>
-            </div>
+          {/* AgroCare brand lockup shared by Sign In and Sign Up */}
+          <div className="flex items-center">
+            <img
+              src="/agrocare-logo.webp"
+              alt="AgroCare"
+              width={240}
+              height={160}
+              className="h-auto max-h-20 w-auto max-w-[240px] object-contain object-left"
+              fetchPriority="high"
+            />
           </div>
 
           {/* Fluid Sliding Sign In / Sign Up Mode Switcher */}
