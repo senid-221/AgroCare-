@@ -27,8 +27,35 @@ export async function POST(request: NextRequest) {
     if (password.length < 8 || password.length > 128) {
       return NextResponse.json({ error: 'Password must contain 8 to 128 characters.' }, { status: 400 });
     }
-    if (!ROLES.includes(role) || role === 'agronome' || !district) {
-      return NextResponse.json({ error: 'Choose a farmer or livestock keeper account. Agronomist accounts must be provisioned by an administrator.' }, { status: 400 });
+    if (!ROLES.includes(role) || !district) {
+      return NextResponse.json({ error: 'Choose a valid AgroCare account type and district.' }, { status: 400 });
+    }
+
+    const professionalType = body.professionalType === 'veterinarian' ? 'veterinarian'
+      : body.professionalType === 'agronomist' ? 'agronomist' : null;
+    const qualification = typeof body.qualification === 'string' ? body.qualification.trim().slice(0, 180) : '';
+    const institution = typeof body.institution === 'string' ? body.institution.trim().slice(0, 180) : '';
+    const registrationNumber = typeof body.registrationNumber === 'string' ? body.registrationNumber.trim().slice(0, 100) : '';
+    const experienceYears = Number(body.experienceYears);
+    const proofFileName = typeof body.proofFileName === 'string' ? body.proofFileName.trim().slice(0, 180) : '';
+    const proofMimeType = body.proofMimeType;
+    const proofBase64 = typeof body.proofBase64 === 'string' ? body.proofBase64 : '';
+    let proofBytes: Buffer | null = null;
+    if (role === 'agronome') {
+      if (!professionalType || qualification.length < 2 || institution.length < 2 ||
+          !Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 60 ||
+          !proofFileName || !['application/pdf', 'image/jpeg', 'image/png'].includes(proofMimeType) ||
+          !proofBase64 || proofBase64.length > 5_600_000) {
+        return NextResponse.json({ error: 'Complete the AgroVet professional details and attach a PDF, JPG or PNG proof file (maximum 4 MB).' }, { status: 400 });
+      }
+      try {
+        proofBytes = Buffer.from(proofBase64.replace(/^data:[^,]+,/, ''), 'base64');
+      } catch {
+        return NextResponse.json({ error: 'The professional proof file could not be read.' }, { status: 400 });
+      }
+      if (!proofBytes.length || proofBytes.length > 4 * 1024 * 1024) {
+        return NextResponse.json({ error: 'The proof file must be smaller than 4 MB.' }, { status: 413 });
+      }
     }
     const sessionSecret = process.env.SESSION_SECRET;
     if (!sessionSecret || sessionSecret.length < 32) {
@@ -37,27 +64,53 @@ export async function POST(request: NextRequest) {
 
     await query('SELECT registration_status FROM users LIMIT 0');
     const passwordHash = await hash(password, 12);
-    const result = await query<{
-      id: string; full_name: string; identifier: string; role: AppRole; district: string;
-    }>(
-      `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
-       VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
-       RETURNING id, full_name, identifier, role, district`,
-      [fullName, identifier, passwordHash, role, district],
-    );
+    const result = role === 'agronome'
+      ? await query<{
+          id: string; full_name: string; identifier: string; role: AppRole; district: string;
+        }>(
+          `WITH new_user AS (
+             INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
+             VALUES ($1, $2, $3, 'agronome', $4, 'pending_professional_review')
+             RETURNING id, full_name, identifier, role, district
+           ), new_application AS (
+             INSERT INTO agrovet_applications
+               (user_id, professional_type, qualification, institution, registration_number,
+                experience_years, proof_file_name, proof_mime_type, proof_file)
+             SELECT id, $5, $6, $7, $8, $9, $10, $11, $12
+             FROM new_user
+             RETURNING user_id
+           )
+           SELECT n.id, n.full_name, n.identifier, n.role, n.district
+           FROM new_user n JOIN new_application a ON a.user_id = n.id`,
+          [fullName, identifier, passwordHash, district, professionalType, qualification, institution,
+            registrationNumber || null, experienceYears, proofFileName, proofMimeType, proofBytes],
+        )
+      : await query<{
+          id: string; full_name: string; identifier: string; role: AppRole; district: string;
+        }>(
+          `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
+           VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
+           RETURNING id, full_name, identifier, role, district`,
+          [fullName, identifier, passwordHash, role, district],
+        );
     const row = result.rows[0];
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
     // This short-lived cookie can save onboarding only; it cannot access the app APIs.
     await createOnboardingSession(user);
-    return NextResponse.json({ user, onboardingRequired: true }, { status: 201 });
+    return NextResponse.json({
+      user,
+      onboardingRequired: role !== 'agronome',
+      approvalPending: role === 'agronome',
+      message: role === 'agronome' ? 'Your AgroVet application is pending administrator review.' : undefined,
+    }, { status: 201 });
   } catch (error) {
     const code = postgresCode(error);
     if (code === '23505') return NextResponse.json({ error: 'An account with this email or phone number already exists.' }, { status: 409 });
     if (code === '42P01' || code === '42703') {
       console.error('Registration database schema error:', error);
-      return NextResponse.json({ error: 'AgroCare onboarding migration is missing. Run db/migrations/003_registration_onboarding_gate.sql in Neon SQL Editor, then try again.' }, { status: 503 });
+      return NextResponse.json({ error: 'AgroCare database migrations are missing. Run all migrations in db/migrations in Neon SQL Editor, then try again.' }, { status: 503 });
     }
     console.error('Registration failed:', error);
     return NextResponse.json({ error: 'Unable to create account. Check Vercel server logs for the Registration failed error.' }, { status: 500 });
