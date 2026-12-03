@@ -37,7 +37,7 @@ jobs:
           fi
           npm run db:migrate
 
-      - name: Seed districts, sectors, cells, and villages
+      - name: Seed districts, sectors, and cells
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node scripts/seed-rwanda-locations.mjs
