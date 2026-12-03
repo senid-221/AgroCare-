@@ -110,6 +110,7 @@ export async function POST(req: NextRequest) {
     const prompt = `${VETERINARY_EXPERT_SYSTEM}
 
 Assess the following animal case and respond strictly in ${languageName}. This is decision support, not a veterinary diagnosis.
+Use WOAH and FAO EMPRES-i as authoritative surveillance/reference resources when discussing reportable diseases and outbreak context. These resources provide disease surveillance and reference information, not individual-animal clinical diagnoses. Do not claim that live WOAH/FAO records were queried by AgroCare.
 Animal: ${species}
 Age: ${age}
 District: ${district}
@@ -140,13 +141,35 @@ If signs are severe, contagious, zoonotic, or potentially notifiable, recommend 
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
       animalImageDetection,
+      referenceSources: [
+        {
+          provider: 'WOAH',
+          name: 'World Organisation for Animal Health - Disease information',
+          url: 'https://www.woah.org/en/what-we-do/animal-health-and-welfare/disease-control/',
+          scope: 'Official animal disease and outbreak reference information; not individual-animal diagnosis.',
+          status: 'reference_link_only',
+        },
+        {
+          provider: 'FAO EMPRES-i',
+          name: 'FAO Emergency Prevention System - Global Animal Disease Information System',
+          url: 'https://empres-i.apps.fao.org/',
+          scope: 'Animal disease event and outbreak surveillance reference information; not individual-animal diagnosis.',
+          status: 'reference_link_only',
+        },
+      ],
       verificationStatus: ['partial', 'conflicting', 'insufficient'].includes(parsed?.verificationStatus) ? parsed.verificationStatus : 'insufficient',
       agreementSummary: typeof parsed?.agreementSummary === 'string' ? parsed.agreementSummary.slice(0, 1200) : 'Animal image detection does not verify disease; veterinary assessment is required.',
       apiPipeline: {
         sequence: ['animal_species_detection', 'openai_second_stage_differential', 'agrocare_result'],
         firstStage: { provider: 'Animal Detect', status: animalImageDetection.status, scope: 'animal/species identification only; not disease diagnosis' },
-        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini' },
-        note: 'A veterinarian and, where indicated, laboratory tests are required to confirm disease.',
+        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini', scope: 'clinical symptom and image reasoning; differential assessment, not confirmed diagnosis' },
+        referenceStage: {
+          providers: ['WOAH', 'FAO EMPRES-i'],
+          status: 'reference_links_only',
+          liveLookupPerformed: false,
+          scope: 'official outbreak and disease surveillance references; no documented public clinical diagnosis endpoint was verified for this integration',
+        },
+        note: 'Animal Detect identifies animal labels only. WOAH and FAO EMPRES-i are surveillance references, not clinical diagnosis APIs. A veterinarian and, where indicated, laboratory tests are required to confirm disease.',
       },
     };
     await query(
