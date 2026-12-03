@@ -1,0 +1,71 @@
+name: AgroCare Neon Database Migration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agrocare-neon-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply database schema to Neon
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-package-lock --ignore-scripts
+
+      - name: Apply AgroCare schema
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::GitHub Actions secret DATABASE_URL is missing."
+            exit 1
+          fi
+          npm run db:migrate
+
+      - name: Verify required tables
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import pg from 'pg';
+          const { Pool } = pg;
+          const pool = new Pool({
+            connectionString: process.env.DATABASE_URL,
+            max: 1,
+            connectionTimeoutMillis: 10000,
+            ssl: { rejectUnauthorized: true },
+          });
+          try {
+            const required = ['users', 'field_cases', 'animal_cases', 'yield_advice_requests'];
+            const result = await pool.query(
+              "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1::text[]) ORDER BY table_name",
+              [required]
+            );
+            const found = result.rows.map(row => row.table_name);
+            console.log('Tables found:', found.join(', '));
+            const missing = required.filter(name => !found.includes(name));
+            if (missing.length) {
+              console.error('Missing required tables:', missing.join(', '));
+              process.exitCode = 1;
+            } else {
+              console.log('SUCCESS: all four AgroCare tables are present in Neon.');
+            }
+          } finally {
+            await pool.end();
+          }
+          NODE
