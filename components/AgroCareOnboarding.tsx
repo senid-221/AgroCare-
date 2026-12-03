@@ -2,7 +2,7 @@
 
 /* eslint-disable react-hooks/set-state-in-effect -- dependent location lists are fetched when their parent selection changes. */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, MapPin, Sprout, LoaderCircle } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
@@ -50,7 +50,6 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const [sector, setSector] = useState('');
   const [cell, setCell] = useState('');
   const [village, setVillage] = useState('');
-  const [districtSearch, setDistrictSearch] = useState('');
   const [startedYear, setStartedYear] = useState(String(new Date().getFullYear()));
   const [modern, setModern] = useState<boolean | null>(null);
   const [modernReason, setModernReason] = useState('');
@@ -83,8 +82,10 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     loadPlaces('district').then((items) => {
       if (!active) return;
       setDistricts(items);
-      const match = items.find((item) => item.name.toLowerCase() === initialDistrict.toLowerCase());
+      const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+      const match = items.find((item) => normalize(item.name) === normalize(initialDistrict));
       if (match) setDistrict(match.code);
+      else setError(`Akarere ka ${initialDistrict} ntikabonetse mu rutonde. Ongera ugenzure Akarere wahisemo muri Registration.`);
     }).catch((e) => setError(e.message || 'Ntibyashobotse gufungura urutonde rw’uturere.'));
     return () => { active = false; };
   }, [initialDistrict, loadPlaces]);
@@ -120,7 +121,6 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const selectedSector = sectors.find((item) => item.code === sector);
   const selectedCell = cells.find((item) => item.code === cell);
   const selectedVillage = villages.find((item) => item.code === village);
-  const filteredDistricts = useMemo(() => districts.filter((item) => item.name.toLowerCase().includes(districtSearch.toLowerCase())), [districts, districtSearch]);
 
   const toggle = (list: string[], value: string, setter: (value: string[]) => void) =>
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
@@ -184,7 +184,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#0F172A]/55 px-3 py-5 backdrop-blur-sm sm:px-5 sm:py-8">
       <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-[#DCE7F1] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.28)]">
         <div className="bg-[#00549E] px-5 py-6 text-white sm:px-8" style={{ backgroundImage: 'radial-gradient(circle at 90% 0%, rgba(255,255,255,.16), transparent 42%), radial-gradient(circle at 5% 100%, rgba(21,128,61,.35), transparent 45%)' }}>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/80"><Sprout className="h-4 w-4 text-[#86EFAC]" /> AgroCare · Umwirondoro</div>
+          <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-white/90"><img src="/agrocare-logo(1).webp" alt="AgroCare" className="h-12 w-12 rounded-xl bg-white object-contain p-1 shadow-sm" /><span>AgroCare · Umwirondoro</span></div>
           <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Tumenye neza ibikorwa byawe</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">Turakubaza amakuru make kugira ngo inama za AgroCare zijyane n’aho ukorera n’ibyo ukora mu {activity}.</p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><MapPin className="h-3.5 w-3.5" /> {isFarmer ? 'Umuhinzi' : 'Umworozi'} · Intambwe ya nyuma</div>
@@ -192,15 +192,11 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
         <form onSubmit={submit} className="space-y-6 px-5 py-6 sm:px-8">
           <section>
             <h3 className="text-base font-bold text-[#00549E]">1. Aho utuye n’aho ukorera</h3>
-            <p className="mt-1 text-xs text-[#64748B]">Hitamo buri rwego uko rukurikirana; urutonde rukurikira ruhita rujyana n’icyo wahisemo.</p>
+            <p className="mt-1 text-xs text-[#64748B]">Akarere wahisemo muri Registration kamaze kuboneka. Hitamo Umurenge, Akagari n’Umudugudu.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className={labelClass} htmlFor="profile-district-search">Shakisha Akarere (uturere twose 30)</label>
-                <input id="profile-district-search" className={fieldClass} value={districtSearch} onChange={(e) => setDistrictSearch(e.target.value)} placeholder="Andika izina ry’Akarere..." />
-                <select className={fieldClass} value={district} onChange={(e) => setDistrict(e.target.value)}>
-                  <option value="">Hitamo Akarere</option>
-                  {filteredDistricts.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-                </select>
+                <label className={labelClass}>Akarere wahisemo muri Registration</label>
+                <div className={fieldClass + ' flex items-center bg-[#F1F5F9] font-semibold'}><MapPin className="mr-2 h-4 w-4 text-[#00549E]" />{initialDistrict}</div>
               </div>
               <div><label className={labelClass}>Umurenge</label><select className={fieldClass} value={sector} disabled={!district || !sectors.length} onChange={(e) => setSector(e.target.value)}><option value="">Hitamo Umurenge</option>{sectors.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
               <div><label className={labelClass}>Akagari</label><select className={fieldClass} value={cell} disabled={!sector || !cells.length} onChange={(e) => setCell(e.target.value)}><option value="">Hitamo Akagari</option>{cells.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
