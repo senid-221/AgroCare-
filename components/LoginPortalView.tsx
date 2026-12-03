@@ -130,6 +130,18 @@ export function LoginPortalView({
         return;
       }
       setErrorMessage('');
+      if (data.onboardingRequired) {
+        // Resume the required onboarding instead of opening the app.
+        setSuccessPopup({
+          mode: 'signup',
+          name: data.user.fullName,
+          role: data.user.role,
+          identifier: data.user.identifier,
+          district: data.user.district,
+        });
+        setShowOnboarding(true);
+        return;
+      }
       setSuccessPopup({
         mode: 'signin',
         name: data.user.fullName,
@@ -178,6 +190,7 @@ export function LoginPortalView({
         identifier: data.user.identifier,
         district: data.user.district,
       });
+      setShowOnboarding(true);
     } catch {
       setErrorMessage('Registration failed. Check your connection and try again.');
     }
@@ -633,7 +646,7 @@ export function LoginPortalView({
       </div>
 
       {/* Role-specific profile form is required after a new registration. */}
-      {showOnboarding && successPopup?.mode === 'signup' && (
+      {showOnboarding && successPopup && (
         <AgroCareOnboarding
           role={successPopup.role}
           initialDistrict={successPopup.district || signupDistrict}
