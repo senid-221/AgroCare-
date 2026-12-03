@@ -90,13 +90,15 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
         .toLowerCase()
         .replace(/\b(district|akarere)\b/g, '')
         .replace(/[^a-z0-9]/g, '');
-      const wantedDistrict = normalize(initialDistrict);
-      const match = items.find((item) =>
-        normalize(item.name) === wantedDistrict ||
-        (typeof item.slug === 'string' && normalize(item.slug) === wantedDistrict)
-      );
-      if (match) setDistrict(match.code);
-      else setError(`Akarere ka ${initialDistrict} ntikabonetse mu rutonde. Ongera ugenzure Akarere wahisemo muri Registration.`);
+      if (initialDistrict.trim()) {
+        const wantedDistrict = normalize(initialDistrict);
+        const match = items.find((item) =>
+          normalize(item.name) === wantedDistrict ||
+          (typeof item.slug === 'string' && normalize(item.slug) === wantedDistrict)
+        );
+        if (match) setDistrict(match.code);
+        else setError(`Akarere ka ${initialDistrict} ntikabonetse mu rutonde. Hitamo Akarere muri uru rutonde.`);
+      }
     }).catch((e) => setError(e.message || 'Ntibyashobotse gufungura urutonde rw’uturere.'));
     return () => { active = false; };
   }, [initialDistrict, loadPlaces]);
@@ -203,11 +205,14 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
         <form onSubmit={submit} className="space-y-6 px-5 py-6 sm:px-8">
           <section>
             <h3 className="text-base font-bold text-[#00549E]">1. Aho utuye n’aho ukorera</h3>
-            <p className="mt-1 text-xs text-[#64748B]">Akarere wahisemo muri Registration kamaze kuboneka. Hitamo Umurenge, Akagari n’Umudugudu.</p>
+            <p className="mt-1 text-xs text-[#64748B]">Banza uhitemo Akarere, hanyuma uhitemo Umurenge, Akagari n’Umudugudu.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className={labelClass}>Akarere wahisemo muri Registration</label>
-                <div className={fieldClass + ' flex items-center bg-[#F1F5F9] font-semibold'}><MapPin className="mr-2 h-4 w-4 text-[#00549E]" />{initialDistrict}</div>
+                <label className={labelClass} htmlFor="onboarding-district">Akarere</label>
+                <select id="onboarding-district" className={fieldClass} value={district} disabled={!districts.length} onChange={(e) => setDistrict(e.target.value)}>
+                  <option value="">Hitamo Akarere</option>
+                  {districts.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
+                </select>
               </div>
               <div><label className={labelClass}>Umurenge</label><select className={fieldClass} value={sector} disabled={!district || !sectors.length} onChange={(e) => setSector(e.target.value)}><option value="">Hitamo Umurenge</option>{sectors.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
               <div><label className={labelClass}>Akagari</label><select className={fieldClass} value={cell} disabled={!sector || !cells.length} onChange={(e) => setCell(e.target.value)}><option value="">Hitamo Akagari</option>{cells.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
