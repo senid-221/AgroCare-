@@ -70,8 +70,8 @@ export function LoginPortalView({
 
   const roles: Array<{ id: UserRole; label: string }> = [
     { id: 'farmer', label: dict.roles.farmer },
-    { id: 'agronome', label: dict.roles.agronome },
     { id: 'umworozi', label: dict.roles.umworozi },
+    { id: 'agronome', label: dict.roles.agronome },
   ];
 
   useEffect(() => {
