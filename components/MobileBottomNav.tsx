@@ -22,13 +22,13 @@ export function MobileBottomNav({
   onSelectSection,
   pendingSyncCount,
 }: MobileBottomNavProps) {
+  if (role === 'umworozi') return null;
+
   const items: Array<{
     id: AppSection;
     label: string;
     Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
-  }> = role === 'umworozi'
-    ? [{ id: 'wizard', label: language === 'rw' ? 'Amatungo' : language === 'fr' ? 'Animaux' : 'Livestock', Icon: Stethoscope }]
-    : [
+  }> = [
         { id: 'wizard', label: dict.nav.wizard, Icon: Stethoscope },
         { id: 'cases', label: dict.nav.cases, Icon: ClipboardList },
         { id: 'yield', label: dict.nav.yield, Icon: TrendingUp },
