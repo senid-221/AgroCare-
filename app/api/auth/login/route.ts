@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { compare } from 'bcryptjs';
 import { query } from '@/lib/db';
-import { createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
+import { createOnboardingSession, createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
@@ -13,11 +13,11 @@ export async function POST(request: NextRequest) {
     if (!identifier || !password || password.length > 128) {
       return NextResponse.json({ error: 'Enter your email/phone and password.' }, { status: 400 });
     }
-
     const result = await query<{
-      id: string; full_name: string; identifier: string; password_hash: string; role: AppRole; district: string;
+      id: string; full_name: string; identifier: string; password_hash: string;
+      role: AppRole; district: string; registration_status: string;
     }>(
-      `SELECT id, full_name, identifier, password_hash, role, district
+      `SELECT id, full_name, identifier, password_hash, role, district, registration_status
        FROM users WHERE identifier = $1 AND is_active = TRUE LIMIT 1`,
       [identifier],
     );
@@ -28,9 +28,13 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
+    if (row.registration_status !== 'registered') {
+      await createOnboardingSession(user);
+      return NextResponse.json({ user, onboardingRequired: true });
+    }
     await createSession(user);
     await query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [user.id]);
-    return NextResponse.json({ user });
+    return NextResponse.json({ user, onboardingRequired: false });
   } catch (error) {
     console.error('Login failed:', error);
     return NextResponse.json({ error: 'Unable to sign in. Check server configuration and try again.' }, { status: 500 });
