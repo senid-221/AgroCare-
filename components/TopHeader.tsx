@@ -32,7 +32,7 @@ export function TopHeader({
   onSignOut,
 }: TopHeaderProps) {
   const navItems: Array<{ id: AppSection; label: string }> = role === 'umworozi'
-    ? [{ id: 'wizard', label: language === 'rw' ? 'Amatungo' : language === 'fr' ? 'Animaux' : 'Livestock' }]
+    ? []
     : [
         { id: 'wizard', label: dict.nav.wizard },
         { id: 'cases', label: dict.nav.cases },
