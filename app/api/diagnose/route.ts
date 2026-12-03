@@ -31,7 +31,8 @@ export async function POST(req: NextRequest) {
     if (imageBase64.length > 7_000_000) {
       return NextResponse.json({ error: 'Image is too large. Please upload a smaller photo.' }, { status: 413 });
     }
-    if (imageBase64 && !/^image\\/(jpeg|png|webp)$/.test(imageMimeType)) {
+    const allowedImageMimeTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (imageBase64 && !allowedImageMimeTypes.has(imageMimeType)) {
       return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415 });
     }
 
