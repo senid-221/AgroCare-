@@ -139,4 +139,5 @@ Give a differential assessment, never claim certainty from a photo. Consider com
   } catch (error) {
     console.error('Animal assessment failed:', error);
     return NextResponse.json({ error: 'Unable to complete the animal assessment. Please try again.' }, { status: 500 });
+  }
 }
