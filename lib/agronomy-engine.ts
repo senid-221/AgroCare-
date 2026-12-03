@@ -87,9 +87,6 @@ export const CROPS: CropInfo[] = [
     fertilizerCode: 'Organic Manure + KCl',
     sampleImage: '/samples/bananas.jpg',
   },
-];
-
-
   {
     id: 'sweet_potatoes', name: { rw: 'Ibijumba', en: 'Sweet potatoes', fr: 'Patates douces' }, baseYieldKgPerAre: 120, esokoPriceRwfPerKg: 400, fertilizerCode: 'Compost + balanced NPK',
   },
@@ -138,7 +135,9 @@ export const CROPS: CropInfo[] = [
   {
     id: 'sugarcane', name: { rw: 'Ibisheke', en: 'Sugarcane', fr: 'Canne à sucre' }, baseYieldKgPerAre: 450, esokoPriceRwfPerKg: 120, fertilizerCode: 'Organic matter + split nutrients per soil test',
   },
-\nexport const SYMPTOMS: SymptomInfo[] = [
+];
+
+export const SYMPTOMS: SymptomInfo[] = [
   {
     id: 'yellow_leaves',
     label: { rw: 'Amababi ahinduka umuhondo', en: 'Yellowing leaves', fr: 'Jaunissement des feuilles' },
