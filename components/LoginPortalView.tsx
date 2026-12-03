@@ -14,7 +14,6 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { RWANDA_DISTRICTS } from '@/lib/agronomy-engine';
 import type { Dictionary } from '@/lib/i18n';
 import type { UserRole } from '@/lib/types';
 import { AgroCareOnboarding } from './AgroCareOnboarding';
@@ -58,13 +57,11 @@ export function LoginPortalView({
   const [fullName, setFullName] = useState('');
   const [signupIdentifier, setSignupIdentifier] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
-  const [signupDistrict, setSignupDistrict] = useState(selectedDistrict || 'Musanze');
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successPopup, setSuccessPopup] = useState<SuccessPopupState | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [signupDistrictSearch, setSignupDistrictSearch] = useState('');
   const [professionalType, setProfessionalType] = useState<'agronomist' | 'veterinarian'>('agronomist');
   const [qualification, setQualification] = useState('');
   const [institution, setInstitution] = useState('');
@@ -198,7 +195,6 @@ export function LoginPortalView({
           identifier: cleanId,
           password: signupPassword,
           role,
-          district: signupDistrict,
           ...(role === 'agronome' ? {
             professionalType, qualification, institution, registrationNumber,
             experienceYears: Number(experienceYears), proofFileName: proofFile?.name,
@@ -499,40 +495,7 @@ export function LoginPortalView({
                       </div>
                     </div>
 
-                    <div className="sm:col-span-5">
-                      <label
-                        htmlFor="signup-district"
-                        className="block text-sm font-medium text-[#0F172A]"
-                      >
-                        {dict.login.districtLabel}
-                      </label>
-                      <div className="mt-1.5 space-y-2">
-                        <input
-                          type="search"
-                          aria-label="Shakisha Akarere"
-                          value={signupDistrictSearch}
-                          onChange={(e) => setSignupDistrictSearch(e.target.value)}
-                          placeholder="Shakisha Akarere..."
-                          className="min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] outline-none focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15"
-                        />
-                        <div className="relative">
-                          <MapPin
-                            className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                            strokeWidth={1.85}
-                          />
-                          <select
-                            id="signup-district"
-                            value={signupDistrict}
-                            onChange={(e) => setSignupDistrict(e.target.value)}
-                            className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-3 pl-10 text-base text-[#0F172A] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                          >
-                            {RWANDA_DISTRICTS.filter((d) => d.toLowerCase().includes(signupDistrictSearch.toLowerCase())).map((d) => (
-                              <option key={d} value={d}>{d}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-                    </div>
+
                   </div>
 
                   {role === 'agronome' && (
@@ -743,7 +706,7 @@ export function LoginPortalView({
       {showOnboarding && successPopup && (
         <AgroCareOnboarding
           role={successPopup.role}
-          initialDistrict={successPopup.district || signupDistrict}
+          initialDistrict=""
           onComplete={() => {
             if (successPopup.district) onChangeDistrict(successPopup.district);
             onSignIn(successPopup.role, successPopup.identifier, successPopup.name);
