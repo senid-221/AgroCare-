@@ -13,7 +13,9 @@ export interface SessionUser {
 }
 
 const COOKIE_NAME = 'agrocare_session';
+const ONBOARDING_COOKIE_NAME = 'agrocare_onboarding';
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
+const ONBOARDING_SECONDS = 60 * 60 * 2;
 
 function secret() {
   const value = process.env.SESSION_SECRET;
@@ -23,32 +25,49 @@ function secret() {
   return new TextEncoder().encode(value);
 }
 
-export async function createSession(user: SessionUser) {
+async function setSignedCookie(name: string, user: SessionUser, maxAge: number) {
   const token = await new SignJWT({ role: user.role, identifier: user.identifier })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(user.id)
     .setIssuedAt()
-    .setExpirationTime(`${SESSION_SECONDS}s`)
+    .setExpirationTime(`${maxAge}s`)
     .sign(secret());
-
   const store = await cookies();
-  store.set(COOKIE_NAME, token, {
+  store.set(name, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_SECONDS,
+    maxAge,
   });
+}
+
+export async function createSession(user: SessionUser) {
+  await setSignedCookie(COOKIE_NAME, user, SESSION_SECONDS);
+  const store = await cookies();
+  store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+}
+
+export async function createOnboardingSession(user: SessionUser) {
+  await setSignedCookie(ONBOARDING_COOKIE_NAME, user, ONBOARDING_SECONDS);
+  const store = await cookies();
+  store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+}
+
+export async function clearOnboardingSession() {
+  const store = await cookies();
+  store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
 export async function clearSession() {
   const store = await cookies();
   store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+async function readCookieUser(cookieName: string): Promise<SessionUser | null> {
   const store = await cookies();
-  const token = store.get(COOKIE_NAME)?.value;
+  const token = store.get(cookieName)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
@@ -60,15 +79,43 @@ export async function getSessionUser(): Promise<SessionUser | null> {
        FROM users WHERE id = $1 AND is_active = TRUE LIMIT 1`,
       [payload.sub],
     );
-    const user = result.rows[0];
-    if (!user) return null;
+    const row = result.rows[0];
+    if (!row) return null;
     return {
-      id: user.id,
-      fullName: user.full_name,
-      identifier: user.identifier,
-      role: user.role,
-      district: user.district,
+      id: row.id,
+      fullName: row.full_name,
+      identifier: row.identifier,
+      role: row.role,
+      district: row.district,
     };
+  } catch {
+    return null;
+  }
+}
+
+export async function getSessionUser(): Promise<SessionUser | null> {
+  const user = await readCookieUser(COOKIE_NAME);
+  if (!user) return null;
+  try {
+    const result = await query<{ registration_status: string }>(
+      'SELECT registration_status FROM users WHERE id = $1 LIMIT 1',
+      [user.id],
+    );
+    return result.rows[0]?.registration_status === 'registered' ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getOnboardingSessionUser(): Promise<SessionUser | null> {
+  const user = await readCookieUser(ONBOARDING_COOKIE_NAME);
+  if (!user) return null;
+  try {
+    const result = await query<{ registration_status: string }>(
+      'SELECT registration_status FROM users WHERE id = $1 LIMIT 1',
+      [user.id],
+    );
+    return result.rows[0]?.registration_status === 'pending_onboarding' ? user : null;
   } catch {
     return null;
   }
