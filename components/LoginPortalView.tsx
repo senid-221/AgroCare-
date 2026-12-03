@@ -581,7 +581,7 @@ export function LoginPortalView({
         <motion.div
           layout
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`hidden md:flex flex-col justify-between bg-[#00549E] p-10 text-white ${
+          className={`hidden md:flex flex-col justify-start bg-[#00549E] p-10 text-white ${
             isSignUp ? 'md:order-1' : 'md:order-2'
           }`}
           style={{
@@ -618,7 +618,7 @@ export function LoginPortalView({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }}
-              className="space-y-5"
+              className="mt-10 space-y-5"
             >
               <h2 className="text-3xl leading-tight font-bold tracking-tight">
                 {isSignUp ? dict.login.overlaySignupTitle : dict.login.overlaySigninTitle}
@@ -641,7 +641,7 @@ export function LoginPortalView({
             </motion.div>
           </AnimatePresence>
 
-          <div className="border-t border-white/15 pt-4 text-xs text-white/80">
+          <div className="mt-auto border-t border-white/15 pt-4 text-xs text-white/80">
             {dict.login.republicLabel} · {dict.login.ministryLabel}
           </div>
         </motion.div>
