@@ -10,7 +10,6 @@ import {
   Lock,
   Mail,
   MapPin,
-  Sprout,
   User,
   WifiOff,
 } from 'lucide-react';
@@ -590,9 +589,26 @@ export function LoginPortalView({
               'radial-gradient(circle at 85% 15%, rgba(255,255,255,0.16), transparent 48%), radial-gradient(circle at 15% 90%, rgba(21,128,61,0.32), transparent 50%)',
           }}
         >
-          <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-white/85 uppercase">
-            <Sprout className="h-4 w-4 text-[#86EFAC]" strokeWidth={2.2} />
-            <span>{dict.login.ministryLabel}</span>
+          <div className="flex flex-col items-start gap-3">
+            <div className="text-xs font-semibold tracking-wider text-white/85 uppercase">
+              {dict.login.ministryLabel}
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <img
+                src="https://cdn.brandfetch.io/id9kLayhi7/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1791065780136"
+                alt="MINAGRI — Ministry of Agriculture and Animal Resources"
+                className="h-14 w-14 rounded-lg bg-white p-1.5 object-contain"
+                loading="eager"
+                referrerPolicy="no-referrer"
+              />
+              <img
+                src="https://www.minagri.gov.rw/fileadmin/user_upload/Minagri/Icons_and_Logo/RAB_Logo.png"
+                alt="RAB — Rwanda Agriculture and Animal Resources Development Board"
+                className="h-14 w-auto max-w-[150px] rounded-lg bg-white px-2 py-1 object-contain"
+                loading="eager"
+                referrerPolicy="no-referrer"
+              />
+            </div>
           </div>
 
           <AnimatePresence mode="wait" initial={false}>
