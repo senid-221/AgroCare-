@@ -86,9 +86,9 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
       // or expose a slug. Normalize both forms before matching.
       const normalize = (value: string) => value
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
-        .replace(/\\b(district|akarere)\\b/g, '')
+        .replace(/\b(district|akarere)\b/g, '')
         .replace(/[^a-z0-9]/g, '');
       const wantedDistrict = normalize(initialDistrict);
       const match = items.find((item) =>
