@@ -36,18 +36,24 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     const note = typeof body.reviewerNote === 'string' ? body.reviewerNote.trim().slice(0, 2000) : '';
     if (!['approved', 'rejected'].includes(status)) return NextResponse.json({ error: 'Choose approved or rejected.' }, { status: 400 });
     if (status === 'rejected' && note.length < 3) return NextResponse.json({ error: 'A reason is required when rejecting an application.' }, { status: 400 });
-    const result = await query<{ user_id: string }>(
-      `UPDATE agrovet_applications
-       SET status = $1, reviewer_note = $2, reviewed_by = $3, reviewed_at = NOW()
-       WHERE id = $4 AND status = 'pending'
-       RETURNING user_id`,
+    const result = await query<{ id: string }>(
+      `WITH reviewed AS (
+         UPDATE agrovet_applications
+         SET status = $1, reviewer_note = $2, reviewed_by = $3, reviewed_at = NOW()
+         WHERE id = $4 AND status = 'pending'
+         RETURNING user_id
+       ), updated_user AS (
+         UPDATE users u
+         SET registration_status = CASE WHEN $1 = 'approved' THEN 'registered' ELSE 'rejected' END,
+             is_active = ($1 = 'approved')
+         FROM reviewed r
+         WHERE u.id = r.user_id
+         RETURNING u.id
+       )
+       SELECT id FROM updated_user`,
       [status, note || null, admin.id, id],
     );
     if (!result.rowCount) return NextResponse.json({ error: 'Pending application not found.' }, { status: 404 });
-    await query(
-      'UPDATE users SET registration_status = $1, is_active = $2 WHERE id = $3',
-      [status === 'approved' ? 'registered' : 'rejected', status === 'approved', result.rows[0].user_id],
-    );
     return NextResponse.json({ success: true, status });
   } catch (error) {
     console.error('AgroVet application review failed:', error);
