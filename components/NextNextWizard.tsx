@@ -674,7 +674,7 @@ export function NextNextWizard({
                     </div>
                   </div>
 
-                  {diagnosis.plantNetEvidence && diagnosis.plantNetEvidence.length > 0 && (
+                  {Array.isArray(diagnosis.plantNetEvidence) && diagnosis.plantNetEvidence.length > 0 && (
                     <div className="space-y-2 rounded-xl border border-[#B7D7C8] bg-[#F0FDF4] p-4">
                       <h3 className="text-sm font-bold text-[#166534]">Pl@ntNet · {language === 'rw' ? 'Ibimenyetso by’indwara z’ibihingwa' : language === 'fr' ? 'Indices de maladies végétales' : 'Plant disease image evidence'}</h3>
                       <p className="text-xs text-[#475569]">{language === 'rw' ? 'Ibisubizo bifasha mu isuzuma; ntibihamya indwara.' : language === 'fr' ? 'Indices complémentaires, non une confirmation.' : 'Supporting evidence only, not a confirmed diagnosis.'}</p>
