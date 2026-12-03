@@ -16,9 +16,11 @@ const pool = new Pool({
 });
 
 try {
-  const sql = await readFile(new URL('../db/migrations/001_initial_schema.sql', import.meta.url), 'utf8');
-  await pool.query(sql);
-  console.log('AgroCare database migration 001 applied successfully.');
+  for (const file of ['001_initial_schema.sql', '002_user_profiles.sql']) {
+    const sql = await readFile(new URL('../db/migrations/' + file, import.meta.url), 'utf8');
+    await pool.query(sql);
+    console.log('AgroCare database migration applied:', file);
+  }
 } catch (error) {
   console.error('AgroCare database migration failed:', error);
   process.exitCode = 1;
