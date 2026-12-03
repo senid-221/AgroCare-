@@ -24,7 +24,18 @@ export function AgronomistDashboard({ name }: { name: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/agrovet/agronomist/overview', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Agronomy data unavailable');
+        if (active) setData(payload);
+      })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Agronomy data unavailable'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   const reviewCase = async (caseId: string) => {
     setReviewingId(caseId);
     try {
