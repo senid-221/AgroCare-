@@ -1,6 +1,6 @@
 -- AgroCare: Rwanda administrative sectors and cells
 -- Source: NAEB/RNRA ArcGIS Administrative_Boundaries_WFL1, Sector layer 1 and Cell layer 2.
--- Verified source record counts: 416 sectors and 2,148 cells.
+-- Verified source record counts: 416 sectors and 2,147 cells.
 -- District codes must already exist as lowercase slugs, e.g. gisagara.
 
 BEGIN;
