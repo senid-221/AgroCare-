@@ -24,7 +24,18 @@ export function VeterinarianDashboard({ name }: { name: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : 'Request failed'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/agrovet/veterinarian/overview', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Veterinary data unavailable');
+        if (active) setData(payload);
+      })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Veterinary data unavailable'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   const saveReview = async (caseId: string) => {
     const note = notes[caseId]?.trim() || '';
     if (note.length < 3) { setError('Andika nibura amagambo make asobanura isuzuma ryawe.'); return; }
