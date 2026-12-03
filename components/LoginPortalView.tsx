@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { RWANDA_DISTRICTS } from '@/lib/agronomy-engine';
 import type { Dictionary } from '@/lib/i18n';
 import type { UserRole } from '@/lib/types';
+import { AgroCareOnboarding } from './AgroCareOnboarding';
 
 interface LoginPortalViewProps {
   dict: Dictionary;
@@ -63,6 +64,8 @@ export function LoginPortalView({
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successPopup, setSuccessPopup] = useState<SuccessPopupState | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [signupDistrictSearch, setSignupDistrictSearch] = useState('');
 
   const isSignUp = authMode === 'signup';
 
@@ -75,9 +78,11 @@ export function LoginPortalView({
   useEffect(() => {
     if (!successPopup) return;
     const timer = window.setTimeout(() => {
-      if (successPopup.district) {
-        onChangeDistrict(successPopup.district);
+      if (successPopup.mode === 'signup') {
+        setShowOnboarding(true);
+        return;
       }
+      if (successPopup.district) onChangeDistrict(successPopup.district);
       onSignIn(successPopup.role, successPopup.identifier, successPopup.name);
     }, 1500);
     return () => window.clearTimeout(timer);
@@ -85,9 +90,11 @@ export function LoginPortalView({
 
   const handleCompleteNow = () => {
     if (!successPopup) return;
-    if (successPopup.district) {
-      onChangeDistrict(successPopup.district);
+    if (successPopup.mode === 'signup') {
+      setShowOnboarding(true);
+      return;
     }
+    if (successPopup.district) onChangeDistrict(successPopup.district);
     onSignIn(successPopup.role, successPopup.identifier, successPopup.name);
   };
 
@@ -448,23 +455,31 @@ export function LoginPortalView({
                       >
                         {dict.login.districtLabel}
                       </label>
-                      <div className="relative mt-1.5">
-                        <MapPin
-                          className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                          strokeWidth={1.85}
+                      <div className="mt-1.5 space-y-2">
+                        <input
+                          type="search"
+                          aria-label="Shakisha Akarere"
+                          value={signupDistrictSearch}
+                          onChange={(e) => setSignupDistrictSearch(e.target.value)}
+                          placeholder="Shakisha Akarere..."
+                          className="min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm text-[#0F172A] outline-none focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15"
                         />
-                        <select
-                          id="signup-district"
-                          value={signupDistrict}
-                          onChange={(e) => setSignupDistrict(e.target.value)}
-                          className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-3 pl-10 text-base text-[#0F172A] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                        >
-                          {RWANDA_DISTRICTS.map((d) => (
-                            <option key={d} value={d}>
-                              {d}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="relative">
+                          <MapPin
+                            className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
+                            strokeWidth={1.85}
+                          />
+                          <select
+                            id="signup-district"
+                            value={signupDistrict}
+                            onChange={(e) => setSignupDistrict(e.target.value)}
+                            className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-3 pl-10 text-base text-[#0F172A] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
+                          >
+                            {RWANDA_DISTRICTS.filter((d) => d.toLowerCase().includes(signupDistrictSearch.toLowerCase())).map((d) => (
+                              <option key={d} value={d}>{d}</option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -617,9 +632,22 @@ export function LoginPortalView({
         </div>
       </div>
 
+      {/* Role-specific profile form is required after a new registration. */}
+      {showOnboarding && successPopup?.mode === 'signup' && (
+        <AgroCareOnboarding
+          role={successPopup.role}
+          initialDistrict={successPopup.district || signupDistrict}
+          onComplete={() => {
+            if (successPopup.district) onChangeDistrict(successPopup.district);
+            onSignIn(successPopup.role, successPopup.identifier, successPopup.name);
+            setShowOnboarding(false);
+          }}
+        />
+      )}
+
       {/* Animated Login / Sign Up Success Popup before entering the workspace */}
       <AnimatePresence>
-        {successPopup && (
+        {successPopup && !showOnboarding && (
           <motion.div
             role="dialog"
             aria-modal="true"
