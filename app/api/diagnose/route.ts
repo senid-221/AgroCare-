@@ -100,6 +100,22 @@ export async function POST(req: NextRequest) {
       if (/(tomato|tomatoes|solanumlycopersicum)/.test(normalized)) return 'tomatoes';
       if (/(coffee|coffea)/.test(normalized)) return 'coffee';
       if (/(banana|bananas|musa)/.test(normalized)) return 'bananas';
+      if (/(sweetpotato|ipomoea)/.test(normalized)) return 'sweet_potatoes';
+      if (/(sorghum)/.test(normalized)) return 'sorghum';
+      if (/(wheat|triticum)/.test(normalized)) return 'wheat';
+      if (/(millet|pennisetum)/.test(normalized)) return 'millet';
+      if (/(soybean|soya|glycinemax)/.test(normalized)) return 'soybeans';
+      if (/(groundnut|peanut|arachis)/.test(normalized)) return 'groundnuts';
+      if (/(pea|pisumsativum)/.test(normalized)) return 'peas';
+      if (/(onion|alliumcepa)/.test(normalized)) return 'onions';
+      if (/(cabbage|brassicaoleracea)/.test(normalized)) return 'cabbage';
+      if (/(carrot|daucuscarota)/.test(normalized)) return 'carrots';
+      if (/(pepper|capsicum|chili)/.test(normalized)) return 'peppers';
+      if (/(eggplant|aubergine|solanummelongena)/.test(normalized)) return 'eggplant';
+      if (/(avocado|perseaamericana)/.test(normalized)) return 'avocado';
+      if (/(citrus|orange|lemon)/.test(normalized)) return 'citrus';
+      if (/(sunflower|helianthus)/.test(normalized)) return 'sunflower';
+      if (/(sugarcane|saccharum)/.test(normalized)) return 'sugarcane';
       return undefined;
     };
 
