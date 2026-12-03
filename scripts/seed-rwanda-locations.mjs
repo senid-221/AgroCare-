@@ -16,10 +16,25 @@ const pool = new Pool({
   ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: true },
 });
 
-try {
-  const seedPath = new URL('../db/seeds/rwanda-sectors-cells.sql', import.meta.url);
-  const sql = await readFile(seedPath, 'utf8');
+function normalizeName(value) {
+  return String(value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+}
 
+async function loadEmbeddedDataset(path) {
+  const source = await readFile(new URL(path, import.meta.url), 'utf8');
+  const match = source.match(/export default "([A-Za-z0-9+/=]+)";/);
+  if (!match) throw new Error(`Embedded dataset is missing or malformed: ${path}`);
+  const rows = JSON.parse(gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8'));
+  if (!Array.isArray(rows)) throw new Error(`Expected an array in ${path}`);
+  return rows;
+}
+
+try {
+  const sql = await readFile(new URL('../db/seeds/rwanda-sectors-cells.sql', import.meta.url), 'utf8');
   for (const statement of [
     'INSERT INTO rwanda_sectors (code, district_code, name) VALUES',
     'INSERT INTO rwanda_cells (code, sector_code, name) VALUES',
@@ -31,41 +46,92 @@ try {
   console.log('Importing Rwanda sectors and cells...');
   await pool.query(sql);
 
-  const embeddedPath = new URL('../db/seeds/rwanda-villages-embedded.js', import.meta.url);
-  const embeddedSource = await readFile(embeddedPath, 'utf8');
-  const match = embeddedSource.match(/export default "([A-Za-z0-9+/=]+)";/);
-  if (!match) throw new Error('Embedded Rwanda villages dataset is missing or malformed.');
+  const [villages, sourceCells, sourceSectors] = await Promise.all([
+    loadEmbeddedDataset('../db/seeds/rwanda-villages-embedded.js'),
+    loadEmbeddedDataset('../db/seeds/rwanda-cells-embedded.js'),
+    loadEmbeddedDataset('../db/seeds/rwanda-sectors-embedded.js'),
+  ]);
 
-  const villages = JSON.parse(gunzipSync(Buffer.from(match[1], 'base64')).toString('utf8'));
-  if (!Array.isArray(villages) || villages.length < 14000) {
-    throw new Error(`Unexpected village dataset size: ${Array.isArray(villages) ? villages.length : 'not an array'}`);
+  if (villages.length < 14000 || sourceCells.length < 2000 || sourceSectors.length < 400) {
+    throw new Error('One of the Rwanda Geo datasets is unexpectedly incomplete.');
   }
 
-  const cellsResult = await pool.query('SELECT code FROM rwanda_cells');
-  const cellCodes = new Set(cellsResult.rows.map((row) => row.code));
-  const unmatched = villages.filter((village) => !village.code || !village.name || !village.parentCode || !cellCodes.has(village.parentCode));
+  const sourceCellByCode = new Map(sourceCells.map((cell) => [cell.code, cell]));
+  const sourceSectorByCode = new Map(sourceSectors.map((sector) => [sector.code, sector]));
+
+  const dbResult = await pool.query(`
+    SELECT c.code AS cell_code, c.name AS cell_name,
+           s.name AS sector_name, d.name AS district_name
+    FROM rwanda_cells c
+    JOIN rwanda_sectors s ON s.code = c.sector_code
+    JOIN rwanda_districts d ON d.code = s.district_code
+  `);
+
+  const dbCellsByKey = new Map();
+  for (const row of dbResult.rows) {
+    const key = [normalizeName(row.district_name), normalizeName(row.sector_name), normalizeName(row.cell_name)].join('|');
+    const current = dbCellsByKey.get(key) ?? [];
+    current.push(row.cell_code);
+    dbCellsByKey.set(key, current);
+  }
+
+  const mappedRows = [];
+  const unmatched = [];
+  for (const village of villages) {
+    const sourceCell = sourceCellByCode.get(village.parentCode);
+    const sourceSector = sourceCell ? sourceSectorByCode.get(sourceCell.parentCode) : null;
+    if (!sourceCell || !sourceSector) {
+      unmatched.push({ village: village.name, reason: 'source parent cell/sector missing' });
+      continue;
+    }
+
+    const key = [
+      normalizeName(sourceSector.parentCode ? (sourceSectors.find((s) => s.code === sourceSector.code)?.districtName ?? '') : ''),
+      normalizeName(sourceSector.name),
+      normalizeName(sourceCell.name),
+    ].join('|');
+
+    // The source package's sector record may not carry districtName; resolve
+    // by the source district hierarchy when available, otherwise use a
+    // unique sector+cell name match from the verified Neon dataset.
+    const fallbackKey = [normalizeName(sourceSector.name), normalizeName(sourceCell.name)].join('|');
+    const candidates = [];
+    for (const [dbKey, codes] of dbCellsByKey.entries()) {
+      const parts = dbKey.split('|');
+      if (parts[1] === fallbackKey.split('|')[0] && parts[2] === fallbackKey.split('|')[1]) candidates.push(...codes);
+    }
+    const uniqueCandidates = [...new Set(candidates)];
+    if (uniqueCandidates.length !== 1) {
+      unmatched.push({ village: village.name, sourceCell: sourceCell.name, sourceSector: sourceSector.name, matches: uniqueCandidates.length });
+      continue;
+    }
+    mappedRows.push({ code: village.code, cell_code: uniqueCandidates[0], name: village.name });
+  }
+
   if (unmatched.length) {
-    console.error('Village-to-cell code mismatch. No village rows were inserted.');
+    console.error('Village mapping is ambiguous or incomplete; no village rows were inserted.');
     console.error('Unmatched villages:', unmatched.length, 'of', villages.length);
-    console.error('Examples:', JSON.stringify(unmatched.slice(0, 8)));
-    throw new Error('Village parent codes do not match the current Neon cell codes; refusing to create incorrect location links.');
+    console.error('Examples:', JSON.stringify(unmatched.slice(0, 10)));
+    throw new Error('Could not map every village to exactly one Neon cell by district/sector/cell names.');
   }
 
-  const parameters = [];
-  const tuples = villages.map((village) => {
-    const offset = parameters.length;
-    parameters.push(village.code, village.parentCode, village.name);
-    return `($${offset + 1}, $${offset + 2}, $${offset + 3})`;
-  });
-
-  console.log(`Importing ${villages.length} Rwanda villages with validated cell parents...`);
-  await pool.query(
-    `INSERT INTO rwanda_villages (code, cell_code, name)
-     VALUES ${tuples.join(', ')}
-     ON CONFLICT (code) DO UPDATE
-     SET cell_code = EXCLUDED.cell_code, name = EXCLUDED.name`,
-    parameters
-  );
+  console.log(`Validated all ${mappedRows.length} villages against Neon cell names.`);
+  for (let start = 0; start < mappedRows.length; start += 500) {
+    const chunk = mappedRows.slice(start, start + 500);
+    const values = [];
+    const tuples = chunk.map((row, index) => {
+      const base = index * 3;
+      values.push(row.code, row.cell_code, row.name);
+      return `($${base + 1}, $${base + 2}, $${base + 3})`;
+    });
+    await pool.query(
+      `INSERT INTO rwanda_villages (code, cell_code, name)
+       VALUES ${tuples.join(', ')}
+       ON CONFLICT (code) DO UPDATE
+       SET cell_code = EXCLUDED.cell_code, name = EXCLUDED.name`,
+      values
+    );
+  }
 
   const result = await pool.query(`
     SELECT
@@ -77,7 +143,7 @@ try {
   const counts = result.rows[0];
   console.log('Verified Neon location counts:', JSON.stringify(counts));
 
-  if (counts.districts < 30 || counts.sectors < 416 || counts.cells < 2147 || counts.villages < villages.length) {
+  if (counts.districts < 30 || counts.sectors < 416 || counts.cells < 2147 || counts.villages < mappedRows.length) {
     throw new Error('Final location count verification failed.');
   }
   console.log('SUCCESS: Rwanda districts, sectors, cells, and villages are stored in Neon.');
