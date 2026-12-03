@@ -1,0 +1,259 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, MapPin, Sprout, LoaderCircle } from 'lucide-react';
+import type { UserRole } from '@/lib/types';
+
+type Place = { code: string; name: string; [key: string]: unknown };
+type Props = { role: UserRole; initialDistrict: string; onComplete: () => void };
+
+const farmerChallenges = [
+  'Indwara n’udukoko twangiza imyaka',
+  'Imihindagurikire y’ikirere n’amapfa',
+  'Kubura amazi yo kuhira',
+  'Kubura ubutaka buhagije',
+  'Igiciro cy’ifumbire n’imiti',
+  'Kubona imbuto nziza',
+  'Kubona isoko n’ibiciro byiza',
+  'Kubura ubumenyi n’amahugurwa',
+];
+const livestockChallenges = [
+  'Indwara z’amatungo',
+  'Kubona ibiryo by’amatungo',
+  'Kubona amazi meza',
+  'Kubona veterineri n’imiti',
+  'Kubona amoko y’amatungo meza',
+  'Ibiciro byo korora no kubaka ibiraro',
+  'Kubona isoko ry’umusaruro',
+  'Kubura ubumenyi n’amahugurwa',
+];
+const knowledgeOptions = [
+  'Kumenya indwara z’ibihingwa n’amatungo',
+  'Gusuzuma indwara hifashishijwe AI n’amafoto',
+  'Kubona inama z’ubuhinzi n’ubworozi',
+  'Kongera umusaruro',
+  'Guhuza abahinzi n’aborozi n’inzobere',
+  'Gukurikirana ibibazo no kubona ubufasha',
+  'Sinari nzi AgroCare mbere',
+];
+
+export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props) {
+  const isFarmer = role === 'farmer';
+  const activity = isFarmer ? 'ubuhinzi' : 'ubworozi';
+  const [districts, setDistricts] = useState<Place[]>([]);
+  const [sectors, setSectors] = useState<Place[]>([]);
+  const [cells, setCells] = useState<Place[]>([]);
+  const [villages, setVillages] = useState<Place[]>([]);
+  const [district, setDistrict] = useState('');
+  const [sector, setSector] = useState('');
+  const [cell, setCell] = useState('');
+  const [village, setVillage] = useState('');
+  const [districtSearch, setDistrictSearch] = useState('');
+  const [startedYear, setStartedYear] = useState(String(new Date().getFullYear()));
+  const [modern, setModern] = useState<boolean | null>(null);
+  const [modernReason, setModernReason] = useState('');
+  const [challenges, setChallenges] = useState<string[]>([]);
+  const [otherChallenge, setOtherChallenge] = useState('');
+  const [inputsAccessible, setInputsAccessible] = useState<boolean | null>(null);
+  const [inputsReason, setInputsReason] = useState('');
+  const [wantsAgroCare, setWantsAgroCare] = useState<boolean | null>(null);
+  const [wantsReason, setWantsReason] = useState('');
+  const [knowledge, setKnowledge] = useState<string[]>([]);
+  const [loadingLevel, setLoadingLevel] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function loadPlaces(level: string, parent = ''): Promise<Place[]> {
+    setLoadingLevel(level);
+    try {
+      const url = '/api/locations?level=' + level + (parent ? '&parent=' + encodeURIComponent(parent) : '');
+      const response = await fetch(url, { cache: 'force-cache' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Ntibyashobotse kubona aho utuye.');
+      return Array.isArray(data.items) ? data.items : [];
+    } finally {
+      setLoadingLevel('');
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    loadPlaces('district').then((items) => {
+      if (!active) return;
+      setDistricts(items);
+      const match = items.find((item) => item.name.toLowerCase() === initialDistrict.toLowerCase());
+      if (match) setDistrict(match.code);
+    }).catch((e) => setError(e.message || 'Ntibyashobotse gufungura urutonde rw’uturere.'));
+    return () => { active = false; };
+  }, [initialDistrict]);
+
+  useEffect(() => {
+    if (!district) { setSectors([]); setSector(''); return; }
+    let active = true;
+    setSector(''); setCell(''); setVillage(''); setCells([]); setVillages([]);
+    loadPlaces('sector', district).then((items) => { if (active) setSectors(items); })
+      .catch((e) => setError(e.message));
+    return () => { active = false; };
+  }, [district]);
+
+  useEffect(() => {
+    if (!sector) { setCells([]); setCell(''); return; }
+    let active = true;
+    setCell(''); setVillage(''); setVillages([]);
+    loadPlaces('cell', sector).then((items) => { if (active) setCells(items); })
+      .catch((e) => setError(e.message));
+    return () => { active = false; };
+  }, [sector]);
+
+  useEffect(() => {
+    if (!cell) { setVillages([]); setVillage(''); return; }
+    let active = true;
+    setVillage('');
+    loadPlaces('village', cell).then((items) => { if (active) setVillages(items); })
+      .catch((e) => setError(e.message));
+    return () => { active = false; };
+  }, [cell]);
+
+  const selectedDistrict = districts.find((item) => item.code === district);
+  const selectedSector = sectors.find((item) => item.code === sector);
+  const selectedCell = cells.find((item) => item.code === cell);
+  const selectedVillage = villages.find((item) => item.code === village);
+  const filteredDistricts = useMemo(() => districts.filter((item) => item.name.toLowerCase().includes(districtSearch.toLowerCase())), [districts, districtSearch]);
+
+  const toggle = (list: string[], value: string, setter: (value: string[]) => void) =>
+    setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    if (!selectedDistrict || !selectedSector || !selectedCell || !selectedVillage) {
+      setError('Hitamo Akarere, Umurenge, Akagari n’Umudugudu.');
+      return;
+    }
+    if (modern === null || inputsAccessible === null || wantsAgroCare === null) {
+      setError('Subiza ibibazo byose bya Yego cyangwa Oya.');
+      return;
+    }
+    if (modern === false && !modernReason.trim()) { setError('Sobanura impamvu udakoresha uburyo bugezweho.'); return; }
+    if (inputsAccessible === false && !inputsReason.trim()) { setError('Sobanura impamvu kubona inyongeramusaruro bitakorohera.'); return; }
+    if (wantsAgroCare === false && !wantsReason.trim()) { setError('Sobanura impamvu udashaka gukoresha AgroCare.'); return; }
+    setSaving(true);
+    try {
+      const response = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          district: selectedDistrict.name, districtCode: selectedDistrict.code,
+          sector: selectedSector.name, sectorCode: selectedSector.code,
+          cell: selectedCell.name, cellCode: selectedCell.code,
+          village: selectedVillage.name, villageCode: selectedVillage.code,
+          startedYear: Number(startedYear), modernPractices: modern,
+          modernPracticesReason: modernReason, challenges, otherChallenge,
+          inputsAccessible, inputsAccessReason: inputsReason,
+          wantsAgroCare, wantsAgroCareReason: wantsReason, agroCareKnowledge: knowledge,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Amakuru ntiyabashije kubikwa.');
+      onComplete();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Habaye ikibazo. Ongera ugerageze.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const fieldClass = 'mt-1.5 min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] outline-none transition focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 disabled:bg-[#F1F5F9]';
+  const labelClass = 'block text-sm font-semibold text-[#0F172A]';
+  const reasonClass = 'mt-2 min-h-20 w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm outline-none focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15';
+  const yesNo = (value: boolean | null, setter: (v: boolean) => void, id: string) => (
+    <div className="mt-2 grid grid-cols-2 gap-2">
+      {[true, false].map((choice) => (
+        <button key={String(choice)} type="button" onClick={() => setter(choice)}
+          className={`min-h-11 rounded-xl border text-sm font-semibold transition ${value === choice ? 'border-[#00549E] bg-[#00549E] text-white' : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#00549E]'}`}>
+          {choice ? 'Yego' : 'Oya'}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#0F172A]/55 px-3 py-5 backdrop-blur-sm sm:px-5 sm:py-8">
+      <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-[#DCE7F1] bg-white shadow-[0_24px_70px_rgba(15,23,42,0.28)]">
+        <div className="bg-[#00549E] px-5 py-6 text-white sm:px-8" style={{ backgroundImage: 'radial-gradient(circle at 90% 0%, rgba(255,255,255,.16), transparent 42%), radial-gradient(circle at 5% 100%, rgba(21,128,61,.35), transparent 45%)' }}>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/80"><Sprout className="h-4 w-4 text-[#86EFAC]" /> AgroCare · Umwirondoro</div>
+          <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Tumenye neza ibikorwa byawe</h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">Turakubaza amakuru make kugira ngo inama za AgroCare zijyane n’aho ukorera n’ibyo ukora mu {activity}.</p>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><MapPin className="h-3.5 w-3.5" /> {isFarmer ? 'Umuhinzi' : 'Umworozi'} · Intambwe ya nyuma</div>
+        </div>
+        <form onSubmit={submit} className="space-y-6 px-5 py-6 sm:px-8">
+          <section>
+            <h3 className="text-base font-bold text-[#00549E]">1. Aho utuye n’aho ukorera</h3>
+            <p className="mt-1 text-xs text-[#64748B]">Hitamo buri rwego uko rukurikirana; urutonde rukurikira ruhita rujyana n’icyo wahisemo.</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className={labelClass} htmlFor="profile-district-search">Shakisha Akarere (uturere twose 30)</label>
+                <input id="profile-district-search" className={fieldClass} value={districtSearch} onChange={(e) => setDistrictSearch(e.target.value)} placeholder="Andika izina ry’Akarere..." />
+                <select className={fieldClass} value={district} onChange={(e) => setDistrict(e.target.value)}>
+                  <option value="">Hitamo Akarere</option>
+                  {filteredDistricts.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+                </select>
+              </div>
+              <div><label className={labelClass}>Umurenge</label><select className={fieldClass} value={sector} disabled={!district || !sectors.length} onChange={(e) => setSector(e.target.value)}><option value="">Hitamo Umurenge</option>{sectors.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
+              <div><label className={labelClass}>Akagari</label><select className={fieldClass} value={cell} disabled={!sector || !cells.length} onChange={(e) => setCell(e.target.value)}><option value="">Hitamo Akagari</option>{cells.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
+              <div className="sm:col-span-2"><label className={labelClass}>Umudugudu</label><select className={fieldClass} value={village} disabled={!cell || !villages.length} onChange={(e) => setVillage(e.target.value)}><option value="">Hitamo Umudugudu</option>{villages.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></div>
+            </div>
+            {loadingLevel && <p className="mt-2 flex items-center gap-2 text-xs text-[#00549E]"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Turimo kuzana urutonde rw’{loadingLevel}...</p>}
+          </section>
+
+          <section className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="text-base font-bold text-[#00549E]">2. Uburambe bwawe muri {activity}</h3>
+            <label className={labelClass} htmlFor="started-year">Watangiye {activity} mu wuhe mwaka?</label>
+            <input id="started-year" className={fieldClass} type="number" min="1900" max={new Date().getFullYear()} value={startedYear} onChange={(e) => setStartedYear(e.target.value)} placeholder="Urugero: 2018" />
+            <div className="mt-4"><label className={labelClass}>Ese ukora {activity} kijyambere?</label>{yesNo(modern, setModern, 'modern')}{modern === false && <textarea className={reasonClass} value={modernReason} onChange={(e) => setModernReason(e.target.value)} placeholder="Sobanura impamvu..." />}</div>
+          </section>
+
+          <section className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="text-base font-bold text-[#00549E]">3. Imbogamizi uhura na zo</h3>
+            <p className="mt-1 text-sm text-[#475569]">Hitamo izikubangamiye zose.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {(isFarmer ? farmerChallenges : livestockChallenges).map((item) => <label key={item} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#334155] hover:border-[#00549E]"><input type="checkbox" className="h-4 w-4 accent-[#00549E]" checked={challenges.includes(item)} onChange={() => toggle(challenges, item, setChallenges)} />{item}</label>)}
+            </div>
+            <textarea className={reasonClass} value={otherChallenge} onChange={(e) => setOtherChallenge(e.target.value)} placeholder="Izindi mbogamizi (niba zihari)..." />
+          </section>
+
+          <section className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="text-base font-bold text-[#00549E]">4. Kubona inyongeramusaruro</h3>
+            <p className="mt-1 text-sm text-[#475569]">{isFarmer ? 'Ese kubona ifumbire n’imiti y’ibihingwa birakorohera?' : 'Ese kubona ibiryo, imiti n’inkingo by’amatungo birakorohera?'}</p>
+            {yesNo(inputsAccessible, setInputsAccessible, 'inputs')}
+            {inputsAccessible === false && <textarea className={reasonClass} value={inputsReason} onChange={(e) => setInputsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
+          </section>
+
+          <section className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="text-base font-bold text-[#00549E]">5. Gukoresha AgroCare</h3>
+            <p className="mt-1 text-sm text-[#475569]">Ese ushaka gukoresha AgroCare mu {activity} bwawe?</p>
+            {yesNo(wantsAgroCare, setWantsAgroCare, 'wants')}
+            {wantsAgroCare === false && <textarea className={reasonClass} value={wantsReason} onChange={(e) => setWantsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
+          </section>
+
+          <section className="border-t border-[#E2E8F0] pt-5">
+            <h3 className="text-base font-bold text-[#00549E]">6. Ese AgroCare uyiziho iki?</h3>
+            <p className="mt-1 text-sm text-[#475569]">Hitamo ibyo uziho byose.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {knowledgeOptions.map((item) => <label key={item} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#334155] hover:border-[#00549E]"><input type="checkbox" className="h-4 w-4 accent-[#00549E]" checked={knowledge.includes(item)} onChange={() => toggle(knowledge, item, setKnowledge)} />{item}</label>)}
+            </div>
+          </section>
+
+          {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
+          <div className="border-t border-[#E2E8F0] pt-5">
+            <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
+              {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
+            </button>
+            <p className="mt-2 text-center text-xs text-[#64748B]">Amakuru yawe abikwa mu buryo bwizewe kuri konti yawe ya AgroCare.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
