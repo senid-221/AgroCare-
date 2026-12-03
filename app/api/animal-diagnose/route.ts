@@ -8,19 +8,44 @@ import { VETERINARY_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
 export async function POST(req: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
-    if (sessionUser?.role === 'agronome' && !(await requireAgroVetProfessional('veterinarian'))) {
+    if (!sessionUser) {
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+    }
+    if (sessionUser.role === 'farmer') {
+      return NextResponse.json({ error: 'This veterinary assessment is available to livestock keepers and approved Veterinarians.' }, { status: 403 });
+    }
+    if (sessionUser.role === 'agronome' && !(await requireAgroVetProfessional('veterinarian'))) {
       return NextResponse.json({ error: 'This veterinary assessment API is restricted to approved Veterinarians.' }, { status: 403 });
     }
-    const body = await req.json();
-    const species = typeof body.species === 'string' ? body.species.slice(0, 80) : '';
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+    const species = typeof body.species === 'string' ? body.species.trim().slice(0, 80) : '';
+    const allowedSpecies = new Set([
+      'Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe',
+      'Inkongoro', 'Inkoko za dindiri', 'Amafi', 'Irindi tungo',
+      'Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Duck', 'Turkey', 'Fish', 'Other animal',
+      'Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Canard', 'Dinde', 'Poisson', 'Autre animal',
+    ]);
+    if (!allowedSpecies.has(species)) {
+      return NextResponse.json({ error: 'Choose a supported animal type.' }, { status: 400 });
+    }
     const age = typeof body.age === 'string' ? body.age.slice(0, 80) : 'Not provided';
     const duration = typeof body.duration === 'string' ? body.duration.slice(0, 100) : 'Not provided';
     const district = typeof body.district === 'string' ? body.district.slice(0, 80) : 'Rwanda';
     const symptoms = Array.isArray(body.symptoms) ? body.symptoms.filter((s: unknown) => typeof s === 'string').slice(0, 20) : [];
     const language = (body.language === 'en' || body.language === 'fr' ? body.language : 'rw') as Language;
     const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
-    const imageMimeType = typeof body.imageMimeType === 'string' && /^image\/(jpeg|png|webp)$/.test(body.imageMimeType) ? body.imageMimeType : 'image/jpeg';
+    const imageMimeType = typeof body.imageMimeType === 'string' ? body.imageMimeType : 'image/jpeg';
 
+    if (imageBase64 && !['image/jpeg', 'image/png', 'image/webp'].includes(imageMimeType)) {
+      return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415 });
+    }
+    const cleanImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    if (imageBase64 && !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanImageBase64)) {
+      return NextResponse.json({ error: 'Invalid image data.' }, { status: 400 });
+    }
     if (!species || (symptoms.length === 0 && !imageBase64)) {
       return NextResponse.json({ error: 'Select an animal and at least one symptom or photo.' }, { status: 400 });
     }
@@ -105,17 +130,13 @@ Give a differential assessment, never claim certainty from a photo. Consider com
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
       animalImageDetection,
     };
-    const user = sessionUser;
-    if (user) {
-      await query(
-        `INSERT INTO animal_cases (user_id, species, age, district, duration, symptoms, assessment)
-         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)`,
-        [user.id, species, age, district, duration, JSON.stringify(symptoms), JSON.stringify(assessment)],
-      );
-    }
-    return NextResponse.json(assessment);
+    await query(
+      `INSERT INTO animal_cases (user_id, species, age, district, duration, symptoms, assessment)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)`,
+      [sessionUser.id, species, age, district, duration, JSON.stringify(symptoms), JSON.stringify(assessment)],
+    );
+    return NextResponse.json(assessment, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Animal assessment failed';
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
+    console.error('Animal assessment failed:', error);
+    return NextResponse.json({ error: 'Unable to complete the animal assessment. Please try again.' }, { status: 500 });
 }
