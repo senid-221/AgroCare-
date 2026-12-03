@@ -45,7 +45,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
        ), updated_user AS (
          UPDATE users u
          SET registration_status = CASE WHEN $1 = 'approved' THEN 'registered' ELSE 'rejected' END,
-             is_active = ($1 = 'approved')
+             is_active = TRUE
          FROM reviewed r
          WHERE u.id = r.user_id
          RETURNING u.id
