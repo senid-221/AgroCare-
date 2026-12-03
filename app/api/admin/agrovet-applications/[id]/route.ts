@@ -24,7 +24,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     return new NextResponse(new Uint8Array(file.proof_file), {
       headers: {
         'Content-Type': file.proof_mime_type,
-        'Content-Disposition': `inline; filename="${file.proof_file_name.replace(/["\\\\]/g, '')}"`,
+        'Content-Disposition': `inline; filename="${file.proof_file_name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)}"`,
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
       },
