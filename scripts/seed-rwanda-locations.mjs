@@ -46,10 +46,11 @@ try {
   console.log('Importing Rwanda sectors and cells...');
   await pool.query(sql);
 
-  const [villages, sourceCells, sourceSectors] = await Promise.all([
+  const [villages, sourceCells, sourceSectors, sourceDistricts] = await Promise.all([
     loadEmbeddedDataset('../db/seeds/rwanda-villages-embedded.js'),
     loadEmbeddedDataset('../db/seeds/rwanda-cells-embedded.js'),
     loadEmbeddedDataset('../db/seeds/rwanda-sectors-embedded.js'),
+    loadEmbeddedDataset('../db/seeds/rwanda-districts-embedded.js'),
   ]);
 
   if (villages.length < 14000 || sourceCells.length < 2000 || sourceSectors.length < 400) {
@@ -58,6 +59,7 @@ try {
 
   const sourceCellByCode = new Map(sourceCells.map((cell) => [cell.code, cell]));
   const sourceSectorByCode = new Map(sourceSectors.map((sector) => [sector.code, sector]));
+  const sourceDistrictByCode = new Map(sourceDistricts.map((district) => [district.code, district]));
 
   const dbResult = await pool.query(`
     SELECT c.code AS cell_code, c.name AS cell_name,
@@ -85,22 +87,17 @@ try {
       continue;
     }
 
+    const sourceDistrict = sourceDistrictByCode.get(sourceSector.parentCode);
+    if (!sourceDistrict) {
+      unmatched.push({ village: village.name, reason: 'source parent district missing' });
+      continue;
+    }
     const key = [
-      normalizeName(sourceSector.parentCode ? (sourceSectors.find((s) => s.code === sourceSector.code)?.districtName ?? '') : ''),
+      normalizeName(sourceDistrict.name),
       normalizeName(sourceSector.name),
       normalizeName(sourceCell.name),
     ].join('|');
-
-    // The source package's sector record may not carry districtName; resolve
-    // by the source district hierarchy when available, otherwise use a
-    // unique sector+cell name match from the verified Neon dataset.
-    const fallbackKey = [normalizeName(sourceSector.name), normalizeName(sourceCell.name)].join('|');
-    const candidates = [];
-    for (const [dbKey, codes] of dbCellsByKey.entries()) {
-      const parts = dbKey.split('|');
-      if (parts[1] === fallbackKey.split('|')[0] && parts[2] === fallbackKey.split('|')[1]) candidates.push(...codes);
-    }
-    const uniqueCandidates = [...new Set(candidates)];
+    const uniqueCandidates = [...new Set(dbCellsByKey.get(key) ?? [])];
     if (uniqueCandidates.length !== 1) {
       unmatched.push({ village: village.name, sourceCell: sourceCell.name, sourceSector: sourceSector.name, matches: uniqueCandidates.length });
       continue;
