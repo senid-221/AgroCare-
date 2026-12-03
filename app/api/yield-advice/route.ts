@@ -2,11 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import { getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language } from '@/lib/types';
-import { getSessionUser } from '@/lib/auth-server';
+import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getSessionUser();
+    if (user?.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
+      return NextResponse.json({ error: 'Veterinarian accounts cannot access agronomy yield advice.' }, { status: 403 });
+    }
     const body = await req.json();
     const cropId = (body.cropId || 'beans') as CropId;
     const district = typeof body.district === 'string' && body.district.trim() ? body.district.trim() : 'Musanze';
@@ -24,7 +28,6 @@ export async function POST(req: NextRequest) {
     });
 
     const tips = Array.isArray(parsed.tips) ? parsed.tips.slice(0, 3) : [];
-    const user = await getSessionUser();
     if (user) {
       await query(
         `INSERT INTO yield_advice_requests (user_id, crop_id, district, area_ares, soil_type, season, language, tips)
