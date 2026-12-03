@@ -2533,7 +2533,6 @@ INSERT INTO rwanda_cells (code, sector_code, name) VALUES
 ('RW-C-571505', 'RW-S-bugesera-shyara', 'Rutare'),
 ('RW-C-341104', 'RW-S-nyabihu-rurembo', 'Murambi'),
 ('RW-C-241003', 'RW-S-huye-ruhashya', 'Karama'),
-('RW-C-241003', 'RW-S-huye-ruhashya', 'Karama'),
 ('RW-C-120503', 'RW-S-gasabo-jabana', 'Kabuye'),
 ('RW-C-121403', 'RW-S-gasabo-rusororo', 'Kabuga i'),
 ('RW-C-280702', 'RW-S-kamonyi-ngamba', 'Kazirabonde'),
