@@ -67,11 +67,108 @@ export async function POST(req: NextRequest) {
       plantNetStatus = 'not_configured';
     }
 
+    // Kindwise Crop.health provides a dedicated crop + disease image model.
+    // Keep the API key server-side; never expose it to the browser.
+    type CropHealthSuggestion = { id?: string; name?: string; scientific_name?: string; probability?: number };
+    type CropHealthPayload = {
+      access_token?: string;
+      status?: string;
+      result?: {
+        is_plant?: { binary?: boolean; probability?: number };
+        crop?: { suggestions?: CropHealthSuggestion[] };
+        disease?: { suggestions?: CropHealthSuggestion[] };
+      };
+    };
+    const cropHealthKey = process.env.CROP_HEALTH_API_KEY || process.env.KINDWISE_API_KEY;
+    let cropHealthStatus: 'used' | 'not_configured' | 'no_image' | 'unavailable' | 'not_a_plant' = 'no_image';
+    let cropHealthEvidence: {
+      isPlant?: boolean;
+      plantProbability?: number;
+      cropSuggestions: Array<{ name: string; scientificName: string; probability: number }>;
+      diseaseSuggestions: Array<{ name: string; scientificName: string; probability: number }>;
+    } = { cropSuggestions: [], diseaseSuggestions: [] };
+    let detectedCropId: CropId | undefined;
+
+    const mapDetectedCrop = (name: string): CropId | undefined => {
+      const normalized = name.toLowerCase().replace(/[^a-z]/g, '');
+      if (/(bean|beans|phaseolus)/.test(normalized)) return 'beans';
+      if (/(maize|corn|zea)/.test(normalized)) return 'maize';
+      if (/(potato|solanumtuberosum)/.test(normalized)) return 'potatoes';
+      if (/(cassava|manioc|manihot)/.test(normalized)) return 'cassava';
+      if (/(rice|oryza)/.test(normalized)) return 'rice';
+      if (/(tomato|tomatoes|solanumlycopersicum)/.test(normalized)) return 'tomatoes';
+      if (/(coffee|coffea)/.test(normalized)) return 'coffee';
+      if (/(banana|bananas|musa)/.test(normalized)) return 'bananas';
+      return undefined;
+    };
+
+    if (imageBase64 && cropHealthKey) {
+      try {
+        const cleanImage = imageBase64.includes(',') ? imageBase64 : `data:${imageMimeType};base64,${imageBase64}`;
+        const cropHealthResponse = await fetch(
+          'https://crop.kindwise.com/api/v1/identification?details=common_names,type&language=en&similar_images=false&async=false',
+          {
+            method: 'POST',
+            headers: { 'Api-Key': cropHealthKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ images: [cleanImage] }),
+            signal: AbortSignal.timeout(25000),
+            cache: 'no-store',
+          }
+        );
+        if (cropHealthResponse.ok) {
+          const result = (await cropHealthResponse.json()) as CropHealthPayload;
+          const isPlant = result.result?.is_plant?.binary;
+          cropHealthEvidence = {
+            isPlant: typeof isPlant === 'boolean' ? isPlant : undefined,
+            plantProbability: Number.isFinite(Number(result.result?.is_plant?.probability))
+              ? Number(result.result?.is_plant?.probability)
+              : undefined,
+            cropSuggestions: (Array.isArray(result.result?.crop?.suggestions) ? result.result.crop.suggestions : [])
+              .slice(0, 3).map((item) => ({
+                name: safeCropText(item.name, 'Unknown crop'),
+                scientificName: safeCropText(item.scientific_name, ''),
+                probability: clampProbability(item.probability),
+              })),
+            diseaseSuggestions: (Array.isArray(result.result?.disease?.suggestions) ? result.result.disease.suggestions : [])
+              .slice(0, 5).map((item) => ({
+                name: safeCropText(item.name, 'Unknown condition'),
+                scientificName: safeCropText(item.scientific_name, ''),
+                probability: clampProbability(item.probability),
+              })),
+          };
+          if (isPlant === false) {
+            cropHealthStatus = 'not_a_plant';
+          } else {
+            cropHealthStatus = 'used';
+            const topCrop = cropHealthEvidence.cropSuggestions[0];
+            if (topCrop && topCrop.probability >= 0.65) {
+              detectedCropId = mapDetectedCrop(topCrop.name) || mapDetectedCrop(topCrop.scientificName);
+            }
+          }
+        } else {
+          cropHealthStatus = 'unavailable';
+        }
+      } catch {
+        cropHealthStatus = 'unavailable';
+      }
+    } else if (imageBase64 && !cropHealthKey) {
+      cropHealthStatus = 'not_configured';
+    }
+
+    function safeCropText(value: unknown, fallback: string): string {
+      return typeof value === 'string' && value.trim() ? value.trim().slice(0, 100) : fallback;
+    }
+    function clampProbability(value: unknown): number {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
+    }
+
     const promptText = `You are a senior Rwanda Agriculture and Animal Resources Development Board (RAB) plant pathologist and extension agronomist.
 Analyze the crop inspection below and return structured JSON strictly in ${langName}.
 - Crop: ${localize(crop.name, 'en')} (${crop.id})
 - Rwanda District: ${district}
 - Reported field symptom codes: ${symptomIds.length > 0 ? symptomIds.join(', ') : 'None selected (rely on attached photo)'}
+- Kindwise Crop.health crop identification and disease evidence: ${JSON.stringify(cropHealthEvidence)}. Treat model probabilities as image-model scores, not guaranteed real-world accuracy. If the image is not a plant or crop confidence is weak, say that the photo is insufficient and request a clearer image. If the top crop differs from the farmer-selected crop, explicitly mention the mismatch and prefer the model crop only when its probability is at least 0.65.
 - Pl@ntNet disease-image evidence (supplementary only; it may not support this crop): ${plantNetEvidence.length ? JSON.stringify(plantNetEvidence) : 'No Pl@ntNet result available'}. Treat this only as supporting evidence, never as a confirmed diagnosis.
 - Context: Give practical, safe, farmer-friendly, and RAB-aligned guidance suitable for smallholder farmers, Sector Agronomists, and RAB surveillance officers. Reference Smart Nkunganire System (SNS) inputs where relevant.`;
 
@@ -106,6 +203,11 @@ Analyze the crop inspection below and return structured JSON strictly in ${langN
       source: 'openai',
       plantNetEvidence,
       plantNetStatus,
+      cropHealthEvidence,
+      cropHealthStatus,
+      detectedCropId,
+      detectedCropName: cropHealthEvidence.cropSuggestions[0]?.name || null,
+      detectedCropProbability: cropHealthEvidence.cropSuggestions[0]?.probability ?? null,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unexpected diagnosis API error';
