@@ -1,53 +1,21 @@
-import {
-  getAllDistricts,
-  getAllSectors,
-  getAllCells,
-  getAllVillages,
-} from 'rwanda-geo';
+import { query } from '@/lib/db';
 
-type Location = {
-  code: string;
-  name: string;
-  slug?: string;
-  parentCode?: string;
-};
+export type LocationLevel = 'district' | 'sector' | 'cell' | 'village';
+export type RwandaLocation = { code: string; name: string };
 
-type LocationLevel = 'district' | 'sector' | 'cell' | 'village';
-
-const loaders: Record<LocationLevel, () => Location[]> = {
-  district: () => getAllDistricts(),
-  sector: () => getAllSectors(),
-  cell: () => getAllCells(),
-  village: () => getAllVillages(),
-};
-
-const cache = new Map<LocationLevel, Location[]>();
-
-function readLevel(level: LocationLevel): Location[] {
-  const cached = cache.get(level);
-  if (cached) return cached;
-
-  const items = loaders[level]();
-  if (!Array.isArray(items) || items.length === 0) {
-    throw new Error(`Rwanda ${level} dataset could not be loaded.`);
+/** Read the authoritative, seeded Rwanda hierarchy from Neon PostgreSQL. */
+export async function getRwandaLocations(level: LocationLevel, parent = ''): Promise<RwandaLocation[]> {
+  if (level === 'district') {
+    const result = await query<RwandaLocation>('SELECT code, name FROM rwanda_districts ORDER BY name');
+    if (result.rows.length !== 30) throw new Error('Rwanda district data integrity check failed.');
+    return result.rows;
   }
-
-  const normalized = items.map((item) => ({
-    code: item.code,
-    name: item.name,
-    slug: item.slug,
-    parentCode: item.parentCode,
-  }));
-
-  cache.set(level, normalized);
-  return normalized;
-}
-
-export function getRwandaLocations(level: LocationLevel, parent = ''): Location[] {
-  const items = readLevel(level);
-
-  if (level === 'district') return items;
-  if (!parent) return [];
-
-  return items.filter((item) => item.parentCode === parent);
+  if (!parent) throw new Error('A parent code is required for ' + level + '.');
+  const statements: Record<Exclude<LocationLevel, 'district'>, string> = {
+    sector: 'SELECT code, name FROM rwanda_sectors WHERE district_code = $1 ORDER BY name',
+    cell: 'SELECT code, name FROM rwanda_cells WHERE sector_code = $1 ORDER BY name',
+    village: 'SELECT code, name FROM rwanda_villages WHERE cell_code = $1 ORDER BY name',
+  };
+  const result = await query<RwandaLocation>(statements[level], [parent]);
+  return result.rows;
 }
