@@ -3,6 +3,7 @@ import { generateOpenAIJson } from '@/lib/openai-server';
 import { getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language, SymptomId } from '@/lib/types';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
+import { CROP_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
 
 export async function POST(req: NextRequest) {
   try {
@@ -165,7 +166,9 @@ export async function POST(req: NextRequest) {
 
     const analysisCrop = detectedCropId ? getCropById(detectedCropId) : crop;
 
-    const promptText = `You are a senior Rwanda Agriculture and Animal Resources Development Board (RAB) plant pathologist and extension agronomist.
+    const promptText = `${CROP_EXPERT_SYSTEM}
+
+You are also a Rwanda-focused senior crop pathologist and extension agronomist.
 Analyze the crop inspection below and return structured JSON strictly in ${langName}.
 - Farmer-selected crop: ${localize(crop.name, 'en')} (${crop.id})
 - Crop used for this assessment after image cross-check: ${localize(analysisCrop.name, 'en')} (${analysisCrop.id})
@@ -173,7 +176,7 @@ Analyze the crop inspection below and return structured JSON strictly in ${langN
 - Reported field symptom codes: ${symptomIds.length > 0 ? symptomIds.join(', ') : 'None selected (rely on attached photo)'}
 - Kindwise Crop.health crop identification and disease evidence: ${JSON.stringify(cropHealthEvidence)}. Treat model probabilities as image-model scores, not guaranteed real-world accuracy. If the image is not a plant or crop confidence is weak, say that the photo is insufficient and request a clearer image. If the top crop differs from the farmer-selected crop, explicitly mention the mismatch and prefer the model crop only when its probability is at least 0.65.
 - Pl@ntNet disease-image evidence (supplementary only; it may not support this crop): ${plantNetEvidence.length ? JSON.stringify(plantNetEvidence) : 'No Pl@ntNet result available'}. Treat this only as supporting evidence, never as a confirmed diagnosis.
-- Context: Give practical, safe, farmer-friendly, and RAB-aligned guidance suitable for smallholder farmers, Sector Agronomists, and RAB surveillance officers. Reference Smart Nkunganire System (SNS) inputs where relevant.`;
+- Context: Give practical, safe, farmer-friendly guidance suitable for smallholder farmers, Sector Agronomists, and RAB surveillance officers. Reference Smart Nkunganire System (SNS) inputs where relevant. Never fabricate approved chemical products or rates. Include evidence, alternatives, confidence limits, and escalation criteria.`;
 
     const parsed = await generateOpenAIJson({
       prompt: promptText,
