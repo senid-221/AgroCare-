@@ -89,7 +89,56 @@ export const CROPS: CropInfo[] = [
   },
 ];
 
-export const SYMPTOMS: SymptomInfo[] = [
+
+  {
+    id: 'sweet_potatoes', name: { rw: 'Ibijumba', en: 'Sweet potatoes', fr: 'Patates douces' }, baseYieldKgPerAre: 120, esokoPriceRwfPerKg: 400, fertilizerCode: 'Compost + balanced NPK',
+  },
+  {
+    id: 'sorghum', name: { rw: 'Amasaka', en: 'Sorghum', fr: 'Sorgho' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 550, fertilizerCode: 'Compost + locally recommended NPK',
+  },
+  {
+    id: 'wheat', name: { rw: 'Ingano', en: 'Wheat', fr: 'Blé' }, baseYieldKgPerAre: 28, esokoPriceRwfPerKg: 600, fertilizerCode: 'DAP + split nitrogen per soil test',
+  },
+  {
+    id: 'millet', name: { rw: 'Uburo', en: 'Millet', fr: 'Mil' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 700, fertilizerCode: 'Compost + balanced nutrients',
+  },
+  {
+    id: 'soybeans', name: { rw: 'Soya', en: 'Soybeans', fr: 'Soja' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 850, fertilizerCode: 'Inoculated seed + phosphorus per soil test',
+  },
+  {
+    id: 'groundnuts', name: { rw: 'Ubunyobwa', en: 'Groundnuts', fr: 'Arachide' }, baseYieldKgPerAre: 16, esokoPriceRwfPerKg: 1100, fertilizerCode: 'Gypsum/calcium where soil test indicates',
+  },
+  {
+    id: 'peas', name: { rw: 'Amashaza', en: 'Peas', fr: 'Pois' }, baseYieldKgPerAre: 20, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+  },
+  {
+    id: 'onions', name: { rw: 'Ibitunguru', en: 'Onions', fr: 'Oignons' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Well-cured compost + balanced NPK',
+  },
+  {
+    id: 'cabbage', name: { rw: 'Amashu', en: 'Cabbage', fr: 'Chou' }, baseYieldKgPerAre: 250, esokoPriceRwfPerKg: 450, fertilizerCode: 'Compost + split nitrogen per soil test',
+  },
+  {
+    id: 'carrots', name: { rw: 'Karoti', en: 'Carrots', fr: 'Carottes' }, baseYieldKgPerAre: 220, esokoPriceRwfPerKg: 500, fertilizerCode: 'Mature compost + balanced NPK',
+  },
+  {
+    id: 'peppers', name: { rw: 'Urusenda', en: 'Sweet and hot peppers', fr: 'Poivrons et piments' }, baseYieldKgPerAre: 150, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+  },
+  {
+    id: 'eggplant', name: { rw: 'Intoryi', en: 'Eggplant', fr: 'Aubergine' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Compost + balanced NPK',
+  },
+  {
+    id: 'avocado', name: { rw: 'Avoka', en: 'Avocado', fr: 'Avocat' }, baseYieldKgPerAre: 55, esokoPriceRwfPerKg: 700, fertilizerCode: 'Mulch + mature manure based on tree age',
+  },
+  {
+    id: 'citrus', name: { rw: 'Amacunga n’indimu', en: 'Citrus', fr: 'Agrumes' }, baseYieldKgPerAre: 70, esokoPriceRwfPerKg: 600, fertilizerCode: 'Mature manure + balanced nutrients by tree age',
+  },
+  {
+    id: 'sunflower', name: { rw: 'Izuba-rirashe', en: 'Sunflower', fr: 'Tournesol' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+  },
+  {
+    id: 'sugarcane', name: { rw: 'Ibisheke', en: 'Sugarcane', fr: 'Canne à sucre' }, baseYieldKgPerAre: 450, esokoPriceRwfPerKg: 120, fertilizerCode: 'Organic matter + split nutrients per soil test',
+  },
+\nexport const SYMPTOMS: SymptomInfo[] = [
   {
     id: 'yellow_leaves',
     label: { rw: 'Amababi ahinduka umuhondo', en: 'Yellowing leaves', fr: 'Jaunissement des feuilles' },
