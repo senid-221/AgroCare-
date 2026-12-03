@@ -211,8 +211,21 @@ Analyze the crop inspection below and return structured JSON strictly in ${langN
 - Pl@ntNet disease-image evidence (supplementary only; it may not support this crop): ${plantNetEvidence.length ? JSON.stringify(plantNetEvidence) : 'No Pl@ntNet result available'}. Treat this only as supporting evidence, never as a confirmed diagnosis.
 - Context: Give practical, safe, farmer-friendly guidance suitable for smallholder farmers, Sector Agronomists, and RAB surveillance officers. Reference Smart Nkunganire System (SNS) inputs where relevant. Never fabricate approved chemical products or rates. Include evidence, alternatives, confidence limits, and escalation criteria.`;
 
+    // API 2: OpenAI independently reviews the specialist image-model evidence above.
+    // The specialist APIs run first; this call is deliberately made only after they finish.
     const parsed = await generateOpenAIJson({
-      prompt: promptText,
+      prompt: promptText + `
+
+SECOND-STAGE VERIFICATION (API 2):
+You are reviewing the first-stage specialist API evidence, not starting from a blank case.
+Compare your differential with Kindwise Crop.health and Pl@ntNet outputs. Explicitly identify:
+1) diagnoses supported by both sources,
+2) disagreements or unsupported first-stage suggestions,
+3) whether image quality/crop identity is sufficient,
+4) what additional field evidence is needed.
+Do not treat either API score as a calibrated probability of real-world correctness.
+If evidence conflicts or is weak, set confidencePct low and clearly recommend in-person agronomist verification.
+Return the normal diagnosis JSON plus verificationStatus (corroborated|partial|conflicting|insufficient), agreementSummary, and evidenceGaps.`,
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
       image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
     });
@@ -238,8 +251,20 @@ Analyze the crop inspection below and return structured JSON strictly in ${langN
       yieldProtectionAdvice: safeList(parsed?.yieldProtectionAdvice),
       smartNkunganireInput: safeText(parsed?.smartNkunganireInput, ''),
       severity: normalizedSeverity,
-      confidencePct: Math.min(98, Math.max(40, Number(parsed?.confidencePct) || 82)),
+      confidencePct: Number.isFinite(Number(parsed?.confidencePct)) ? Math.max(0, Math.min(100, Number(parsed.confidencePct))) : 0,
       source: 'openai',
+      apiPipeline: {
+        sequence: ['specialist_image_apis', 'openai_second_stage_review', 'agrocare_result'],
+        firstStage: {
+          cropHealth: cropHealthStatus,
+          plantNet: plantNetStatus,
+        },
+        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini' },
+        note: 'Model scores are not validated clinical/agronomic probabilities; confirm uncertain cases with a qualified agronomist.',
+      },
+      verificationStatus: ['corroborated', 'partial', 'conflicting', 'insufficient'].includes(parsed?.verificationStatus) ? parsed.verificationStatus : 'insufficient',
+      agreementSummary: safeText(parsed?.agreementSummary, 'Ibisubizo ntibirahagije ngo byemezwe.'),
+      evidenceGaps: safeList(parsed?.evidenceGaps),
       plantNetEvidence,
       plantNetStatus,
       cropHealthEvidence,
