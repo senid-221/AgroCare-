@@ -76,10 +76,10 @@ export async function POST(request: NextRequest) {
     );
     // Mark the account as registered only after the complete profile is safely stored.
     await query(
-      "UPDATE users SET registration_status = 'registered' WHERE id = $1 AND registration_status = 'pending_onboarding'",
-      [user.id],
+      "UPDATE users SET district = $2, registration_status = 'registered' WHERE id = $1 AND registration_status = 'pending_onboarding'",
+      [user.id, district],
     );
-    await createSession(user);
+    await createSession({ ...user, district });
     await clearOnboardingSession();
     return NextResponse.json({ success: true, registered: true });
   } catch (error) {
