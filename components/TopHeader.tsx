@@ -31,7 +31,7 @@ export function TopHeader({
   onOpenLogin,
   onSignOut,
 }: TopHeaderProps) {
-  const navItems: Array<{ id: AppSection; label: string }> = role === 'umworozi'
+  const navItems: Array<{ id: AppSection; label: string }> = role === 'umworozi' || role === 'agronome'
     ? []
     : [
         { id: 'wizard', label: dict.nav.wizard },
