@@ -67,6 +67,16 @@ export interface DiagnosisResult {
   source: 'openai' | 'offline-engine';
   plantNetEvidence?: Array<{ name: string; description: string; score: number }>;
   plantNetStatus?: 'used' | 'not_configured' | 'no_image' | 'unsupported_or_unavailable';
+  cropHealthEvidence?: {
+    isPlant?: boolean;
+    plantProbability?: number;
+    cropSuggestions: Array<{ name: string; scientificName: string; probability: number }>;
+    diseaseSuggestions: Array<{ name: string; scientificName: string; probability: number }>;
+  };
+  cropHealthStatus?: 'used' | 'not_configured' | 'no_image' | 'unavailable' | 'not_a_plant';
+  detectedCropId?: CropId;
+  detectedCropName?: string | null;
+  detectedCropProbability?: number | null;
 }
 
 export interface FieldCase {
