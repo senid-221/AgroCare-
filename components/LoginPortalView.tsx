@@ -230,7 +230,7 @@ export function LoginPortalView({
           <div
             role="tablist"
             aria-label="Authentication mode"
-            className="mt-5 grid grid-cols-2 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-1"
+            className="mt-4 grid grid-cols-2 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-1"
           >
             {(
               [
@@ -290,7 +290,7 @@ export function LoginPortalView({
           </div>
 
           {/* Animated Sliding Form Area */}
-          <div className="mt-5 overflow-hidden">
+          <div className="mt-4 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               {!isSignUp ? (
                 <motion.form
