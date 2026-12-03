@@ -15,7 +15,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
   );
   const file = result.rows[0];
   if (!file) return NextResponse.json({ error: 'Application not found.' }, { status: 404 });
-  return new NextResponse(file.proof_file, {
+  return new NextResponse(new Uint8Array(file.proof_file), {
     headers: {
       'Content-Type': file.proof_mime_type,
       'Content-Disposition': `inline; filename="${file.proof_file_name.replace(/["\\\\]/g, '')}"`,
