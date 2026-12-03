@@ -181,6 +181,9 @@ export function NextNextWizard({
       if (!res.ok) {
         throw new Error(data.error || 'Diagnosis request failed');
       }
+      if (data.detectedCropId && data.detectedCropProbability >= 0.65) {
+        onChangeCrop(data.detectedCropId as CropId);
+      }
       setDiagnosis(data as DiagnosisResult);
     } catch (err) {
       const msg = err instanceof Error ? err.message : dict.wizard.aiErrorNotice;
@@ -673,6 +676,57 @@ export function NextNextWizard({
                       </div>
                     </div>
                   </div>
+
+                  {diagnosis.cropHealthStatus && (
+                    <div className={`space-y-3 rounded-xl border p-4 ${
+                      diagnosis.cropHealthStatus === 'used'
+                        ? 'border-[#B7D7C8] bg-[#F0FDF4]'
+                        : 'border-[#FCD34D] bg-[#FFFBEB]'
+                    }`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-[#166534]">Crop.health · {language === 'rw' ? 'Kumenya igihingwa ku ifoto' : language === 'fr' ? 'Identification de la culture' : 'AI crop detection'}</h3>
+                        <span className="text-xs font-semibold text-[#475569]">
+                          {diagnosis.cropHealthStatus === 'used'
+                            ? (language === 'rw' ? 'Byagenze neza' : 'Connected')
+                            : diagnosis.cropHealthStatus === 'not_configured'
+                            ? (language === 'rw' ? 'API key ntirashyirwamo' : 'API key not configured')
+                            : diagnosis.cropHealthStatus === 'not_a_plant'
+                            ? (language === 'rw' ? 'Ntabwo ari igihingwa' : 'Not a plant')
+                            : diagnosis.cropHealthStatus === 'no_image'
+                            ? (language === 'rw' ? 'Nta foto' : 'No image')
+                            : (language === 'rw' ? 'Serivisi ntiyabonetse' : 'Service unavailable')}
+                        </span>
+                      </div>
+                      {diagnosis.cropHealthEvidence?.cropSuggestions?.length ? (
+                        <div className="space-y-1.5 text-sm text-[#334155]">
+                          <p className="text-xs text-[#475569]">{language === 'rw' ? 'Ibihingwa byagaragajwe na AI:' : 'Detected crop candidates:'}</p>
+                          {diagnosis.cropHealthEvidence.cropSuggestions.slice(0, 3).map((item, index) => (
+                            <div key={item.name + index} className="flex flex-wrap justify-between gap-2">
+                              <span className="font-medium">{item.name}{item.scientificName ? ` · ${item.scientificName}` : ''}</span>
+                              <span className="font-semibold tabular-nums">{Math.round(item.probability * 100)}%</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-[#475569]">
+                          {diagnosis.cropHealthStatus === 'not_configured'
+                            ? (language === 'rw' ? 'Shyiramo CROP_HEALTH_API_KEY muri Vercel Environment Variables kugira ngo crop detection ikore.' : 'Add CROP_HEALTH_API_KEY to Vercel Environment Variables to enable crop detection.')
+                            : (language === 'rw' ? 'Nta gisubizo cyizewe cyabonetse ku ifoto. Gerageza ifoto isobanutse, yerekana igihingwa neza.' : 'No reliable crop result was returned. Try a clear photo showing the plant.')}
+                        </p>
+                      )}
+                      {diagnosis.cropHealthEvidence?.diseaseSuggestions?.length ? (
+                        <div className="border-t border-[#D1D5DB] pt-2">
+                          <p className="mb-1 text-xs font-semibold text-[#475569]">{language === 'rw' ? 'Ibimenyetso by’indwara byabonetse:' : 'Disease model signals:'}</p>
+                          {diagnosis.cropHealthEvidence.diseaseSuggestions.slice(0, 3).map((item, index) => (
+                            <div key={item.name + index} className="flex flex-wrap justify-between gap-2 text-sm text-[#334155]">
+                              <span>{item.name}</span>
+                              <span className="font-semibold tabular-nums">{Math.round(item.probability * 100)}%</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
 
                   {Array.isArray(diagnosis.plantNetEvidence) && diagnosis.plantNetEvidence.length > 0 && (
                     <div className="space-y-2 rounded-xl border border-[#B7D7C8] bg-[#F0FDF4] p-4">
