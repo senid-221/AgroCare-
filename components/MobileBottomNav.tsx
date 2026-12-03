@@ -22,7 +22,7 @@ export function MobileBottomNav({
   onSelectSection,
   pendingSyncCount,
 }: MobileBottomNavProps) {
-  if (role === 'umworozi') return null;
+  if (role === 'umworozi' || role === 'agronome') return null;
 
   const items: Array<{
     id: AppSection;
