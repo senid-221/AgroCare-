@@ -16,6 +16,7 @@ type AnimalDiagnosis = {
   prevention: string[];
   warningSigns: string[];
   animalImageDetection?: { status: 'used' | 'not_configured' | 'no_image' | 'unavailable'; detections: Array<{ label: string; score: number; family?: string; species?: string }> };
+  referenceSources?: Array<{ provider: string; name: string; url: string; scope: string; status: string }>;
 };
 
 interface AnimalHealthViewProps {
@@ -235,6 +236,17 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             : 'no_image',
           detections,
         },
+        referenceSources: Array.isArray(raw.referenceSources)
+          ? raw.referenceSources.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && !Array.isArray(item))
+              .filter((item) => typeof item.provider === 'string' && typeof item.name === 'string' && typeof item.url === 'string' && /^https:\/\//.test(item.url))
+              .map((item) => ({
+                provider: String(item.provider),
+                name: String(item.name),
+                url: String(item.url),
+                scope: typeof item.scope === 'string' ? item.scope : '',
+                status: typeof item.status === 'string' ? item.status : 'reference_link_only',
+              }))
+          : [],
       };
       setResult(normalized);
     } catch {
@@ -321,6 +333,20 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             <p className="mt-1 text-sm text-[#334155]">{result.summary}</p>
             <p className="mt-2 text-xs text-[#64748B]">{result.confidencePct}% preliminary AI confidence</p>
           </div>
+          {result.referenceSources?.length ? (
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'Amakuru yizewe ku ndwara z’amatungo' : language === 'fr' ? 'Sources officielles sur les maladies animales' : 'Official animal-health references'}</h3>
+              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Aya ni amakuru y’indwara n’ibyorezo; ntabwo ari isuzuma ry’itungo ryawe kandi ntabwo yagenzuwe ako kanya na API.' : language === 'fr' ? 'Ces ressources concernent les maladies et les foyers; elles ne diagnostiquent pas votre animal et n’ont pas été consultées en direct par API.' : 'These are disease and outbreak reference resources; they do not diagnose your animal and were not queried live by API.'}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {result.referenceSources.map((source) => (
+                  <li key={source.provider}>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00549E] underline underline-offset-2">{source.name}</a>
+                    <p className="mt-0.5 text-xs text-[#64748B]">{source.scope}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {result.animalImageDetection?.detections?.length ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'AnimalDetect · Ibyagaragaye ku ifoto' : language === 'fr' ? 'AnimalDetect · Détection sur la photo' : 'AnimalDetect · Image detections'}</h3>
