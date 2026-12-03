@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hash } from 'bcryptjs';
 import { query } from '@/lib/db';
-import { createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
+import { createOnboardingSession, type AppRole, type SessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
 const ROLES: AppRole[] = ['farmer', 'agronome', 'umworozi'];
 
 function postgresCode(error: unknown): string | undefined {
-  if (typeof error === 'object' && error !== null && 'code' in error) {
-    return String(error.code);
-  }
+  if (typeof error === 'object' && error !== null && 'code' in error) return String(error.code);
   return undefined;
 }
 
@@ -32,29 +30,18 @@ export async function POST(request: NextRequest) {
     if (!ROLES.includes(role) || role === 'agronome' || !district) {
       return NextResponse.json({ error: 'Choose a farmer or livestock keeper account. Agronomist accounts must be provisioned by an administrator.' }, { status: 400 });
     }
-
-    // Validate session configuration before inserting the account. Otherwise a missing
-    // secret could create the user but fail to issue the login cookie.
     const sessionSecret = process.env.SESSION_SECRET;
     if (!sessionSecret || sessionSecret.length < 32) {
-      console.error('Registration configuration error: SESSION_SECRET is missing or shorter than 32 characters.');
-      return NextResponse.json(
-        { error: 'Server configuration incomplete: SESSION_SECRET must be set to a random value of at least 32 characters in Vercel Environment Variables.' },
-        { status: 503 },
-      );
+      return NextResponse.json({ error: 'Server configuration incomplete: SESSION_SECRET must be at least 32 characters.' }, { status: 503 });
     }
 
-    // Confirm that the expected auth table and columns exist before creating an account.
-    await query(
-      'SELECT id, full_name, identifier, password_hash, role, district, is_active FROM users LIMIT 0',
-    );
-
+    await query('SELECT registration_status FROM users LIMIT 0');
     const passwordHash = await hash(password, 12);
     const result = await query<{
       id: string; full_name: string; identifier: string; role: AppRole; district: string;
     }>(
-      `INSERT INTO users (full_name, identifier, password_hash, role, district)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
+       VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
        RETURNING id, full_name, identifier, role, district`,
       [fullName, identifier, passwordHash, role, district],
     );
@@ -62,19 +49,15 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
-    await createSession(user);
-    return NextResponse.json({ user }, { status: 201 });
+    // This short-lived cookie can save onboarding only; it cannot access the app APIs.
+    await createOnboardingSession(user);
+    return NextResponse.json({ user, onboardingRequired: true }, { status: 201 });
   } catch (error) {
     const code = postgresCode(error);
-    if (code === '23505') {
-      return NextResponse.json({ error: 'An account with this email or phone number already exists.' }, { status: 409 });
-    }
+    if (code === '23505') return NextResponse.json({ error: 'An account with this email or phone number already exists.' }, { status: 409 });
     if (code === '42P01' || code === '42703') {
       console.error('Registration database schema error:', error);
-      return NextResponse.json(
-        { error: 'AgroCare database tables are missing or outdated. Run db/migrations/001_initial_schema.sql in the Neon SQL Editor, then try again.' },
-        { status: 503 },
-      );
+      return NextResponse.json({ error: 'AgroCare onboarding migration is missing. Run db/migrations/003_registration_onboarding_gate.sql in Neon SQL Editor, then try again.' }, { status: 503 });
     }
     console.error('Registration failed:', error);
     return NextResponse.json({ error: 'Unable to create account. Check Vercel server logs for the Registration failed error.' }, { status: 500 });
