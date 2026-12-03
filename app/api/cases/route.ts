@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUser } from '@/lib/auth-server';
+import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -8,6 +8,9 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+  if (user.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
+    return NextResponse.json({ error: 'Only approved Agronomists can access crop case records.' }, { status: 403 });
+  }
 
   try {
     const isAgronome = user.role === 'agronome';
@@ -74,7 +77,7 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
-  if (user.role !== 'agronome') return NextResponse.json({ error: 'Only agronomists can review cases.' }, { status: 403 });
+  if (!(await requireAgroVetProfessional('agronomist'))) return NextResponse.json({ error: 'Only approved Agronomists can review crop cases.' }, { status: 403 });
 
   try {
     const body = await request.json();
