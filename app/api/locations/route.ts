@@ -1,24 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  getAllDistricts,
-  getSectorsByDistrict,
-  getCellsBySector,
-  getVillagesByCell,
-} from 'rwanda-geo';
+import { getRwandaLocations } from '@/lib/rwanda-locations';
 
 export const runtime = 'nodejs';
-export const revalidate = 86400;
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const level = request.nextUrl.searchParams.get('level') || 'district';
   const parent = request.nextUrl.searchParams.get('parent') || '';
+
+  if (!['district', 'sector', 'cell', 'village'].includes(level)) {
+    return NextResponse.json({ error: 'Invalid location level.' }, { status: 400 });
+  }
+  if (level !== 'district' && !parent) {
+    return NextResponse.json({ error: 'Missing parent location code.' }, { status: 400 });
+  }
+
   try {
-    let items;
-    if (level === 'district') items = getAllDistricts();
-    else if (level === 'sector' && parent) items = getSectorsByDistrict(parent);
-    else if (level === 'cell' && parent) items = getCellsBySector(parent);
-    else if (level === 'village' && parent) items = getVillagesByCell(parent);
-    else return NextResponse.json({ error: 'Invalid location level or missing parent code.' }, { status: 400 });
+    const items = getRwandaLocations(level as 'district' | 'sector' | 'cell' | 'village', parent);
+    if (level === 'district' && items.length !== 30) {
+      console.error('Rwanda district dataset integrity check failed:', items.length);
+      return NextResponse.json({ error: 'Rwanda location data is incomplete.' }, { status: 503 });
+    }
     return NextResponse.json({ items }, {
       headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' },
     });
