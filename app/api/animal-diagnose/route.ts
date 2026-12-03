@@ -3,6 +3,7 @@ import { generateOpenAIJson } from '@/lib/openai-server';
 import type { Language } from '@/lib/types';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
+import { VETERINARY_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
 
 export async function POST(req: NextRequest) {
   try {
@@ -81,7 +82,9 @@ export async function POST(req: NextRequest) {
       ? animalImageDetection.detections.map((item) => `${item.label} (${Math.round(item.score * 100)}% image detector score)`).join('; ')
       : 'No animal detector labels available.';
 
-    const prompt = `You are a cautious veterinary information assistant supporting livestock keepers in Rwanda. This is NOT a veterinary diagnosis. Assess the following animal case and respond strictly in ${languageName}.
+    const prompt = `${VETERINARY_EXPERT_SYSTEM}
+
+Assess the following animal case and respond strictly in ${languageName}. This is decision support, not a veterinary diagnosis.
 Animal: ${species}
 Age: ${age}
 District: ${district}
