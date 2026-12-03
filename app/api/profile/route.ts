@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { getSessionUser } from '@/lib/auth-server';
+import { clearOnboardingSession, createSession, getOnboardingSessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
@@ -8,7 +8,7 @@ const text = (value: unknown, max = 160) =>
   typeof value === 'string' ? value.trim().slice(0, max) : '';
 
 export async function POST(request: NextRequest) {
-  const user = await getSessionUser();
+  const user = await getOnboardingSessionUser();
   if (!user) return NextResponse.json({ error: 'Please sign in again.' }, { status: 401 });
 
   try {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
         inputs, inputsReason || null, wants, wantsReason || null, JSON.stringify(knowledge),
       ],
     );
-    return NextResponse.json({ success: true });
+    // Mark the account as registered only after the complete profile is safely stored.\n    await query(\n      \"UPDATE users SET registration_status = 'registered' WHERE id = $1 AND registration_status = 'pending_onboarding'\",\n      [user.id],\n    );\n    await createSession(user);\n    await clearOnboardingSession();\n    return NextResponse.json({ success: true, registered: true });
   } catch (error) {
     console.error('AgroCare profile save failed:', error);
     return NextResponse.json({ error: 'Amakuru ntiyabashije kubikwa. Ongera ugerageze.' }, { status: 500 });
