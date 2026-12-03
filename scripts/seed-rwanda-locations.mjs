@@ -1,22 +1,11 @@
 import 'dotenv/config';
-import { readFile } from 'node:fs/promises';
+import { getAllDistricts, getAllSectors, getAllCells, getAllVillages } from 'rwanda-geo';
 import { Pool } from 'pg';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
-  console.error('DATABASE_URL is missing. Configure the GitHub Actions secret.');
+  console.error('DATABASE_URL is missing. Configure it locally or as a GitHub Actions secret.');
   process.exit(1);
-}
-
-const sql = await readFile(
-  new URL('../db/seeds/rwanda-sectors-cells.sql', import.meta.url),
-  'utf8'
-);
-
-if (!sql.includes('INSERT INTO rwanda_sectors (code, district_code, name) VALUES')
-  || !sql.includes('INSERT INTO rwanda_cells (code, sector_code, name) VALUES')
-  || !sql.trimEnd().endsWith('COMMIT;')) {
-  throw new Error('Rwanda locations seed file is incomplete or malformed.');
 }
 
 const pool = new Pool({
@@ -26,27 +15,56 @@ const pool = new Pool({
   ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: true },
 });
 
+const rows = (items) => items.map(({ code, name, parentCode }) => {
+  if (!code || !name || (parentCode !== undefined && !parentCode)) {
+    throw new Error('The Rwanda location dataset contains a record without a code, name, or parent.');
+  }
+  return { code, name, parentCode };
+});
+
+async function upsert(table, columns, values) {
+  if (!values.length) throw new Error(`No rows supplied for ${table}.`);
+  const parameters = [];
+  const tuples = values.map((row) => {
+    const start = parameters.length;
+    parameters.push(...row);
+    return `(${row.map((_, index) => `$${start + index + 1}`).join(', ')})`;
+  });
+  const updates = columns.slice(1).map((column) => `${column}=EXCLUDED.${column}`).join(', ');
+  await pool.query(
+    `INSERT INTO ${table} (${columns.join(', ')}) VALUES ${tuples.join(', ')} ON CONFLICT (${columns[0]}) DO UPDATE SET ${updates}`,
+    parameters
+  );
+}
+
 try {
-  console.log('Starting Rwanda sectors and cells import...');
-  await pool.query(sql);
+  const districts = rows(getAllDistricts());
+  const sectors = rows(getAllSectors());
+  const cells = rows(getAllCells());
+  const villages = rows(getAllVillages());
+
+  await pool.query('BEGIN');
+  await upsert('rwanda_districts', ['code', 'name'], districts.map(({ code, name }) => [code, name]));
+  await upsert('rwanda_sectors', ['code', 'district_code', 'name'], sectors.map(({ code, name, parentCode }) => [code, parentCode, name]));
+  await upsert('rwanda_cells', ['code', 'sector_code', 'name'], cells.map(({ code, name, parentCode }) => [code, parentCode, name]));
+  await upsert('rwanda_villages', ['code', 'cell_code', 'name'], villages.map(({ code, name, parentCode }) => [code, parentCode, name]));
 
   const result = await pool.query(`
     SELECT
       (SELECT COUNT(*)::int FROM rwanda_districts) AS districts,
       (SELECT COUNT(*)::int FROM rwanda_sectors) AS sectors,
-      (SELECT COUNT(*)::int FROM rwanda_cells) AS cells
+      (SELECT COUNT(*)::int FROM rwanda_cells) AS cells,
+      (SELECT COUNT(*)::int FROM rwanda_villages) AS villages
   `);
-
   const counts = result.rows[0];
-  console.log('Rwanda locations currently in Neon:', JSON.stringify(counts));
-
-  if (counts.districts < 30 || counts.sectors < 416 || counts.cells < 2147) {
-    throw new Error('Import completed but expected location records are missing. Review district codes and seed data.');
+  if (counts.districts !== 30 || counts.sectors < 416 || counts.cells < 2147 || counts.villages < 1) {
+    throw new Error(`Location record count verification failed: ${JSON.stringify(counts)}`);
   }
-
-  console.log('SUCCESS: Rwanda districts, sectors and cells are available in Neon.');
+  await pool.query('COMMIT');
+  console.log('Rwanda districts, sectors, cells, and villages stored in Neon:', JSON.stringify(counts));
 } catch (error) {
-  console.error('Rwanda locations import failed:', error.message);
+  await pool.query('ROLLBACK').catch(() => {});
+  console.error('Rwanda location import failed:', error.message);
   process.exitCode = 1;
 } finally {
   await pool.end();
