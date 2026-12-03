@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
-    if (row.registration_status === 'pending_professional_review') {
+    if (['pending_professional_review', 'rejected'].includes(row.registration_status)) {
       await createOnboardingSession(user);
       return NextResponse.json({ user, onboardingRequired: false, approvalPending: true });
     }
