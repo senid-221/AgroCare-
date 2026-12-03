@@ -470,7 +470,7 @@ export function LoginPortalView({
                   </div>
 
                   <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
-                    <div className="sm:col-span-7">
+                    <div className="sm:col-span-12">
                       <label
                         htmlFor="signup-fullname"
                         className="block text-sm font-medium text-[#0F172A]"
