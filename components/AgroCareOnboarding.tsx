@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable react-hooks/set-state-in-effect -- dependent location lists are fetched when their parent selection changes. */
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronRight, MapPin, Sprout, LoaderCircle } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
