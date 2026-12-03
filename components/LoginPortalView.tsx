@@ -208,13 +208,13 @@ export function LoginPortalView({
           className={`p-6 sm:p-8 md:p-9 ${isSignUp ? 'md:order-2' : 'md:order-1'}`}
         >
           {/* Official AgroCare wordmark shared by Sign In and Sign Up */}
-          <div className="flex min-h-14 items-center">
+          <div className="flex min-h-14 items-center justify-center">
             <img
               src="/agrocare-logo(1).webp"
               alt="AgroCare"
               width={240}
               height={96}
-              className="h-auto max-h-16 w-auto max-w-[240px] object-contain object-left"
+              className="h-auto max-h-16 w-auto max-w-[240px] object-contain object-center"
               fetchPriority="high"
               onError={(event) => {
                 const image = event.currentTarget;
