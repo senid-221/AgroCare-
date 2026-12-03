@@ -65,6 +65,13 @@ export function LoginPortalView({
   const [successPopup, setSuccessPopup] = useState<SuccessPopupState | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [signupDistrictSearch, setSignupDistrictSearch] = useState('');
+  const [professionalType, setProfessionalType] = useState<'agronomist' | 'veterinarian'>('agronomist');
+  const [qualification, setQualification] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [experienceYears, setExperienceYears] = useState('0');
+  const [proofFile, setProofFile] = useState<File | null>(null);
+  const [noticeMessage, setNoticeMessage] = useState('');
 
   const isSignUp = authMode === 'signup';
 
@@ -104,7 +111,7 @@ export function LoginPortalView({
 
   const switchMode = (nextMode: AuthMode) => {
     setAuthMode(nextMode);
-    if (nextMode === 'signup' && role === 'agronome') onChangeRole('farmer');
+    setNoticeMessage('');
     setErrorMessage('');
     setShowForgotHelp(false);
   };
@@ -129,6 +136,10 @@ export function LoginPortalView({
         return;
       }
       setErrorMessage('');
+      if (data.approvalPending) {
+        setNoticeMessage('Konti yawe ya AgroVet iracyasuzumwa na Admin. Uzabona dashboard yawe nyuma yo kwemezwa.');
+        return;
+      }
       if (data.onboardingRequired) {
         // Resume the required onboarding instead of opening the app.
         setSuccessPopup({
@@ -161,7 +172,23 @@ export function LoginPortalView({
       setErrorMessage('Complete all fields and use a password with at least 8 characters.');
       return;
     }
+    if (role === 'agronome' && (!qualification.trim() || !institution.trim() || !proofFile)) {
+      setErrorMessage('AgroVet: hitamo umwuga, andika amashuri n’impamyabumenyi, wongereho icyemezo cyawe (PDF/JPG/PNG).');
+      return;
+    }
+    if (proofFile && proofFile.size > 4 * 1024 * 1024) {
+      setErrorMessage('Icyemezo nt kigomba kurenza 4 MB.');
+      return;
+    }
     try {
+      const proofBase64 = role === 'agronome' && proofFile
+        ? await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('Unable to read proof file'));
+            reader.readAsDataURL(proofFile);
+          })
+        : '';
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -172,6 +199,11 @@ export function LoginPortalView({
           password: signupPassword,
           role,
           district: signupDistrict,
+          ...(role === 'agronome' ? {
+            professionalType, qualification, institution, registrationNumber,
+            experienceYears: Number(experienceYears), proofFileName: proofFile?.name,
+            proofMimeType: proofFile?.type, proofBase64,
+          } : {}),
         }),
       });
       const data = await response.json();
@@ -182,6 +214,11 @@ export function LoginPortalView({
       setIdentifier(cleanId);
       setPassword('');
       setErrorMessage('');
+      if (data.approvalPending) {
+        setNoticeMessage('Ubusabe bwawe bwa AgroVet bwoherejwe neza. Admin azabanza gusuzuma ibyangombwa byawe; dashboard izafunguka umaze kwemezwa.');
+        setAuthMode('signin');
+        return;
+      }
       setSuccessPopup({
         mode: 'signup',
         name: data.user.fullName,
@@ -275,7 +312,7 @@ export function LoginPortalView({
                 <button
                   key={r.id}
                   type="button"
-                  disabled={isSignUp && r.id === 'agronome'}
+                  disabled={false}
                   onClick={() => handleSelectRole(r.id)}
                   className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${
                     role === r.id
@@ -402,6 +439,8 @@ export function LoginPortalView({
                     </p>
                   )}
 
+                  {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-sm font-medium text-[#166534]">{noticeMessage}</p>}
+
                   {errorMessage && (
                     <p role="alert" className="text-sm font-medium text-[#B91C1C]">
                       {errorMessage}
@@ -495,6 +534,45 @@ export function LoginPortalView({
                       </div>
                     </div>
                   </div>
+
+                  {role === 'agronome' && (
+                    <section className="space-y-3 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5">
+                      <div>
+                        <h2 className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
+                        <p className="mt-1 text-xs text-[#475569]">Hitamo umwuga wawe, utange ibyangombwa. Konti izafungurwa nyuma yo kwemezwa na Admin.</p>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-type">Umwuga</label>
+                        <select id="agrovet-type" value={professionalType} onChange={(e) => setProfessionalType(e.target.value as 'agronomist' | 'veterinarian')} className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm">
+                          <option value="agronomist">Agronomist</option>
+                          <option value="veterinarian">Veterinarian</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-qualification">Impamyabumenyi / Qualification</label>
+                        <input id="agrovet-qualification" value={qualification} onChange={(e) => setQualification(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm" placeholder="Urugero: Diploma in Agriculture / Veterinary Medicine" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-institution">Ishuri / Institution</label>
+                        <input id="agrovet-institution" value={institution} onChange={(e) => setInstitution(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm" placeholder="Izina ry’ishuri wizeho" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-registration">License / Reg. No.</label>
+                          <input id="agrovet-registration" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-2 text-sm" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-experience">Experience (years)</label>
+                          <input id="agrovet-experience" type="number" min="0" max="60" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-2 text-sm" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-proof">Icyemezo cy’umwuga (PDF, JPG, PNG · max 4 MB)</label>
+                        <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
+                        {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
+                      </div>
+                    </section>
+                  )}
 
                   <div>
                     <label
