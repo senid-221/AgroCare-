@@ -51,7 +51,7 @@ jobs:
             ssl: { rejectUnauthorized: true },
           });
           try {
-            const required = ['users', 'field_cases', 'animal_cases', 'yield_advice_requests'];
+            const required = ['users', 'field_cases', 'animal_cases', 'yield_advice_requests', 'user_profiles'];
             const result = await pool.query(
               "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1::text[]) ORDER BY table_name",
               [required]
@@ -63,7 +63,7 @@ jobs:
               console.error('Missing required tables:', missing.join(', '));
               process.exitCode = 1;
             } else {
-              console.log('SUCCESS: all four AgroCare tables are present in Neon.');
+              console.log('SUCCESS: all five AgroCare tables are present in Neon.');
             }
           } finally {
             await pool.end();
