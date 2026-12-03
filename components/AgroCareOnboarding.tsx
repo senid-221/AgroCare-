@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, MapPin, Sprout, LoaderCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChevronRight, MapPin, Sprout, LoaderCircle } from 'lucide-react';
 import type { UserRole } from '@/lib/types';
 
 type Place = { code: string; name: string; [key: string]: unknown };
@@ -63,7 +63,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  async function loadPlaces(level: string, parent = ''): Promise<Place[]> {
+  const loadPlaces = useCallback(async (level: string, parent = ''): Promise<Place[]> => {
     setLoadingLevel(level);
     try {
       const url = '/api/locations?level=' + level + (parent ? '&parent=' + encodeURIComponent(parent) : '');
@@ -74,7 +74,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     } finally {
       setLoadingLevel('');
     }
-  }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -85,7 +85,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
       if (match) setDistrict(match.code);
     }).catch((e) => setError(e.message || 'Ntibyashobotse gufungura urutonde rw’uturere.'));
     return () => { active = false; };
-  }, [initialDistrict]);
+  }, [initialDistrict, loadPlaces]);
 
   useEffect(() => {
     if (!district) { setSectors([]); setSector(''); return; }
@@ -94,7 +94,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     loadPlaces('sector', district).then((items) => { if (active) setSectors(items); })
       .catch((e) => setError(e.message));
     return () => { active = false; };
-  }, [district]);
+  }, [district, loadPlaces]);
 
   useEffect(() => {
     if (!sector) { setCells([]); setCell(''); return; }
@@ -103,7 +103,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     loadPlaces('cell', sector).then((items) => { if (active) setCells(items); })
       .catch((e) => setError(e.message));
     return () => { active = false; };
-  }, [sector]);
+  }, [sector, loadPlaces]);
 
   useEffect(() => {
     if (!cell) { setVillages([]); setVillage(''); return; }
@@ -112,7 +112,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     loadPlaces('village', cell).then((items) => { if (active) setVillages(items); })
       .catch((e) => setError(e.message));
     return () => { active = false; };
-  }, [cell]);
+  }, [cell, loadPlaces]);
 
   const selectedDistrict = districts.find((item) => item.code === district);
   const selectedSector = sectors.find((item) => item.code === sector);
@@ -167,7 +167,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const fieldClass = 'mt-1.5 min-h-12 w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-sm text-[#0F172A] outline-none transition focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 disabled:bg-[#F1F5F9]';
   const labelClass = 'block text-sm font-semibold text-[#0F172A]';
   const reasonClass = 'mt-2 min-h-20 w-full rounded-xl border border-[#CBD5E1] bg-white p-3 text-sm outline-none focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15';
-  const yesNo = (value: boolean | null, setter: (v: boolean) => void, id: string) => (
+  const yesNo = (value: boolean | null, setter: (v: boolean) => void) => (
     <div className="mt-2 grid grid-cols-2 gap-2">
       {[true, false].map((choice) => (
         <button key={String(choice)} type="button" onClick={() => setter(choice)}
@@ -211,7 +211,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
             <h3 className="text-base font-bold text-[#00549E]">2. Uburambe bwawe muri {activity}</h3>
             <label className={labelClass} htmlFor="started-year">Watangiye {activity} mu wuhe mwaka?</label>
             <input id="started-year" className={fieldClass} type="number" min="1900" max={new Date().getFullYear()} value={startedYear} onChange={(e) => setStartedYear(e.target.value)} placeholder="Urugero: 2018" />
-            <div className="mt-4"><label className={labelClass}>Ese ukora {activity} kijyambere?</label>{yesNo(modern, setModern, 'modern')}{modern === false && <textarea className={reasonClass} value={modernReason} onChange={(e) => setModernReason(e.target.value)} placeholder="Sobanura impamvu..." />}</div>
+            <div className="mt-4"><label className={labelClass}>Ese ukora {activity} kijyambere?</label>{yesNo(modern, setModern)}{modern === false && <textarea className={reasonClass} value={modernReason} onChange={(e) => setModernReason(e.target.value)} placeholder="Sobanura impamvu..." />}</div>
           </section>
 
           <section className="border-t border-[#E2E8F0] pt-5">
@@ -226,14 +226,14 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
           <section className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">4. Kubona inyongeramusaruro</h3>
             <p className="mt-1 text-sm text-[#475569]">{isFarmer ? 'Ese kubona ifumbire n’imiti y’ibihingwa birakorohera?' : 'Ese kubona ibiryo, imiti n’inkingo by’amatungo birakorohera?'}</p>
-            {yesNo(inputsAccessible, setInputsAccessible, 'inputs')}
+            {yesNo(inputsAccessible, setInputsAccessible)}
             {inputsAccessible === false && <textarea className={reasonClass} value={inputsReason} onChange={(e) => setInputsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
           </section>
 
           <section className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">5. Gukoresha AgroCare</h3>
             <p className="mt-1 text-sm text-[#475569]">Ese ushaka gukoresha AgroCare mu {activity} bwawe?</p>
-            {yesNo(wantsAgroCare, setWantsAgroCare, 'wants')}
+            {yesNo(wantsAgroCare, setWantsAgroCare)}
             {wantsAgroCare === false && <textarea className={reasonClass} value={wantsReason} onChange={(e) => setWantsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
           </section>
 
