@@ -21,6 +21,7 @@ import { NextNextWizard } from './NextNextWizard';
 import { CasesCollaborationView } from './CasesCollaborationView';
 import { YieldOptimizerView } from './YieldOptimizerView';
 import { AnimalHealthView } from './AnimalHealthView';
+import { AgroCareOnboarding } from './AgroCareOnboarding';
 
 const STORAGE_CASES_KEY = 'umusaruro_ai_cases_v2';
 const STORAGE_PREFS_KEY = 'umusaruro_ai_prefs_v2';
@@ -40,6 +41,7 @@ export function AgriAppShell() {
   const [areaAres, setAreaAres] = useState(30);
   const [cases, setCases] = useState<FieldCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
+  const [pendingOnboarding, setPendingOnboarding] = useState<{ role: UserRole; district: string } | null>(null);
 
   // Hydrate persisted offline queue & preferences on mount
   useEffect(() => {
@@ -86,6 +88,12 @@ export function AgriAppShell() {
       .then((response) => response.json())
       .then((data) => {
         if (cancelled || !data.user) return;
+        if (data.onboardingRequired) {
+          setPendingOnboarding({ role: data.user.role, district: data.user.district });
+          setIsAuthenticated(false);
+          return;
+        }
+        setPendingOnboarding(null);
         setRole(data.user.role);
         setActiveUserName(data.user.fullName);
         setSelectedDistrict(data.user.district || 'Musanze');
@@ -368,6 +376,27 @@ export function AgriAppShell() {
             pendingSyncCount={pendingSyncCount}
           />
         </>
+      )}
+
+      {pendingOnboarding && (
+        <AgroCareOnboarding
+          role={pendingOnboarding.role}
+          initialDistrict={pendingOnboarding.district}
+          onComplete={() => {
+            void fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
+              .then((response) => response.json())
+              .then((data) => {
+                if (!data.user || data.onboardingRequired) return;
+                setPendingOnboarding(null);
+                setRole(data.user.role);
+                setActiveUserName(data.user.fullName);
+                setSelectedDistrict(data.user.district || 'Musanze');
+                setIsAuthenticated(true);
+                setActiveSection(data.user.role === 'agronome' ? 'cases' : 'wizard');
+              })
+              .catch(() => undefined);
+          }}
+        />
       )}
 
       <footer
