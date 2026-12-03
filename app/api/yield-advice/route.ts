@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
-import { getCropById, localize } from '@/lib/agronomy-engine';
+import { CROPS, getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language } from '@/lib/types';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
@@ -11,8 +11,15 @@ export async function POST(req: NextRequest) {
     if (user?.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
       return NextResponse.json({ error: 'Veterinarian accounts cannot access agronomy yield advice.' }, { status: 403 });
     }
-    const body = await req.json();
-    const cropId = (body.cropId || 'beans') as CropId;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+    const requestedCropId = typeof body.cropId === 'string' ? body.cropId : 'beans';
+    if (!CROPS.some((item) => item.id === requestedCropId)) {
+      return NextResponse.json({ error: 'Unknown crop. Please select a supported crop.' }, { status: 400 });
+    }
+    const cropId = requestedCropId as CropId;
     const district = typeof body.district === 'string' && body.district.trim() ? body.district.trim() : 'Musanze';
     const soilType = typeof body.soilType === 'string' ? body.soilType.slice(0, 80) : 'clay_loam';
     const season = typeof body.season === 'string' ? body.season.slice(0, 80) : 'Season A';
