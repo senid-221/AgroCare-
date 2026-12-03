@@ -27,8 +27,8 @@ export async function POST(request: NextRequest) {
     if (password.length < 8 || password.length > 128) {
       return NextResponse.json({ error: 'Password must contain 8 to 128 characters.' }, { status: 400 });
     }
-    if (!ROLES.includes(role) || !district) {
-      return NextResponse.json({ error: 'Choose a valid AgroCare account type and district.' }, { status: 400 });
+    if (!ROLES.includes(role)) {
+      return NextResponse.json({ error: 'Choose a valid AgroCare account type.' }, { status: 400 });
     }
 
     const professionalType = body.professionalType === 'veterinarian' ? 'veterinarian'
