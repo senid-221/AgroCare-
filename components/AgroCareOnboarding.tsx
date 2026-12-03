@@ -82,8 +82,19 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     loadPlaces('district').then((items) => {
       if (!active) return;
       setDistricts(items);
-      const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-      const match = items.find((item) => normalize(item.name) === normalize(initialDistrict));
+      // Registration stores a district label; datasets may append "District"
+      // or expose a slug. Normalize both forms before matching.
+      const normalize = (value: string) => value
+        .normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\\b(district|akarere)\\b/g, '')
+        .replace(/[^a-z0-9]/g, '');
+      const wantedDistrict = normalize(initialDistrict);
+      const match = items.find((item) =>
+        normalize(item.name) === wantedDistrict ||
+        (typeof item.slug === 'string' && normalize(item.slug) === wantedDistrict)
+      );
       if (match) setDistrict(match.code);
       else setError(`Akarere ka ${initialDistrict} ntikabonetse mu rutonde. Ongera ugenzure Akarere wahisemo muri Registration.`);
     }).catch((e) => setError(e.message || 'Ntibyashobotse gufungura urutonde rw’uturere.'));
