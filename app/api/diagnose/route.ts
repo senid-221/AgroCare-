@@ -2,9 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import { getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language, SymptomId } from '@/lib/types';
+import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await getSessionUser();
+    if (user?.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
+      return NextResponse.json({ error: 'Veterinarian accounts cannot access crop diagnosis.' }, { status: 403 });
+    }
     const body = await req.json();
     const cropId = (body.cropId || 'beans') as CropId;
     const symptomIds = Array.isArray(body.symptomIds) ? (body.symptomIds as SymptomId[]) : [];
