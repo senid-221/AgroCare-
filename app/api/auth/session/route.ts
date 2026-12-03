@@ -1,14 +1,17 @@
 import { NextResponse } from 'next/server';
-import { clearSession, getSessionUser } from '@/lib/auth-server';
+import { clearSession, getOnboardingSessionUser, getSessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
   try {
     const user = await getSessionUser();
-    return NextResponse.json({ user });
+    if (user) return NextResponse.json({ user, onboardingRequired: false });
+    const pendingUser = await getOnboardingSessionUser();
+    if (pendingUser) return NextResponse.json({ user: pendingUser, onboardingRequired: true });
+    return NextResponse.json({ user: null, onboardingRequired: false });
   } catch {
-    return NextResponse.json({ user: null });
+    return NextResponse.json({ user: null, onboardingRequired: false });
   }
 }
 
