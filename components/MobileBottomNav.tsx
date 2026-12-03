@@ -37,7 +37,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] ${role === 'umworozi' ? 'grid-cols-1' : 'grid-cols-3'} border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden`}
+      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden`}
     >
       {items.map(({ id, label, Icon }) => {
         const isActive = activeSection === id;
