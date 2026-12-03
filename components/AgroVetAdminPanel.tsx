@@ -26,7 +26,18 @@ export function AgroVetAdminPanel() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Unable to load applications.'); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/agrovet-applications', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Unable to load applications.');
+        if (active) setApplications(payload.applications || []);
+      })
+      .catch(e => { if (active) setError(e instanceof Error ? e.message : 'Unable to load applications.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   const review = async (id: string, status: 'approved' | 'rejected') => {
     setSavingId(id); setError('');
     try {
