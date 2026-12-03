@@ -8,7 +8,14 @@ export async function GET() {
     const user = await getSessionUser();
     if (user) return NextResponse.json({ user, onboardingRequired: false });
     const pendingUser = await getOnboardingSessionUser();
-    if (pendingUser) return NextResponse.json({ user: pendingUser, onboardingRequired: true });
+    if (pendingUser) {
+      const approvalPending = pendingUser.role === 'agronome';
+      return NextResponse.json({
+        user: pendingUser,
+        onboardingRequired: !approvalPending,
+        approvalPending,
+      });
+    }
     return NextResponse.json({ user: null, onboardingRequired: false });
   } catch {
     return NextResponse.json({ user: null, onboardingRequired: false });
