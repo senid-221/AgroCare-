@@ -645,6 +645,22 @@ export function calculateYieldPlan(input: YieldPlanInput): YieldPlanResult {
     tomatoes: 0.01,
     coffee: 0.16,
     bananas: 1.1,
+    sweet_potatoes: 8,
+    sorghum: 0.12,
+    wheat: 0.18,
+    millet: 0.1,
+    soybeans: 0.12,
+    groundnuts: 0.12,
+    peas: 0.12,
+    onions: 0.01,
+    cabbage: 0.003,
+    carrots: 0.004,
+    peppers: 0.003,
+    eggplant: 0.003,
+    avocado: 0.002,
+    citrus: 0.002,
+    sunflower: 0.08,
+    sugarcane: 0.04,
   };
 
   const fertilizerScale = input.inputTier === 'organic' ? 0 : input.inputTier === 'standard' ? 1 : 1.35;
