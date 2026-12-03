@@ -195,9 +195,48 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           farmerName: currentUserName || '',
         }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || t.failed);
-      setResult(data as AnimalDiagnosis);
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+          ? data.error
+          : t.failed;
+        throw new Error(message);
+      }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error(t.failed);
+      }
+      const raw = data as Record<string, unknown>;
+      const toText = (value: unknown, fallback = '') => typeof value === 'string' ? value : fallback;
+      const toList = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+      const rawDetection = raw.animalImageDetection && typeof raw.animalImageDetection === 'object'
+        ? raw.animalImageDetection as Record<string, unknown>
+        : {};
+      const detections = Array.isArray(rawDetection.detections)
+        ? rawDetection.detections.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && !Array.isArray(item)).map((item) => ({
+            label: toText(item.label, 'Animal detected'),
+            score: Math.max(0, Math.min(1, Number(item.score) || 0)),
+            ...(typeof item.family === 'string' ? { family: item.family } : {}),
+            ...(typeof item.species === 'string' ? { species: item.species } : {}),
+          }))
+        : [];
+      const normalized: AnimalDiagnosis = {
+        possibleDisease: toText(raw.possibleDisease, language === 'rw' ? 'Ntihabonetse izina ry’indwara' : 'No condition identified'),
+        confidencePct: Math.max(0, Math.min(100, Number(raw.confidencePct) || 0)),
+        urgency: raw.urgency === 'low' || raw.urgency === 'high' ? raw.urgency : 'medium',
+        summary: toText(raw.summary, ''),
+        possibleCauses: toList(raw.possibleCauses),
+        immediateActions: toList(raw.immediateActions),
+        veterinaryCare: toList(raw.veterinaryCare),
+        prevention: toList(raw.prevention),
+        warningSigns: toList(raw.warningSigns),
+        animalImageDetection: {
+          status: rawDetection.status === 'used' || rawDetection.status === 'not_configured' || rawDetection.status === 'unavailable'
+            ? rawDetection.status
+            : 'no_image',
+          detections,
+        },
+      };
+      setResult(normalized);
     } catch {
       setError(t.failed);
     } finally {
