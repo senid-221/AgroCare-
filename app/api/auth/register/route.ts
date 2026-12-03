@@ -56,6 +56,13 @@ export async function POST(request: NextRequest) {
       if (!proofBytes.length || proofBytes.length > 4 * 1024 * 1024) {
         return NextResponse.json({ error: 'The proof file must be smaller than 4 MB.' }, { status: 413 });
       }
+      const validSignature =
+        (proofMimeType === 'application/pdf' && proofBytes.subarray(0, 5).toString('ascii') === '%PDF-') ||
+        (proofMimeType === 'image/jpeg' && proofBytes[0] === 0xff && proofBytes[1] === 0xd8 && proofBytes[2] === 0xff) ||
+        (proofMimeType === 'image/png' && proofBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
+      if (!validSignature) {
+        return NextResponse.json({ error: 'File content does not match the selected PDF, JPG or PNG format.' }, { status: 400 });
+      }
     }
     const sessionSecret = process.env.SESSION_SECRET;
     if (!sessionSecret || sessionSecret.length < 32) {
