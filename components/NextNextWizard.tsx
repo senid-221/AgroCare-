@@ -59,7 +59,7 @@ interface NextNextWizardProps {
   onChangeDistrict: (district: string) => void;
   areaAres: number;
   onChangeAreaAres: (ares: number) => void;
-  onSaveCase: (newCase: FieldCase) => void;
+  onSaveCase: (newCase: FieldCase) => Promise<void>;
   onGoToCases: () => void;
 }
 
@@ -105,6 +105,7 @@ export function NextNextWizard({
   const [apiError, setApiError] = useState<string>('');
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>('');
+  const [savingCase, setSavingCase] = useState(false);
 
   const steps: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
     { num: 1, label: dict.wizard.step1Label },
@@ -190,9 +191,10 @@ export function NextNextWizard({
     }
   };
 
-  const handleSaveAndSubmit = () => {
-    if (!diagnosis) return;
-    const id = `RAB-2026-${String(Math.floor(1000 + Math.random() * 8999))}`;
+  const handleSaveAndSubmit = async () => {
+    if (!diagnosis || savingCase) return;
+    setSavingCase(true);
+    const id = `AC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID()}`;
     const ussdPayload = formatUssdReport({
       cropId: selectedCrop,
       district: selectedDistrict,
@@ -216,8 +218,14 @@ export function NextNextWizard({
       imagePreview: imageDataUrl || undefined,
       ussdPayload,
     };
-    onSaveCase(newCase);
-    setSubmittedCaseId(id);
+    try {
+      await onSaveCase(newCase);
+      setSubmittedCaseId(id);
+    } catch (error) {
+      setApiError(error instanceof Error ? error.message : 'Case could not be saved.');
+    } finally {
+      setSavingCase(false);
+    }
   };
 
   const resetWizard = () => {
@@ -835,7 +843,7 @@ export function NextNextWizard({
 
                     <button
                       type="button"
-                      onClick={handleSaveAndSubmit}
+                      onClick={() => void handleSaveAndSubmit()}
                       className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
                     >
                       <Check className="h-5 w-5" strokeWidth={2.1} />
