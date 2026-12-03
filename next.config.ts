@@ -15,11 +15,22 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'picsum.photos',
         port: '',
-        pathname: '/**', // This allows any path under the hostname
+        pathname: '/**',
       },
     ],
   },
   output: 'standalone',
+  // rwanda-geo loads its compressed administrative data at runtime using
+  // filesystem fallback. Explicitly include those files in Vercel's
+  // standalone/serverless output so the API can read them in production.
+  outputFileTracingIncludes: {
+    '/api/locations': [
+      './node_modules/rwanda-geo/dist/data/*.json.gz',
+      './node_modules/rwanda-geo/src/data/*.json.gz',
+      './node_modules/rwanda-geo/dist/data-embedded/*.js',
+      './node_modules/rwanda-geo/src/data-embedded/*.js',
+    ],
+  },
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
