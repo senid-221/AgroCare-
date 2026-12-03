@@ -6,9 +6,11 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const user = await getSessionUser();
-  if (!user || !isAgroVetAdmin(user)) return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
   try {
+    const user = await getSessionUser();
+    if (!user || !isAgroVetAdmin(user)) {
+      return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
+    }
     const result = await query(
       `SELECT a.id, a.user_id AS "userId", u.full_name AS "fullName", u.identifier,
         a.professional_type AS "professionalType", a.qualification, a.institution,
@@ -19,7 +21,7 @@ export async function GET() {
        ORDER BY CASE a.status WHEN 'pending' THEN 0 ELSE 1 END, a.created_at ASC
        LIMIT 200`,
     );
-    return NextResponse.json({ applications: result.rows });
+    return NextResponse.json({ applications: result.rows }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     console.error('AgroVet application listing failed:', error);
     return NextResponse.json({ error: 'Unable to load professional applications.' }, { status: 500 });
