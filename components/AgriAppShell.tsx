@@ -104,6 +104,7 @@ export function AgriAppShell() {
           return;
         }
         setPendingOnboarding(null);
+        setAgroVetApprovalPending(false);
         setRole(data.user.role);
         setActiveUserName(data.user.fullName);
         setSelectedDistrict(data.user.district || 'Musanze');
@@ -282,6 +283,7 @@ export function AgriAppShell() {
   const handleSignOut = () => {
     void fetch('/api/auth/session', { method: 'DELETE', credentials: 'same-origin' }).catch(() => undefined);
     setIsAuthenticated(false);
+    setAgroVetApprovalPending(false);
     setActiveUserName('');
   };
 
