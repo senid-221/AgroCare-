@@ -97,11 +97,16 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const user = await readCookieUser(COOKIE_NAME);
   if (!user) return null;
   try {
-    const result = await query<{ registration_status: string }>(
-      'SELECT registration_status FROM users WHERE id = $1 LIMIT 1',
+    const result = await query<{ registration_status: string; professional_type: string | null; application_status: string | null }>(
+      `SELECT u.registration_status, a.professional_type, a.status AS application_status
+       FROM users u LEFT JOIN agrovet_applications a ON a.user_id = u.id
+       WHERE u.id = $1 LIMIT 1`,
       [user.id],
     );
-    return result.rows[0]?.registration_status === 'registered' ? user : null;
+    const row = result.rows[0];
+    if (row?.registration_status !== 'registered') return null;
+    if (user.role === 'agronome' && row.application_status !== 'approved') return null;
+    return user;
   } catch {
     return null;
   }
@@ -115,8 +120,44 @@ export async function getOnboardingSessionUser(): Promise<SessionUser | null> {
       'SELECT registration_status FROM users WHERE id = $1 LIMIT 1',
       [user.id],
     );
-    return result.rows[0]?.registration_status === 'pending_onboarding' ? user : null;
+    return ['pending_onboarding', 'pending_professional_review'].includes(result.rows[0]?.registration_status || '') ? user : null;
   } catch {
     return null;
   }
+}
+
+
+export type AgroVetProfessionalType = 'agronomist' | 'veterinarian';
+
+export async function getAgroVetProfessionalType(userId: string): Promise<AgroVetProfessionalType | null> {
+  const result = await query<{ professional_type: AgroVetProfessionalType }>(
+    `SELECT a.professional_type
+     FROM agrovet_applications a
+     JOIN users u ON u.id = a.user_id
+     WHERE a.user_id = $1
+       AND a.status = 'approved'
+       AND u.registration_status = 'registered'
+       AND u.is_active = TRUE
+     LIMIT 1`,
+    [userId],
+  );
+  return result.rows[0]?.professional_type || null;
+}
+
+export async function requireAgroVetProfessional(
+  expectedType: AgroVetProfessionalType,
+): Promise<{ user: SessionUser; professionalType: AgroVetProfessionalType } | null> {
+  const user = await getSessionUser();
+  if (!user || user.role !== 'agronome') return null;
+  const professionalType = await getAgroVetProfessionalType(user.id);
+  if (professionalType !== expectedType) return null;
+  return { user, professionalType };
+}
+
+export function isAgroVetAdmin(user: SessionUser): boolean {
+  const allowed = (process.env.AGROVET_ADMIN_IDENTIFIERS || '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(user.identifier.toLowerCase());
 }
