@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     const district = typeof body.district === 'string' ? body.district.trim().slice(0, 80) : '';
     const role = body.role as AppRole;
 
-    if (fullName.length < 2 || identifier.length < 3 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$|^\\+?[0-9]{9,15}$/.test(identifier)) {
+    if (fullName.length < 2 || identifier.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$|^\+?[0-9]{9,15}$/.test(identifier)) {
       return NextResponse.json({ error: 'Enter your full name and a valid email address or phone number.' }, { status: 400 });
     }
     if (password.length < 8 || password.length > 128) {
