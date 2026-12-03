@@ -86,10 +86,23 @@ Analyze the crop inspection below and return structured JSON strictly in ${langN
         ? parsed.severity
         : 'medium';
 
+    const safeText = (value: unknown, fallback: string) =>
+      typeof value === 'string' && value.trim() ? value.trim() : fallback;
+    const safeList = (value: unknown): string[] =>
+      Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+
     return NextResponse.json({
       ...parsed,
+      diseaseCode: safeText(parsed?.diseaseCode, 'UNKNOWN'),
+      diseaseName: safeText(parsed?.diseaseName, 'Indwara itaramenyekana'),
+      pathogenType: safeText(parsed?.pathogenType, 'Unknown'),
+      summary: safeText(parsed?.summary, 'Nta bisobanuro bihagije byabonetse.'),
+      immediateActions: safeList(parsed?.immediateActions),
+      treatmentPlan: safeList(parsed?.treatmentPlan),
+      yieldProtectionAdvice: safeList(parsed?.yieldProtectionAdvice),
+      smartNkunganireInput: safeText(parsed?.smartNkunganireInput, ''),
       severity: normalizedSeverity,
-      confidencePct: Math.min(98, Math.max(40, Number(parsed.confidencePct) || 82)),
+      confidencePct: Math.min(98, Math.max(40, Number(parsed?.confidencePct) || 82)),
       source: 'openai',
       plantNetEvidence,
       plantNetStatus,
