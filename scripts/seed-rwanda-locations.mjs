@@ -76,12 +76,25 @@ try {
   const sourceDistrictByCode = new Map(sourceDistricts.map((district) => [district.code, district]));
 
   const dbResult = await pool.query(`
-    SELECT c.code AS cell_code, c.name AS cell_name,
-           s.name AS sector_name, d.name AS district_name
+    SELECT c.code AS cell_code, c.name AS cell_name, c.sector_code,
+           s.name AS sector_name, s.code AS sector_code, d.name AS district_name
     FROM rwanda_cells c
     JOIN rwanda_sectors s ON s.code = c.sector_code
     JOIN rwanda_districts d ON d.code = s.district_code
   `);
+  const dbSectorResult = await pool.query(`
+    SELECT s.code AS sector_code, s.name AS sector_name, d.name AS district_name
+    FROM rwanda_sectors s
+    JOIN rwanda_districts d ON d.code = s.district_code
+  `);
+
+  const dbSectorsByKey = new Map();
+  for (const row of dbSectorResult.rows) {
+    const key = [normalizeName(row.district_name), normalizeName(row.sector_name)].join('|');
+    const current = dbSectorsByKey.get(key) ?? [];
+    current.push(row.sector_code);
+    dbSectorsByKey.set(key, current);
+  }
 
   const dbCellsByKey = new Map();
   for (const row of dbResult.rows) {
@@ -90,6 +103,45 @@ try {
     current.push(row.cell_code);
     dbCellsByKey.set(key, current);
   }
+
+  // Add only source cells that are absent from Neon but whose parent
+  // district + sector resolve to exactly one existing Neon sector.
+  const missingCells = [];
+  const knownCellCodes = new Map(dbResult.rows.map((row) => [row.cell_code, row]));
+  for (const sourceCell of sourceCells) {
+    const sourceSector = sourceSectorByCode.get(sourceCell.parentCode);
+    const sourceDistrict = sourceSector ? sourceDistrictByCode.get(sourceSector.parentCode) : null;
+    if (!sourceSector || !sourceDistrict) continue;
+
+    const key = [
+      normalizeName(sourceDistrict.name),
+      normalizeName(sourceSector.name),
+      normalizeName(sourceCell.name),
+    ].join('|');
+    if ((dbCellsByKey.get(key) ?? []).length > 0) continue;
+
+    const sectorKey = [normalizeName(sourceDistrict.name), normalizeName(sourceSector.name)].join('|');
+    const parentSectors = [...new Set(dbSectorsByKey.get(sectorKey) ?? [])];
+    if (parentSectors.length !== 1) continue;
+
+    const existingCode = knownCellCodes.get(sourceCell.code);
+    if (existingCode) {
+      if (existingCode.sector_code !== parentSectors[0] || normalizeName(existingCode.cell_name) !== normalizeName(sourceCell.name)) {
+        throw new Error(`Source cell code collision for ${sourceCell.code}; refusing to change an existing cell.`);
+      }
+      continue;
+    }
+
+    missingCells.push({
+      code: sourceCell.code,
+      sector_code: parentSectors[0],
+      name: sourceCell.name,
+      key,
+    });
+    knownCellCodes.set(sourceCell.code, { sector_code: parentSectors[0], cell_name: sourceCell.name });
+    dbCellsByKey.set(key, [sourceCell.code]);
+  }
+  console.log(`Validated ${missingCells.length} source cells missing from Neon against exact district and sector parents.`);
 
   const mappedRows = [];
   const unmatched = [];
@@ -142,6 +194,23 @@ try {
   }
 
   console.log(`Validated all ${mappedRows.length} villages against Neon cell names.`);
+
+  if (missingCells.length) {
+    await pool.query('BEGIN');
+    try {
+      for (const cell of missingCells) {
+        await pool.query(
+          'INSERT INTO rwanda_cells (code, sector_code, name) VALUES ($1, $2, $3) ON CONFLICT (code) DO NOTHING',
+          [cell.code, cell.sector_code, cell.name]
+        );
+      }
+      await pool.query('COMMIT');
+    } catch (error) {
+      await pool.query('ROLLBACK');
+      throw error;
+    }
+  }
+
   for (let start = 0; start < mappedRows.length; start += 500) {
     const chunk = mappedRows.slice(start, start + 500);
     const values = [];
