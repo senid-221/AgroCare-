@@ -1,25 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from 'next/font/google';
 import { ServiceWorkerRegistrar } from '@/components/PwaManager';
 import './globals.css';
-
-const outfit = Outfit({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-body',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-});
 
 export const viewport: Viewport = {
   themeColor: '#00549E',
@@ -62,7 +43,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="rw"
       suppressHydrationWarning
-      className={`${outfit.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      style={{
+        '--font-display': 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+        '--font-body': 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+        '--font-mono': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+      } as React.CSSProperties}
     >
       <body suppressHydrationWarning className="min-h-screen bg-[#F6F8FC] text-[#0F172A]">
         <ServiceWorkerRegistrar />
