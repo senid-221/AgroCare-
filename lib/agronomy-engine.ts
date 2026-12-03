@@ -661,11 +661,17 @@ export function calculateYieldPlan(input: YieldPlanInput): YieldPlanResult {
 }
 
 export function formatUssdReport(fieldCase: Pick<FieldCase, 'cropId' | 'district' | 'areaAres' | 'diagnosis' | 'symptomIds'>): string {
-  const sevCode = fieldCase.diagnosis.severity === 'high' ? 'H' : fieldCase.diagnosis.severity === 'medium' ? 'M' : 'L';
-  const cropCode = fieldCase.cropId.slice(0, 3).toUpperCase();
-  const distCode = fieldCase.district.slice(0, 4).toUpperCase();
-  const disCode = fieldCase.diagnosis.diseaseCode.slice(0, 14);
-  return `*774*1*${distCode}*${cropCode}*${Math.round(fieldCase.areaAres)}A*${sevCode}*${disCode}*S${fieldCase.symptomIds.length}#`;
+  const diagnosis = fieldCase.diagnosis;
+  const sevCode = diagnosis?.severity === 'high' ? 'H' : diagnosis?.severity === 'medium' ? 'M' : 'L';
+  // AI responses can omit optional-looking fields; never call slice on untrusted data.
+  const cropCode = (typeof fieldCase.cropId === 'string' ? fieldCase.cropId : 'UNK').slice(0, 3).toUpperCase();
+  const distCode = (typeof fieldCase.district === 'string' ? fieldCase.district : 'NONE').slice(0, 4).toUpperCase();
+  const diseaseCode = typeof diagnosis?.diseaseCode === 'string' && diagnosis.diseaseCode.trim()
+    ? diagnosis.diseaseCode.trim()
+    : 'UNKNOWN';
+  const disCode = diseaseCode.slice(0, 14);
+  const symptomCount = Array.isArray(fieldCase.symptomIds) ? fieldCase.symptomIds.length : 0;
+  return `*774*1*${distCode}*${cropCode}*${Math.round(Number(fieldCase.areaAres) || 0)}A*${sevCode}*${disCode}*S${symptomCount}#`;
 }
 
 export function exportCasesToCsv(cases: FieldCase[]): string {
