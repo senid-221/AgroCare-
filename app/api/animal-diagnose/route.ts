@@ -118,8 +118,19 @@ Animal labels from Animal Detect (species/animal image detection only; NOT a dis
 Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
 Give a differential assessment, never claim certainty from a photo. Consider common infectious, parasitic, nutritional, toxic and environmental causes when relevant. Do not prescribe drugs, dosages, injections, or withdrawal periods. Recommend contacting a qualified veterinarian for examination and treatment. Emphasize isolation/biosecurity when contagious disease is possible, clean water, and not slaughtering or selling a sick animal until veterinary advice. If signs could indicate a notifiable outbreak or multiple sudden deaths, advise immediate contact with local veterinary authorities. Avoid panic and avoid unsupported claims.`;
 
+    // API 2: OpenAI reviews the case after the first-stage animal image detector.
+    // Animal Detect classifies animal/species only; it is NOT a disease-diagnosis API.
     const parsed = await generateOpenAIJson({
-      prompt,
+      prompt: prompt + `
+
+SECOND-STAGE VERIFICATION (API 2):
+Review the animal species/image detector output and the reported symptoms.
+State clearly that Animal Detect only identifies animal labels and does not confirm diseases.
+Provide ranked differential diagnoses, compare them against the symptoms and species,
+and explicitly mark verificationStatus (partial|conflicting|insufficient).
+Do not claim that two disease-diagnosis APIs agree because the first API did not diagnose disease.
+Do not provide medicines, prescriptions, doses, injections, or withdrawal periods.
+If signs are severe, contagious, zoonotic, or potentially notifiable, recommend urgent veterinary examination.`,
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
       image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
     });
@@ -129,6 +140,14 @@ Give a differential assessment, never claim certainty from a photo. Consider com
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
       animalImageDetection,
+      verificationStatus: ['partial', 'conflicting', 'insufficient'].includes(parsed?.verificationStatus) ? parsed.verificationStatus : 'insufficient',
+      agreementSummary: typeof parsed?.agreementSummary === 'string' ? parsed.agreementSummary.slice(0, 1200) : 'Animal image detection does not verify disease; veterinary assessment is required.',
+      apiPipeline: {
+        sequence: ['animal_species_detection', 'openai_second_stage_differential', 'agrocare_result'],
+        firstStage: { provider: 'Animal Detect', status: animalImageDetection.status, scope: 'animal/species identification only; not disease diagnosis' },
+        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini' },
+        note: 'A veterinarian and, where indicated, laboratory tests are required to confirm disease.',
+      },
     };
     await query(
       `INSERT INTO animal_cases (user_id, species, age, district, duration, symptoms, assessment)
