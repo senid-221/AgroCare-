@@ -120,7 +120,7 @@ export async function getOnboardingSessionUser(): Promise<SessionUser | null> {
       'SELECT registration_status FROM users WHERE id = $1 LIMIT 1',
       [user.id],
     );
-    return ['pending_onboarding', 'pending_professional_review'].includes(result.rows[0]?.registration_status || '') ? user : null;
+    return ['pending_onboarding', 'pending_professional_review', 'rejected'].includes(result.rows[0]?.registration_status || '') ? user : null;
   } catch {
     return null;
   }
