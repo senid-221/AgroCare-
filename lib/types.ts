@@ -12,7 +12,7 @@ export type CropId =
   | 'rice'
   | 'tomatoes'
   | 'coffee'
-  | 'bananas';
+  | 'bananas' | 'sweet_potatoes' | 'sorghum' | 'wheat' | 'millet' | 'soybeans' | 'groundnuts' | 'peas' | 'onions' | 'cabbage' | 'carrots' | 'peppers' | 'eggplant' | 'avocado' | 'citrus' | 'sunflower' | 'sugarcane';
 
 export type SymptomId =
   | 'yellow_leaves'
