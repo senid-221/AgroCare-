@@ -74,7 +74,14 @@ export async function POST(request: NextRequest) {
         inputs, inputsReason || null, wants, wantsReason || null, JSON.stringify(knowledge),
       ],
     );
-    // Mark the account as registered only after the complete profile is safely stored.\n    await query(\n      \"UPDATE users SET registration_status = 'registered' WHERE id = $1 AND registration_status = 'pending_onboarding'\",\n      [user.id],\n    );\n    await createSession(user);\n    await clearOnboardingSession();\n    return NextResponse.json({ success: true, registered: true });
+    // Mark the account as registered only after the complete profile is safely stored.
+    await query(
+      "UPDATE users SET registration_status = 'registered' WHERE id = $1 AND registration_status = 'pending_onboarding'",
+      [user.id],
+    );
+    await createSession(user);
+    await clearOnboardingSession();
+    return NextResponse.json({ success: true, registered: true });
   } catch (error) {
     console.error('AgroCare profile save failed:', error);
     return NextResponse.json({ error: 'Amakuru ntiyabashije kubikwa. Ongera ugerageze.' }, { status: 500 });
