@@ -163,26 +163,25 @@ export function AgriAppShell() {
     [cases]
   );
 
-  const handleSaveCase = (newCase: FieldCase) => {
+  const handleSaveCase = async (newCase: FieldCase): Promise<void> => {
     if (effectiveOffline) {
       setCases((prev) => [newCase, ...prev]);
       return;
     }
-    void fetch('/api/cases', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify(newCase),
-    })
-      .then(async (response) => {
-        const payload = await response.json();
-        if (!response.ok || !payload.case) throw new Error(payload.error || 'Case save failed');
-        setCases((prev) => [{ ...newCase, id: payload.case.id, createdAt: payload.case.createdAt, syncStatus: 'synced' }, ...prev]);
-      })
-      .catch(() => {
-        // Keep the field report locally so it can be retried when the connection returns.
-        setCases((prev) => [{ ...newCase, syncStatus: 'pending_sync' }, ...prev]);
+    try {
+      const response = await fetch('/api/cases', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(newCase),
       });
+      const payload = await response.json();
+      if (!response.ok || !payload.case) throw new Error(payload.error || 'Case save failed');
+      setCases((prev) => [{ ...newCase, id: payload.case.id, createdAt: payload.case.createdAt, syncStatus: 'synced' }, ...prev]);
+    } catch {
+      // Preserve the real report for retry; never label it as synced until Neon confirms save.
+      setCases((prev) => [{ ...newCase, syncStatus: 'pending_sync' }, ...prev]);
+    }
   };
 
   const handleSyncAll = () => {
