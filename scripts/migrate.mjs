@@ -16,7 +16,7 @@ const pool = new Pool({
 });
 
 try {
-  for (const file of ['001_initial_schema.sql', '002_user_profiles.sql']) {
+  for (const file of ['001_initial_schema.sql', '002_user_profiles.sql', '003_registration_onboarding_gate.sql']) {
     const sql = await readFile(new URL('../db/migrations/' + file, import.meta.url), 'utf8');
     await pool.query(sql);
     console.log('AgroCare database migration applied:', file);
