@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
-import { getCropById, localize } from '@/lib/agronomy-engine';
+import { CROPS, SYMPTOMS, getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language, SymptomId } from '@/lib/types';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { CROP_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
@@ -11,13 +11,29 @@ export async function POST(req: NextRequest) {
     if (user?.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
       return NextResponse.json({ error: 'Veterinarian accounts cannot access crop diagnosis.' }, { status: 403 });
     }
-    const body = await req.json();
-    const cropId = (body.cropId || 'beans') as CropId;
-    const symptomIds = Array.isArray(body.symptomIds) ? (body.symptomIds as SymptomId[]) : [];
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+    const requestedCropId = typeof body.cropId === 'string' ? body.cropId : 'beans';
+    if (!CROPS.some((item) => item.id === requestedCropId)) {
+      return NextResponse.json({ error: 'Unknown crop. Please select a supported crop.' }, { status: 400 });
+    }
+    const cropId = requestedCropId as CropId;
+    const validSymptoms = new Set(SYMPTOMS.map((item) => item.id));
+    const symptomIds = Array.isArray(body.symptomIds)
+      ? body.symptomIds.filter((item: unknown): item is SymptomId => typeof item === 'string' && validSymptoms.has(item as SymptomId)).slice(0, 20)
+      : [];
     const district = typeof body.district === 'string' && body.district.trim() ? body.district.trim() : 'Musanze';
     const language = (body.language === 'en' || body.language === 'fr' ? body.language : 'rw') as Language;
     const imageBase64 = typeof body.imageBase64 === 'string' ? body.imageBase64 : '';
     const imageMimeType = typeof body.imageMimeType === 'string' ? body.imageMimeType : 'image/jpeg';
+    if (imageBase64.length > 7_000_000) {
+      return NextResponse.json({ error: 'Image is too large. Please upload a smaller photo.' }, { status: 413 });
+    }
+    if (imageBase64 && !/^image\\/(jpeg|png|webp)$/.test(imageMimeType)) {
+      return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415 });
+    }
 
     if (symptomIds.length === 0 && !imageBase64) {
       return NextResponse.json(
