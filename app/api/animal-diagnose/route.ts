@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import type { Language } from '@/lib/types';
-import { getSessionUser } from '@/lib/auth-server';
+import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 
 export async function POST(req: NextRequest) {
   try {
+    const sessionUser = await getSessionUser();
+    if (sessionUser?.role === 'agronome' && !(await requireAgroVetProfessional('veterinarian'))) {
+      return NextResponse.json({ error: 'This veterinary assessment API is restricted to approved Veterinarians.' }, { status: 403 });
+    }
     const body = await req.json();
     const species = typeof body.species === 'string' ? body.species.slice(0, 80) : '';
     const age = typeof body.age === 'string' ? body.age.slice(0, 80) : 'Not provided';
@@ -98,7 +102,7 @@ Give a differential assessment, never claim certainty from a photo. Consider com
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
       animalImageDetection,
     };
-    const user = await getSessionUser();
+    const user = sessionUser;
     if (user) {
       await query(
         `INSERT INTO animal_cases (user_id, species, age, district, duration, symptoms, assessment)
