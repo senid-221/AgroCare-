@@ -4,13 +4,18 @@ import { query } from '@/lib/db';
 
 export const runtime = 'nodejs';
 
+const validId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const access = await requireAgroVetProfessional('veterinarian');
-  if (!access) return NextResponse.json({ error: 'Approved Veterinarian access required.' }, { status: 403 });
-  const { id } = await context.params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Invalid animal case id.' }, { status: 400 });
   try {
-    const body = await request.json();
+    const access = await requireAgroVetProfessional('veterinarian');
+    if (!access) return NextResponse.json({ error: 'Approved Veterinarian access required.' }, { status: 403 });
+    const { id } = await context.params;
+    if (!validId(id)) return NextResponse.json({ error: 'Invalid animal case id.' }, { status: 400 });
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
     const note = typeof body.note === 'string' ? body.note.trim().slice(0, 3000) : '';
     const status = body.status;
     if (note.length < 3 || !['monitor', 'visit_required', 'treated', 'closed'].includes(status)) {
@@ -18,7 +23,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     }
     const result = await query(
       `UPDATE animal_cases
-       SET assessment = assessment || jsonb_build_object(
+       SET assessment = COALESCE(assessment, '{}'::jsonb) || jsonb_build_object(
          'veterinarianReview',
          jsonb_build_object(
            'note', $1::text,
@@ -32,7 +37,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
       [note, status, access.user.fullName, id],
     );
     if (!result.rowCount) return NextResponse.json({ error: 'Animal case not found.' }, { status: 404 });
-    return NextResponse.json({ case: result.rows[0] });
+    return NextResponse.json({ case: result.rows[0] }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Veterinary case review failed:', error);
     return NextResponse.json({ error: 'Unable to save veterinary review.' }, { status: 500 });
