@@ -28,9 +28,13 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
+    if (row.registration_status === 'pending_professional_review') {
+      await createOnboardingSession(user);
+      return NextResponse.json({ user, onboardingRequired: false, approvalPending: true });
+    }
     if (row.registration_status !== 'registered') {
       await createOnboardingSession(user);
-      return NextResponse.json({ user, onboardingRequired: true });
+      return NextResponse.json({ user, onboardingRequired: true, approvalPending: false });
     }
     await createSession(user);
     await query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [user.id]);
