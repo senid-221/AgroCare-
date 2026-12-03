@@ -68,7 +68,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
     setLoadingLevel(level);
     try {
       const url = '/api/locations?level=' + level + (parent ? '&parent=' + encodeURIComponent(parent) : '');
-      const response = await fetch(url, { cache: 'force-cache' });
+      const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Ntibyashobotse kubona aho utuye.');
       return Array.isArray(data.items) ? data.items : [];
