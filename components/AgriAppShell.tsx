@@ -22,6 +22,7 @@ import { CasesCollaborationView } from './CasesCollaborationView';
 import { YieldOptimizerView } from './YieldOptimizerView';
 import { AnimalHealthView } from './AnimalHealthView';
 import { AgroCareOnboarding } from './AgroCareOnboarding';
+import { AgroVetWorkspace } from './AgroVetWorkspace';
 
 const STORAGE_CASES_KEY = 'umusaruro_ai_cases_v2';
 const STORAGE_PREFS_KEY = 'umusaruro_ai_prefs_v2';
@@ -42,6 +43,7 @@ export function AgriAppShell() {
   const [cases, setCases] = useState<FieldCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [pendingOnboarding, setPendingOnboarding] = useState<{ role: UserRole; district: string } | null>(null);
+  const [agroVetApprovalPending, setAgroVetApprovalPending] = useState(false);
 
   // Hydrate persisted offline queue & preferences on mount
   useEffect(() => {
@@ -88,6 +90,14 @@ export function AgriAppShell() {
       .then((response) => response.json())
       .then((data) => {
         if (cancelled || !data.user) return;
+        if (data.approvalPending) {
+          setAgroVetApprovalPending(true);
+          setPendingOnboarding(null);
+          setRole('agronome');
+          setActiveUserName(data.user.fullName);
+          setIsAuthenticated(false);
+          return;
+        }
         if (data.onboardingRequired) {
           setPendingOnboarding({ role: data.user.role, district: data.user.district });
           setIsAuthenticated(false);
@@ -290,7 +300,7 @@ export function AgriAppShell() {
         onSignOut={handleSignOut}
       />
 
-      {!isAuthenticated ? (
+      {!isAuthenticated && !agroVetApprovalPending ? (
         <main className="flex-1">
           <LoginPortalView
             dict={dict}
@@ -307,6 +317,10 @@ export function AgriAppShell() {
       ) : (
         <>
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12">
+            {(role === 'agronome' || agroVetApprovalPending) && (
+              <AgroVetWorkspace name={activeUserName} />
+            )}
+
             {activeSection === 'wizard' && role === 'umworozi' && (
               <AnimalHealthView
                 language={language}
@@ -316,7 +330,7 @@ export function AgriAppShell() {
               />
             )}
 
-            {activeSection === 'wizard' && role !== 'umworozi' && (
+            {activeSection === 'wizard' && role !== 'umworozi' && role !== 'agronome' && !agroVetApprovalPending && (
               <NextNextWizard
                 dict={dict}
                 language={language}
@@ -337,7 +351,7 @@ export function AgriAppShell() {
               />
             )}
 
-            {activeSection === 'cases' && (
+            {activeSection === 'cases' && role !== 'agronome' && (
               <CasesCollaborationView
                 dict={dict}
                 language={language}
@@ -351,7 +365,7 @@ export function AgriAppShell() {
               />
             )}
 
-            {activeSection === 'yield' && (
+            {activeSection === 'yield' && role !== 'agronome' && (
               <YieldOptimizerView
                 dict={dict}
                 language={language}
