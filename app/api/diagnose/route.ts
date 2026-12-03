@@ -163,9 +163,12 @@ export async function POST(req: NextRequest) {
       return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
     }
 
+    const analysisCrop = detectedCropId ? getCropById(detectedCropId) : crop;
+
     const promptText = `You are a senior Rwanda Agriculture and Animal Resources Development Board (RAB) plant pathologist and extension agronomist.
 Analyze the crop inspection below and return structured JSON strictly in ${langName}.
-- Crop: ${localize(crop.name, 'en')} (${crop.id})
+- Farmer-selected crop: ${localize(crop.name, 'en')} (${crop.id})
+- Crop used for this assessment after image cross-check: ${localize(analysisCrop.name, 'en')} (${analysisCrop.id})
 - Rwanda District: ${district}
 - Reported field symptom codes: ${symptomIds.length > 0 ? symptomIds.join(', ') : 'None selected (rely on attached photo)'}
 - Kindwise Crop.health crop identification and disease evidence: ${JSON.stringify(cropHealthEvidence)}. Treat model probabilities as image-model scores, not guaranteed real-world accuracy. If the image is not a plant or crop confidence is weak, say that the photo is insufficient and request a clearer image. If the top crop differs from the farmer-selected crop, explicitly mention the mismatch and prefer the model crop only when its probability is at least 0.65.
