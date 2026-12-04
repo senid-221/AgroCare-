@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
       if (!title || !focus || !objective || !['crop', 'livestock', 'cross_cutting'].includes(researchArea)) {
         return NextResponse.json({ error: 'Project title, focus, objective and valid research area are required.' }, { status: 400 });
       }
-      const baseSlug = title.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'research-project';
+      const baseSlug = title.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'research-project';
       const slug = `${baseSlug}-${Date.now().toString(36)}`;
       const result = await query(
         `INSERT INTO research_projects (slug, title, research_area, focus, objective, status, created_by)
