@@ -57,9 +57,26 @@ export async function POST(request: NextRequest) {
   }
   const projectId = textField(body.projectId, 36);
   const type = textField(body.type, 30);
-  if (!validUuid(projectId)) return NextResponse.json({ error: 'Choose a valid research project.' }, { status: 400 });
 
   try {
+    if (type === 'project') {
+      const title = textField(body.title, 220);
+      const focus = textField(body.focus, 220);
+      const objective = textField(body.objective, 4000);
+      const researchArea = textField(body.researchArea, 30);
+      if (!title || !focus || !objective || !['crop', 'livestock', 'cross_cutting'].includes(researchArea)) {
+        return NextResponse.json({ error: 'Project title, focus, objective and valid research area are required.' }, { status: 400 });
+      }
+      const baseSlug = title.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70) || 'research-project';
+      const slug = `${baseSlug}-${Date.now().toString(36)}`;
+      const result = await query(
+        `INSERT INTO research_projects (slug, title, research_area, focus, objective, status, created_by)
+         VALUES ($1,$2,$3,$4,$5,'planning',$6) RETURNING id`,
+        [slug, title, researchArea, focus, objective, admin.id],
+      );
+      return NextResponse.json({ success: true, id: result.rows[0].id }, { status: 201 });
+    }
+    if (!validUuid(projectId)) return NextResponse.json({ error: 'Choose a valid research project.' }, { status: 400 });
     const project = await query('SELECT id FROM research_projects WHERE id = $1 LIMIT 1', [projectId]);
     if (!project.rowCount) return NextResponse.json({ error: 'Research project not found.' }, { status: 404 });
 
