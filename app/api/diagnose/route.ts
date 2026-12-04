@@ -21,6 +21,12 @@ type CropHealthPayload = {
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+function diagnosticStatus(reason: string): 'connected' | 'warning' | 'error' {
+  if (reason === 'api_key_missing' || reason === 'no_image' || reason === 'unsupported_format' || reason === 'not_a_plant' || reason === 'no_results') return 'warning';
+  if (reason === 'ok') return 'connected';
+  return 'error';
+}
+
 function safeText(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
@@ -153,7 +159,7 @@ export async function POST(req: NextRequest) {
     }
     if (!process.env.OPENAI_API_KEY) {
       console.error('Crop diagnosis unavailable: OPENAI_API_KEY is not configured.');
-      return NextResponse.json({ error: 'AgroCare expert analysis is not available yet. Please try again later.' }, { status: 503, headers: NO_STORE });
+      return NextResponse.json({ error: 'AgroCare expert analysis is not available yet. Please try again later.', apiDiagnostics: [{ provider: 'OpenAI', status: 'warning', reason: 'api_key_missing' }, { provider: 'Crop.health', status: 'warning', reason: 'not_checked' }, { provider: 'Pl@ntNet', status: 'warning', reason: 'not_checked' }] }, { status: 503, headers: NO_STORE });
     }
     const body = await readJsonBody(req);
     if (!body) return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: NO_STORE });
@@ -235,8 +241,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         error: 'AI analysis service could not complete the crop assessment.',
         apiDiagnostics: [
-          { provider: 'Crop.health', status: cropHealth.status === 'used' ? 'connected' : cropHealth.status === 'not_configured' ? 'warning' : 'error', reason: cropHealth.reason },
-          { provider: 'Pl@ntNet', status: plantNet.status === 'used' ? 'connected' : plantNet.status === 'not_configured' ? 'warning' : 'error', reason: plantNet.reason },
+          { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
+          { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
           { provider: 'OpenAI', status: 'error', reason },
         ],
       }, { status: 502, headers: NO_STORE });
@@ -291,8 +297,8 @@ export async function POST(req: NextRequest) {
       source: 'openai',
       differentials,
       apiDiagnostics: [
-        { provider: 'Crop.health', status: cropHealth.status === 'used' ? 'connected' : cropHealth.status === 'not_configured' ? 'warning' : 'error', reason: cropHealth.reason },
-        { provider: 'Pl@ntNet', status: plantNet.status === 'used' ? 'connected' : plantNet.status === 'not_configured' ? 'warning' : 'error', reason: plantNet.reason },
+        { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
+        { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
         { provider: 'OpenAI', status: 'connected', reason: 'ok' },
       ],
       apiPipeline: {
