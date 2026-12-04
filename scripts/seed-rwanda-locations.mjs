@@ -1,7 +1,10 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { Pool } from 'pg';
+
+// Next.js reads .env.local, so the seed runner has to look there first.
+dotenv.config({ path: ['.env.local', '.env'] });
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {

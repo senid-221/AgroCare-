@@ -12,7 +12,8 @@
     "test:i18n": "node scripts/check-i18n-parity.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:i18n && npm run build",
     "clean": "next clean",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:verify": "node scripts/verify-neon.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
