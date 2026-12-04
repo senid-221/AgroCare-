@@ -304,7 +304,7 @@ export function LoginPortalView({
                 />
               </div>
 
-              {role === 'agronome' && (
+              {role === 'agronome' && agrovetStep < 2 && (
                 <section className="space-y-3 rounded-xl bg-[#F2F7F4] p-3.5 text-left" aria-labelledby="agrovet-form-title">
                   <div>
                     <h2 id="agrovet-form-title" className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
@@ -367,6 +367,13 @@ export function LoginPortalView({
                 </section>
               )}
 
+              {role === 'agronome' && agrovetStep === 2 && (
+                <div className="rounded-xl bg-[#F2F7F4] p-3 text-left">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#334155]"><span>Intambwe 3 kuri 3</span><span>Konti yawe</span></div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DCE7E0]"><div className="h-full w-full rounded-full bg-[#4EA685]" /></div>
+                  <p className="mt-2 text-xs text-[#64748B]">Andika email cyangwa telefone n’ijambo ry’ibanga kugira ngo wohereze ubusabe bwawe.</p>
+                </div>
+              )}
               {(role !== 'agronome' || agrovetStep === 2) && (
                 <>
                                 <div className="input-group">
