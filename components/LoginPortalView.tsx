@@ -358,7 +358,7 @@ export function LoginPortalView({
                           if (!proofFile) { setErrorMessage('Ongeraho icyemezo cyawe mbere yo gukomeza.'); return; }
                           if (proofFile.size > 4 * 1024 * 1024) { setErrorMessage('Icyemezo nt kigomba kurenza 4 MB.'); return; }
                           setErrorMessage('');
-                        }} className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Ibyangombwa byuzuye <CheckCircle2 className="h-4 w-4" /></button>
+                        }} type="submit" className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Ohereza ubusabe <CheckCircle2 className="h-4 w-4" /></button>
                       </div>
                     </div>
                   )}
@@ -406,12 +406,10 @@ export function LoginPortalView({
               {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-left text-sm font-medium text-[#166534]">{noticeMessage}</p>}
               {errorMessage && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{errorMessage}</p>}
 
-              {role !== 'agronome' || agrovetStep === 1 ? (
+              {role !== 'agronome' && (
                 <button type="submit" className={SUBMIT_CLASS}>
                   <span>{dict.login.createAccountBtn}</span><ArrowRight className="h-5 w-5" strokeWidth={2} />
                 </button>
-              ) : (
-                <p className="text-center text-xs text-[#64748B]">Komeza wuzuze amakuru y’umwuga kugira ngo wohereze ubusabe bwawe.</p>
               )}
 
               <SwapLink
