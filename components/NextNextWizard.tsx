@@ -932,7 +932,7 @@ export function NextNextWizard({
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-sm font-semibold text-[#0F172A]">{item.provider}</span>
                                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.status === 'connected' ? 'bg-[#DCFCE7] text-[#166534]' : item.status === 'warning' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#991B1B]'}`}>
-                                  {item.status === 'connected' ? (language === 'rw' ? 'Irakora' : language === 'fr' ? 'Connectée' : 'Connected') : item.status === 'warning' ? (language === 'rw' ? 'Ntishyizweho' : language === 'fr' ? 'Non configurée' : 'Not configured') : (language === 'rw' ? 'Ikosa' : language === 'fr' ? 'Erreur' : 'Error')}
+                                  {item.status === 'connected' ? (language === 'rw' ? 'Irakora' : language === 'fr' ? 'Connectée' : 'Connected') : item.status === 'warning' ? (language === 'rw' ? 'Iburira' : language === 'fr' ? 'Attention' : 'Warning') : (language === 'rw' ? 'Ikosa' : language === 'fr' ? 'Erreur' : 'Error')}
                                 </span>
                               </div>
                               <p className="text-xs leading-relaxed text-[#475569]">{apiReasonLabel(item.reason, language)}</p>
