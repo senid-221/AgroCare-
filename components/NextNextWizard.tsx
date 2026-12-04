@@ -79,7 +79,7 @@ function apiReasonLabel(reason: string, language: Language): string {
     request_failed: { rw: 'Ubusabe bwa AI bwanze kurangira. Reba amakuru ya API n’imiterere y’ubusabe.', en: 'The AI request failed. Check API configuration and request details.', fr: 'La requête IA a échoué. Vérifiez la configuration API et la requête.' },
   };
   if (labels[reason]) return labels[reason][language];
-  const http = reason.match(/^http_(\\d{3})$/);
+  const http = reason.match(/^http_(\d{3})$/);
   if (http) return language === 'rw'
     ? `Serivisi yagaruye ikosa rya HTTP ${http[1]}. Reba logs za API cyangwa status page y’utanga serivisi.`
     : language === 'fr'
