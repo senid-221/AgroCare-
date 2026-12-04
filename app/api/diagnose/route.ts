@@ -64,7 +64,31 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
       signal: AbortSignal.timeout(20000),
       cache: 'no-store',
     });
-    if (!response.ok) return { status: 'unsupported_or_unavailable', reason: response.status === 401 || response.status === 403 ? 'invalid_api_key' : response.status === 429 ? 'quota_exceeded' : `http_${response.status}`, evidence: [] };
+    if (!response.ok) {
+      // Preserve the provider's actionable validation message (without exposing credentials).
+      const rawError = await response.text().catch(() => '');
+      let providerMessage = rawError;
+      try {
+        const parsedError = JSON.parse(rawError) as { message?: unknown; error?: unknown; detail?: unknown };
+        providerMessage = safeText(parsedError.message, safeText(parsedError.error, safeText(parsedError.detail, rawError)));
+      } catch {
+        providerMessage = rawError;
+      }
+      const safeDetail = providerMessage
+        .replace(/https?:\\/\\/[^\\s"'<>]+/gi, '[provider URL]')
+        .replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]')
+        .replace(/api[-_ ]?key[^,;]*/gi, 'API key [redacted]')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .slice(0, 240);
+      const reason = response.status === 401 || response.status === 403
+        ? 'invalid_api_key'
+        : response.status === 429
+          ? 'quota_exceeded'
+          : `http_${response.status}`;
+      console.warn('Pl@ntNet disease identification rejected request:', response.status, safeDetail || 'No provider message');
+      return { status: 'unsupported_or_unavailable', reason, detail: safeDetail || undefined, evidence: [] };
+    }
     const payload = await response.json() as { results?: unknown };
     const evidence = Array.isArray(payload.results)
       ? payload.results.slice(0, 5).map((item: any) => ({
@@ -242,7 +266,7 @@ export async function POST(req: NextRequest) {
         error: 'AI analysis service could not complete the crop assessment.',
         apiDiagnostics: [
           { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
-          { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
+          { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason, detail: plantNet.detail },
           { provider: 'OpenAI', status: 'error', reason },
         ],
       }, { status: 502, headers: NO_STORE });
