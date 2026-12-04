@@ -283,9 +283,16 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
 
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
           <div className="border-t border-[#E2E8F0] pt-5">
-            <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
-              {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
-            </button>
+            <div className="flex gap-2">
+              {step > 0 && <button type="button" onClick={() => { setError(''); setStep((current) => Math.max(0, current - 1)); }} disabled={saving} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-bold text-[#334155]">Subira inyuma</button>}
+              {step < 3 ? (
+                <button type="button" onClick={nextStep} disabled={saving || !!loadingLevel} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">Next <ChevronRight className="h-4 w-4" /></button>
+              ) : (
+                <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
+                  {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
+                </button>
+              )}
+            </div>
           </div>
         </form>
       </div>
