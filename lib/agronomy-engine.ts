@@ -884,7 +884,7 @@ const OFFLINE_DISEASE_RULES: OfflineRule[] = [
       { rw: 'Koresha ibishishwa by’imbuto zemejwe, ukize ibisigazwa by’imyaka yashize, kandi ugaragaze ubworozi.', en: 'Use certified setts, remove old crop trash, and report outbreaks.', fr: 'Boutures certifiées, nettoyage des résidus et signalement.' },
     ],
     smartNkunganireInput: 'Certified virus-free setts + field sanitation',
-  },,
+  },
 
   {
     code: 'RICE_YELLOW_MOTTLE_VIRUS',
