@@ -41,6 +41,7 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
 }> {
   const plantNetKey = process.env.PLANTNET_API_KEY;
   if (!imageBase64) return { status: 'unsupported_or_unavailable', evidence: [] };
+  if (imageMimeType === 'image/webp') return { status: 'unsupported_or_unavailable', evidence: [] };
   if (!plantNetKey) return { status: 'not_configured', evidence: [] };
   try {
     const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
