@@ -724,13 +724,6 @@ export function NextNextWizard({
                     >
                       {dict.wizard.backBtn}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onStepChange(2)}
-                      className="min-h-[44px] rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-[#EEF4FB]"
-                    >
-                      {dict.wizard.backBtn}
-                    </button>
                   </div>
                 </div>
               )}
