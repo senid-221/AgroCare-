@@ -291,4 +291,35 @@
     transform: scale(1);
     transition: none;
   }
+
+  /* Keep the primary action above the fold on short screens: the welcome heading
+     already gives context, so the card subtitle and oversized logo are trimmed. */
+  .agro-auth-form h1 {
+    font-size: 1.25rem;
+    margin-top: 0.25rem;
+  }
+
+  .agro-auth-form h1 + p {
+    display: none;
+  }
+
+  .agro-auth-form > div:first-child {
+    min-height: 2.5rem;
+  }
+
+  .agro-auth-form > div:first-child img {
+    max-height: 2.5rem;
+  }
+
+  .agro-auth-form .input-group {
+    margin: 0.6rem 0;
+  }
+
+  .agro-auth-text {
+    padding: 0.7rem 1rem 0.2rem;
+  }
+
+  .agro-auth-text h2 {
+    font-size: 1.15rem;
+  }
 }
