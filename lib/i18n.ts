@@ -406,7 +406,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       enterAppNow: 'Komeza mu rubuga',
     },
     footer: {
-      poweredBy: 'AgroCare · RAB & MINAGRI',
+      poweredBy: 'AgroCare Powered by IRAGUHA Vincent',
     },
   },
   en: {
@@ -612,7 +612,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       enterAppNow: 'Enter Workspace',
     },
     footer: {
-      poweredBy: 'AgroCare · RAB & MINAGRI',
+      poweredBy: 'AgroCare Powered by IRAGUHA Vincent',
     },
   },
   fr: {
@@ -818,7 +818,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       enterAppNow: 'Accéder à l’espace',
     },
     footer: {
-      poweredBy: 'AgroCare · RAB & MINAGRI',
+      poweredBy: 'AgroCare Powered by IRAGUHA Vincent',
     },
   },
 };
