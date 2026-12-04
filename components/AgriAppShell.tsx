@@ -23,9 +23,12 @@ import { YieldOptimizerView } from './YieldOptimizerView';
 import { AnimalHealthView } from './AnimalHealthView';
 import { AgroCareOnboarding } from './AgroCareOnboarding';
 import { AgroVetWorkspace } from './AgroVetWorkspace';
+import { AnnouncementPopup } from './AnnouncementPopup';
+import { pickAnnouncement } from '@/lib/announcements';
 
 const STORAGE_CASES_KEY = 'umusaruro_ai_cases_v2';
 const STORAGE_PREFS_KEY = 'umusaruro_ai_prefs_v2';
+const STORAGE_ANNOUNCEMENTS_KEY = 'umusaruro_ai_announcements_v1';
 
 export function AgriAppShell() {
   const browserOnline = useOnlineStatus();
@@ -35,7 +38,6 @@ export function AgriAppShell() {
   const [language, setLanguage] = useState<Language>('rw');
   const [activeSection, setActiveSection] = useState<AppSection>('wizard');
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
-  const [forcedOffline, setForcedOffline] = useState(false);
   const [lowDataMode, setLowDataMode] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState<CropId>('potatoes');
   const [selectedDistrict, setSelectedDistrict] = useState('Musanze');
@@ -43,6 +45,7 @@ export function AgriAppShell() {
   const [cases, setCases] = useState<FieldCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [pendingOnboarding, setPendingOnboarding] = useState<{ role: UserRole; district: string } | null>(null);
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState<string[]>([]);
   const [agroVetApprovalPending, setAgroVetApprovalPending] = useState(false);
 
   // Hydrate persisted offline queue & preferences on mount
@@ -68,8 +71,14 @@ export function AgriAppShell() {
             setRole(prefs.role === 'rab' ? 'umworozi' : prefs.role);
           }
           if (typeof prefs.lowDataMode === 'boolean') setLowDataMode(prefs.lowDataMode);
-          if (typeof prefs.forcedOffline === 'boolean') setForcedOffline(prefs.forcedOffline);
           if (typeof prefs.activeUserName === 'string') setActiveUserName(prefs.activeUserName);
+        }
+        const savedAnnouncements = localStorage.getItem(STORAGE_ANNOUNCEMENTS_KEY);
+        if (savedAnnouncements) {
+          const parsed = JSON.parse(savedAnnouncements);
+          if (Array.isArray(parsed)) {
+            setDismissedAnnouncements(parsed.filter((item): item is string => typeof item === 'string'));
+          }
         }
       } catch {
         // Ignore malformed local storage
@@ -84,7 +93,7 @@ export function AgriAppShell() {
 
   // Restore a verified server session; localStorage is never trusted for authentication.
   useEffect(() => {
-    if (!hydrated || forcedOffline) return;
+    if (!hydrated) return;
     let cancelled = false;
     fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.json())
@@ -136,7 +145,7 @@ export function AgriAppShell() {
         if (!cancelled) setIsAuthenticated(false);
       });
     return () => { cancelled = true; };
-  }, [hydrated, forcedOffline]);
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -156,7 +165,6 @@ export function AgriAppShell() {
           language,
           role,
           lowDataMode,
-          forcedOffline,
           isAuthenticated,
           activeUserName,
         })
@@ -164,10 +172,26 @@ export function AgriAppShell() {
     } catch {
       // Ignore storage error
     }
-  }, [language, role, lowDataMode, forcedOffline, isAuthenticated, activeUserName, hydrated]);
+  }, [language, role, lowDataMode, isAuthenticated, activeUserName, hydrated]);
 
-  const effectiveOffline = !browserOnline || forcedOffline;
+  const effectiveOffline = !browserOnline;
   const dict = DICTIONARIES[language];
+  const activeAnnouncement = hydrated && isAuthenticated && !pendingOnboarding && !agroVetApprovalPending
+    ? pickAnnouncement(dismissedAnnouncements)
+    : null;
+
+  const handleDismissAnnouncement = (id: string) => {
+    setDismissedAnnouncements((previous) => {
+      if (previous.includes(id)) return previous;
+      const next = [...previous, id];
+      try {
+        localStorage.setItem(STORAGE_ANNOUNCEMENTS_KEY, JSON.stringify(next));
+      } catch {
+        // Storage quota safeguard
+      }
+      return next;
+    });
+  };
 
   const pendingSyncCount = useMemo(
     () => cases.filter((c) => c.syncStatus === 'pending_sync').length,
@@ -267,13 +291,6 @@ export function AgriAppShell() {
     if (selectedRole === 'farmer' || selectedRole === 'umworozi') setWizardStep(1);
   };
 
-  const handleContinueOffline = () => {
-    setForcedOffline(true);
-    setIsAuthenticated(true);
-    setActiveSection('wizard');
-    setWizardStep(1);
-  };
-
   const handleOpenLogin = () => {
     setIsAuthenticated(false);
     const input = document.getElementById('login-identifier');
@@ -308,12 +325,8 @@ export function AgriAppShell() {
             dict={dict}
             role={role}
             onChangeRole={setRole}
-            selectedDistrict={selectedDistrict}
             onChangeDistrict={setSelectedDistrict}
-            effectiveOffline={effectiveOffline}
-            onToggleForcedOffline={() => setForcedOffline((v) => !v)}
             onSignIn={handleSignIn}
-            onContinueOffline={handleContinueOffline}
           />
         </main>
       ) : (
@@ -392,6 +405,12 @@ export function AgriAppShell() {
           />
         </>
       )}
+
+      <AnnouncementPopup
+        announcement={activeAnnouncement}
+        language={language}
+        onDismiss={handleDismissAnnouncement}
+      />
 
       {pendingOnboarding && (
         <AgroCareOnboarding

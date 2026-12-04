@@ -15,7 +15,6 @@ export interface Dictionary {
   };
   connectivity: {
     online: string;
-    offlineMode: string;
     lowDataOn: string;
     lowDataOff: string;
     syncNow: string;
@@ -66,6 +65,13 @@ export interface Dictionary {
       insufficient: string;
       hint: string;
       gapsTitle: string;
+    };
+    differentials: {
+      title: string;
+      subtitle: string;
+      supports: string;
+      against: string;
+      nextCheck: string;
     };
     immediateTitle: string;
     treatmentTitle: string;
@@ -175,7 +181,6 @@ export interface Dictionary {
     signInBtn: string;
     createAccountBtn: string;
     noAccountPrompt: string;
-    quickOfflineLink: string;
     validationError: string;
     invalidCredentialsError: string;
     signupValidationError: string;
@@ -213,7 +218,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     },
     connectivity: {
       online: 'Interineti irahari',
-      offlineMode: 'Nta Interineti',
       lowDataOn: 'Interineti Nke: Yaka',
       lowDataOff: 'Interineti Nke',
       syncNow: 'Ohereza Byose',
@@ -266,6 +270,13 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         insufficient: 'Amakuru ntahagije',
         hint: 'Ibi gereranya ibisubizo by\'ifoto n\'isesengura ry\'ubwenge bw\'ikoranabuhanga. Ntabwo ari gihamya y\'indwara.',
         gapsTitle: 'Ibindi bikenewe mu murima',
+      },
+      differentials: {
+        title: 'Uko isuzuma ryateye intambwe',
+        subtitle: 'Ibisobanuro byose byari bishoboka, uko byagenwe n’ibibihakanira.',
+        supports: 'Ibibishyigikira',
+        against: 'Ibibitera gushidikanya',
+        nextCheck: 'Igisubizo gikurikira',
       },
       immediateTitle: 'Ibyo ukora ako kanya',
       treatmentTitle: 'Umuti n’inama za Agronome / RAB',
@@ -378,7 +389,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signInBtn: 'Injira',
       createAccountBtn: 'Iyandikishe',
       noAccountPrompt: 'Nta konti ufite?',
-      quickOfflineLink: 'Komeza nta interineti',
       validationError: 'Nyamuneka andika imeyili cyangwa telefoni n’ijambo ry’ibanga.',
       invalidCredentialsError: 'Imeyili/telefoni cyangwa ijambo ry’ibanga ntibihura na konti yanditswe. Banza ufungure konti muri Kwiyandikisha.',
       signupValidationError: 'Nyamuneka uzuza izina ryuzuye, telefoni/imeyili, n’ijambo ry’ibanga (inyuguti 4+).',
@@ -414,7 +424,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     },
     connectivity: {
       online: 'Online',
-      offlineMode: 'Offline Mode',
       lowDataOn: 'Low-Data: On',
       lowDataOff: 'Low-Data Mode',
       syncNow: 'Sync Queue',
@@ -467,6 +476,13 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         insufficient: 'Not enough evidence',
         hint: 'This compares the photo-analysis results with the AI differential. It is not a confirmed diagnosis.',
         gapsTitle: 'Field evidence still needed',
+      },
+      differentials: {
+        title: 'How the assessment was reached',
+        subtitle: 'Every explanation that fit, ranked with the evidence for and against each.',
+        supports: 'Supporting findings',
+        against: 'Findings against',
+        nextCheck: 'Next check',
       },
       immediateTitle: 'Immediate field actions',
       treatmentTitle: 'Recommended treatment & Agronomist steps',
@@ -579,7 +595,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signInBtn: 'Sign In',
       createAccountBtn: 'Create Account',
       noAccountPrompt: 'Need instant field access?',
-      quickOfflineLink: 'Continue Offline',
       validationError: 'Please enter your email or username and password.',
       invalidCredentialsError: 'No matching account found or incorrect password. Please register in Sign Up first.',
       signupValidationError: 'Please fill in your full name, phone/email, and a password (4+ characters).',
@@ -615,7 +630,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     },
     connectivity: {
       online: 'En ligne',
-      offlineMode: 'Mode Hors-Ligne',
       lowDataOn: 'Bas Débit : Actif',
       lowDataOff: 'Mode Bas Débit',
       syncNow: 'Synchroniser',
@@ -668,6 +682,13 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         insufficient: 'Preuves insuffisantes',
         hint: 'Ce volet compare les résultats de l\'analyse photo avec le diagnostic différentiel de l\'IA. Ce n\'est pas un diagnostic confirmé.',
         gapsTitle: 'Preuves de terrain encore nécessaires',
+      },
+      differentials: {
+        title: 'Comment le diagnostic a été établi',
+        subtitle: 'Toutes les explications possibles, classées avec les arguments pour et contre.',
+        supports: 'Arguments pour',
+        against: 'Arguments contre',
+        nextCheck: 'Vérification suivante',
       },
       immediateTitle: 'Actions immédiates au champ',
       treatmentTitle: 'Traitement et suivi Agronome / RAB',
@@ -780,7 +801,6 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       signInBtn: 'Se connecter',
       createAccountBtn: 'Créer un compte',
       noAccountPrompt: 'Accès rapide sur le terrain ?',
-      quickOfflineLink: 'Continuer Hors-Ligne',
       validationError: 'Veuillez saisir votre identifiant et votre mot de passe.',
       invalidCredentialsError: 'Aucun compte correspondant ou mot de passe incorrect. Veuillez créer un compte dans Inscription.',
       signupValidationError: 'Veuillez saisir votre nom complet, identifiant et un mot de passe (4+ caractères).',

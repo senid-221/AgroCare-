@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { hash } from 'bcryptjs';
 import { query } from '@/lib/db';
+import { NO_STORE, readJsonBody } from '@/lib/http';
 import { createOnboardingSession, type AppRole, type SessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 const ROLES: AppRole[] = ['farmer', 'agronome', 'umworozi'];
 
@@ -14,7 +16,10 @@ function postgresCode(error: unknown): string | undefined {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await readJsonBody(request);
+    if (!body) {
+      return NextResponse.json({ error: 'We could not read your details. Please try again.' }, { status: 400, headers: NO_STORE });
+    }
     const fullName = typeof body.fullName === 'string' ? body.fullName.trim().slice(0, 120) : '';
     const identifier = typeof body.identifier === 'string' ? body.identifier.trim().toLowerCase().slice(0, 190) : '';
     const password = typeof body.password === 'string' ? body.password : '';
@@ -22,13 +27,13 @@ export async function POST(request: NextRequest) {
     const role = body.role as AppRole;
 
     if (fullName.length < 2 || identifier.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$|^\+?[0-9]{9,15}$/.test(identifier)) {
-      return NextResponse.json({ error: 'Enter your full name and a valid email address or phone number.' }, { status: 400 });
+      return NextResponse.json({ error: 'Enter your full name and a valid email address or phone number.' }, { status: 400, headers: NO_STORE });
     }
     if (password.length < 8 || password.length > 128) {
-      return NextResponse.json({ error: 'Password must contain 8 to 128 characters.' }, { status: 400 });
+      return NextResponse.json({ error: 'Password must contain 8 to 128 characters.' }, { status: 400, headers: NO_STORE });
     }
     if (!ROLES.includes(role)) {
-      return NextResponse.json({ error: 'Choose a valid AgroCare account type.' }, { status: 400 });
+      return NextResponse.json({ error: 'Choose a valid AgroCare account type.' }, { status: 400, headers: NO_STORE });
     }
 
     const professionalType = body.professionalType === 'veterinarian' ? 'veterinarian'
@@ -46,27 +51,28 @@ export async function POST(request: NextRequest) {
           !Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 60 ||
           !proofFileName || !['application/pdf', 'image/jpeg', 'image/png'].includes(proofMimeType) ||
           !proofBase64 || proofBase64.length > 5_600_000) {
-        return NextResponse.json({ error: 'Complete the AgroVet professional details and attach a PDF, JPG or PNG proof file (maximum 4 MB).' }, { status: 400 });
+        return NextResponse.json({ error: 'Complete the AgroVet professional details and attach a PDF, JPG or PNG proof file (maximum 4 MB).' }, { status: 400, headers: NO_STORE });
       }
       try {
         proofBytes = Buffer.from(proofBase64.replace(/^data:[^,]+,/, ''), 'base64');
       } catch {
-        return NextResponse.json({ error: 'The professional proof file could not be read.' }, { status: 400 });
+        return NextResponse.json({ error: 'The professional proof file could not be read.' }, { status: 400, headers: NO_STORE });
       }
       if (!proofBytes.length || proofBytes.length > 4 * 1024 * 1024) {
-        return NextResponse.json({ error: 'The proof file must be smaller than 4 MB.' }, { status: 413 });
+        return NextResponse.json({ error: 'The proof file must be smaller than 4 MB.' }, { status: 413, headers: NO_STORE });
       }
       const validSignature =
         (proofMimeType === 'application/pdf' && proofBytes.subarray(0, 5).toString('ascii') === '%PDF-') ||
         (proofMimeType === 'image/jpeg' && proofBytes[0] === 0xff && proofBytes[1] === 0xd8 && proofBytes[2] === 0xff) ||
         (proofMimeType === 'image/png' && proofBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])));
       if (!validSignature) {
-        return NextResponse.json({ error: 'File content does not match the selected PDF, JPG or PNG format.' }, { status: 400 });
+        return NextResponse.json({ error: 'File content does not match the selected PDF, JPG or PNG format.' }, { status: 400, headers: NO_STORE });
       }
     }
     const sessionSecret = process.env.SESSION_SECRET;
     if (!sessionSecret || sessionSecret.length < 32) {
-      return NextResponse.json({ error: 'Server configuration incomplete: SESSION_SECRET must be at least 32 characters.' }, { status: 503 });
+      console.error('Registration blocked: SESSION_SECRET is missing or too short.');
+      return NextResponse.json({ error: 'AgroCare is not fully configured yet. Please try again later.' }, { status: 503, headers: NO_STORE });
     }
 
     await query('SELECT registration_status FROM users LIMIT 0');
@@ -111,15 +117,15 @@ export async function POST(request: NextRequest) {
       onboardingRequired: role !== 'agronome',
       approvalPending: role === 'agronome',
       message: role === 'agronome' ? 'Your AgroVet application is pending administrator review.' : undefined,
-    }, { status: 201 });
+    }, { status: 201, headers: NO_STORE });
   } catch (error) {
     const code = postgresCode(error);
-    if (code === '23505') return NextResponse.json({ error: 'An account with this email or phone number already exists.' }, { status: 409 });
+    if (code === '23505') return NextResponse.json({ error: 'An account with this email or phone number already exists.' }, { status: 409, headers: NO_STORE });
     if (code === '42P01' || code === '42703') {
       console.error('Registration database schema error:', error);
-      return NextResponse.json({ error: 'AgroCare database migrations are missing. Run all migrations in db/migrations in Neon SQL Editor, then try again.' }, { status: 503 });
+      return NextResponse.json({ error: 'AgroCare is still being set up and cannot save accounts yet. Please try again later.' }, { status: 503, headers: NO_STORE });
     }
     console.error('Registration failed:', error);
-    return NextResponse.json({ error: 'Unable to create account. Check Vercel server logs for the Registration failed error.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to create your account. Please try again.' }, { status: 500, headers: NO_STORE });
   }
 }

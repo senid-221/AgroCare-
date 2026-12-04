@@ -1,36 +1,105 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import type { Language } from '@/lib/types';
+import { NO_STORE, readJsonBody } from '@/lib/http';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 import { VETERINARY_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
 import { describeOutbreakIntelForPrompt, getOutbreakIntel, type OutbreakIntel } from '@/lib/outbreak-intel';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type AnimalDetection = {
+  status: 'used' | 'not_configured' | 'no_image' | 'unavailable';
+  detections: Array<{ label: string; score: number; family?: string; species?: string }>;
+};
+
+const ALLOWED_SPECIES = new Set([
+  'Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe',
+  'Inkongoro', 'Inkoko za dindiri', 'Amafi', 'Irindi tungo',
+  'Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Duck', 'Turkey', 'Fish', 'Other animal',
+  'Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Canard', 'Dinde', 'Poisson', 'Autre animal',
+]);
+
+/** Animal Detect identifies animals in images. It does not diagnose disease. */
+async function detectAnimal(imageBase64: string, imageMimeType: string): Promise<AnimalDetection> {
+  if (!imageBase64) return { status: 'no_image', detections: [] };
+  const animalDetectKey = process.env.ANIMAL_DETECT_API_KEY;
+  if (!animalDetectKey) return { status: 'not_configured', detections: [] };
+  try {
+    const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    const bytes = Buffer.from(clean, 'base64');
+    const safeMime = imageMimeType === 'image/png' || imageMimeType === 'image/webp' ? imageMimeType : 'image/jpeg';
+    const form = new FormData();
+    form.append('image', new Blob([bytes], { type: safeMime }), safeMime === 'image/png' ? 'animal.png' : safeMime === 'image/webp' ? 'animal.webp' : 'animal.jpg');
+    form.append('country', 'Rwanda');
+    form.append('threshold', '0.2');
+    form.append('classify', 'true');
+    form.append('metadata', 'true');
+    form.append('top_candidate', '2');
+    const response = await fetch('https://api.animaldetect.com/v1/detect-urban', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + animalDetectKey },
+      body: form,
+      signal: AbortSignal.timeout(20000),
+      cache: 'no-store',
+    });
+    if (!response.ok) return { status: 'unavailable', detections: [] };
+    const payload = await response.json() as { annotations?: unknown };
+    return {
+      status: 'used',
+      detections: Array.isArray(payload.annotations)
+        ? payload.annotations.slice(0, 5).map((item: any) => ({
+            label: String(item?.label || 'Animal detected').slice(0, 100),
+            score: Math.max(0, Math.min(1, Number(item?.score) || 0)),
+            family: typeof item?.taxonomy?.family === 'string' ? item.taxonomy.family : undefined,
+            species: typeof item?.taxonomy?.species === 'string' ? item.taxonomy.species : undefined,
+          }))
+        : [],
+    };
+  } catch {
+    return { status: 'unavailable', detections: [] };
+  }
+}
+
+async function loadOutbreakIntel(): Promise<OutbreakIntel> {
+  try {
+    return await getOutbreakIntel();
+  } catch {
+    return {
+      status: 'unavailable',
+      fetchedAt: new Date().toISOString(),
+      newestPublishedAt: null,
+      windowDays: 0,
+      events: [],
+      note: 'Outbreak lookup failed and was excluded from this assessment.',
+    };
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const sessionUser = await getSessionUser();
     if (!sessionUser) {
-      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+      return NextResponse.json({ error: 'Authentication required.' }, { status: 401, headers: NO_STORE });
     }
     if (sessionUser.role === 'farmer') {
-      return NextResponse.json({ error: 'This veterinary assessment is available to livestock keepers and approved Veterinarians.' }, { status: 403 });
+      return NextResponse.json({ error: 'This veterinary assessment is available to livestock keepers and approved Veterinarians.' }, { status: 403, headers: NO_STORE });
     }
     if (sessionUser.role === 'agronome' && !(await requireAgroVetProfessional('veterinarian'))) {
-      return NextResponse.json({ error: 'This veterinary assessment API is restricted to approved Veterinarians.' }, { status: 403 });
+      return NextResponse.json({ error: 'This veterinary assessment API is restricted to approved Veterinarians.' }, { status: 403, headers: NO_STORE });
     }
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    if (!process.env.OPENAI_API_KEY) {
+      console.error('Animal assessment unavailable: OPENAI_API_KEY is not configured.');
+      return NextResponse.json({ error: 'AgroCare expert analysis is not available yet. Please try again later.' }, { status: 503, headers: NO_STORE });
     }
+    const body = await readJsonBody(req);
+    if (!body) return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: NO_STORE });
+
     const species = typeof body.species === 'string' ? body.species.trim().slice(0, 80) : '';
-    const allowedSpecies = new Set([
-      'Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe',
-      'Inkongoro', 'Inkoko za dindiri', 'Amafi', 'Irindi tungo',
-      'Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Duck', 'Turkey', 'Fish', 'Other animal',
-      'Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Canard', 'Dinde', 'Poisson', 'Autre animal',
-    ]);
-    if (!allowedSpecies.has(species)) {
-      return NextResponse.json({ error: 'Choose a supported animal type.' }, { status: 400 });
+    if (!ALLOWED_SPECIES.has(species)) {
+      return NextResponse.json({ error: 'Choose a supported animal type.' }, { status: 400, headers: NO_STORE });
     }
     const age = typeof body.age === 'string' ? body.age.slice(0, 80) : 'Not provided';
     const duration = typeof body.duration === 'string' ? body.duration.slice(0, 100) : 'Not provided';
@@ -41,93 +110,35 @@ export async function POST(req: NextRequest) {
     const imageMimeType = typeof body.imageMimeType === 'string' ? body.imageMimeType : 'image/jpeg';
 
     if (imageBase64 && !['image/jpeg', 'image/png', 'image/webp'].includes(imageMimeType)) {
-      return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415 });
+      return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415, headers: NO_STORE });
     }
     const cleanImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
     if (imageBase64 && !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanImageBase64)) {
-      return NextResponse.json({ error: 'Invalid image data.' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid image data.' }, { status: 400, headers: NO_STORE });
     }
     if (!species || (symptoms.length === 0 && !imageBase64)) {
-      return NextResponse.json({ error: 'Select an animal and at least one symptom or photo.' }, { status: 400 });
+      return NextResponse.json({ error: 'Select an animal and at least one symptom or photo.' }, { status: 400, headers: NO_STORE });
     }
     if (imageBase64.length > 7_000_000) {
-      return NextResponse.json({ error: 'Image is too large. Please upload a smaller photo.' }, { status: 413 });
+      return NextResponse.json({ error: 'Image is too large. Please upload a smaller photo.' }, { status: 413, headers: NO_STORE });
     }
 
     const languageName = language === 'rw' ? 'Kinyarwanda' : language === 'fr' ? 'French' : 'English';
 
-    // Animal Detect identifies animals in images; it does NOT diagnose diseases.
-    // Its urban-scene endpoint is the better fit for farm/domestic settings.
-    let animalImageDetection: { status: 'used' | 'not_configured' | 'no_image' | 'unavailable'; detections: Array<{ label: string; score: number; family?: string; species?: string }> } = {
-      status: 'no_image',
-      detections: [],
-    };
-    const animalDetectKey = process.env.ANIMAL_DETECT_API_KEY;
-    if (imageBase64 && animalDetectKey) {
-      try {
-        const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
-        const bytes = Buffer.from(clean, 'base64');
-        const safeMime = imageMimeType === 'image/png' || imageMimeType === 'image/webp' ? imageMimeType : 'image/jpeg';
-        const form = new FormData();
-        form.append('image', new Blob([bytes], { type: safeMime }), safeMime === 'image/png' ? 'animal.png' : safeMime === 'image/webp' ? 'animal.webp' : 'animal.jpg');
-        form.append('country', 'Rwanda');
-        form.append('threshold', '0.2');
-        form.append('classify', 'true');
-        form.append('metadata', 'true');
-        form.append('top_candidate', '2');
-        const detectResponse = await fetch('https://api.animaldetect.com/v1/detect-urban', {
-          method: 'POST',
-          headers: { Authorization: 'Bearer ' + animalDetectKey },
-          body: form,
-          signal: AbortSignal.timeout(20000),
-        });
-        if (detectResponse.ok) {
-          const detectJson = await detectResponse.json();
-          animalImageDetection = {
-            status: 'used',
-            detections: Array.isArray(detectJson.annotations)
-              ? detectJson.annotations.slice(0, 5).map((item: any) => ({
-                  label: String(item.label || 'Animal detected').slice(0, 100),
-                  score: Math.max(0, Math.min(1, Number(item.score) || 0)),
-                  family: typeof item.taxonomy?.family === 'string' ? item.taxonomy.family : undefined,
-                  species: typeof item.taxonomy?.species === 'string' ? item.taxonomy.species : undefined,
-                }))
-              : [],
-          };
-        } else {
-          animalImageDetection.status = 'unavailable';
-        }
-      } catch {
-        animalImageDetection.status = 'unavailable';
-      }
-    } else if (imageBase64 && !animalDetectKey) {
-      animalImageDetection.status = 'not_configured';
-    }
+    // The image detector and the outbreak feed are independent, so they run together.
+    const [animalImageDetection, outbreakIntel] = await Promise.all([
+      detectAnimal(imageBase64, imageMimeType),
+      loadOutbreakIntel(),
+    ]);
 
     const animalDetectionHint = animalImageDetection.detections.length
       ? animalImageDetection.detections.map((item) => `${item.label} (${Math.round(item.score * 100)}% image detector score)`).join('; ')
       : 'No animal detector labels available.';
 
-    // Live outbreak reporting. An unreachable or stale feed must not fail the assessment,
-    // and must never be described to the model as a confirmed local case.
-    let outbreakIntel: OutbreakIntel = {
-      status: 'unavailable',
-      fetchedAt: new Date().toISOString(),
-      newestPublishedAt: null,
-      windowDays: 0,
-      events: [],
-      note: 'Outbreak lookup did not run.',
-    };
-    try {
-      outbreakIntel = await getOutbreakIntel();
-    } catch {
-      outbreakIntel = { ...outbreakIntel, note: 'Outbreak lookup failed and was excluded from this assessment.' };
-    }
-
     const prompt = `${VETERINARY_EXPERT_SYSTEM}
 
 Assess the following animal case and respond strictly in ${languageName}. This is decision support, not a veterinary diagnosis.
-Use WOAH and FAO EMPRES-i as authoritative surveillance/reference resources when discussing reportable diseases and outbreak context. These resources provide disease surveillance and reference information, not individual-animal clinical diagnoses. Do not claim that live WOAH/FAO records were queried by AgroCare.
+Use WOAH and FAO EMPRES-i as authoritative surveillance references when discussing reportable diseases. They provide disease and outbreak information, not individual-animal diagnoses. Do not claim that live WOAH or FAO records were queried by AgroCare.
 Animal: ${species}
 Age: ${age}
 District: ${district}
@@ -135,31 +146,45 @@ Duration: ${duration}
 Animal labels from Animal Detect (species/animal image detection only; NOT a disease result): ${animalDetectionHint}
 ${describeOutbreakIntelForPrompt(outbreakIntel)}
 Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
-Give a differential assessment, never claim certainty from a photo. Consider common infectious, parasitic, nutritional, toxic and environmental causes when relevant. Do not prescribe drugs, dosages, injections, or withdrawal periods. Recommend contacting a qualified veterinarian for examination and treatment. Emphasize isolation/biosecurity when contagious disease is possible, clean water, and not slaughtering or selling a sick animal until veterinary advice. If signs could indicate a notifiable outbreak or multiple sudden deaths, advise immediate contact with local veterinary authorities. Avoid panic and avoid unsupported claims.`;
 
-    // API 2: OpenAI reviews the case after the first-stage animal image detector.
-    // Animal Detect classifies animal/species only; it is NOT a disease-diagnosis API.
+WORK THROUGH THE CASE LIKE A VETERINARIAN BEFORE ANSWERING:
+1. Screen first for emergencies and for notifiable, zoonotic or transboundary disease.
+2. List every explanation that fits across infectious, parasitic, nutritional, toxic and environmental causes — not just the first match.
+3. For each, give the findings that support it and those that argue against it, then rank them.
+4. Give only safe supportive actions: clean water, shade and ventilation, separating sick animals, hygiene, preserving samples, recording onset and affected numbers.
+5. Do not prescribe medicines, antibiotics, antiparasitics, vaccines, injections, doses, routes, schedules or withdrawal periods. A veterinarian sets those.
+6. If signs could indicate a notifiable outbreak or several sudden deaths, advise immediate contact with the Sector or District veterinarian. Avoid panic and unsupported claims.`;
+
     const parsed = await generateOpenAIJson({
       prompt: prompt + `
 
-SECOND-STAGE VERIFICATION (API 2):
-Review the animal species/image detector output and the reported symptoms.
-State clearly that Animal Detect only identifies animal labels and does not confirm diseases.
-Provide ranked differential diagnoses, compare them against the symptoms and species,
-and explicitly mark verificationStatus (partial|conflicting|insufficient).
-Do not claim that two disease-diagnosis APIs agree because the first API did not diagnose disease.
-Do not provide medicines, prescriptions, doses, injections, or withdrawal periods.
-If live outbreak reports were supplied, state whether this species and area plausibly overlap with them. If the outbreak lookup was not live, say no current outbreak signal was available instead of implying one exists.
-If signs are severe, contagious, zoonotic, or potentially notifiable, recommend urgent veterinary examination.`,
-      model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-      image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
+SECOND-STAGE VERIFICATION:
+Review the animal image detector output and the reported symptoms. State clearly that Animal Detect only identifies animal labels and does not confirm disease, so no two-source diagnosis agreement is possible. Compare your differential against the species and symptoms, and set verificationStatus to partial, conflicting or insufficient. If live outbreak reports were supplied, say whether this species and area plausibly overlap with them; if the lookup was not live, say no current outbreak signal was available rather than implying one exists.
+Return the normal animal JSON plus differentials[] where each item is { condition, likelihoodPct, supportingEvidence, contradictingEvidence, recommendedNextCheck } ranked best first with 2 to 4 items, and agreementSummary.`,
+      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      image: imageBase64 ? { data: cleanImageBase64, mimeType: imageMimeType } : undefined,
     });
+
+    const differentials = Array.isArray(parsed?.differentials)
+      ? parsed.differentials
+          .filter((item: unknown) => !!item && typeof item === 'object' && !Array.isArray(item))
+          .slice(0, 4)
+          .map((item: any) => ({
+            condition: typeof item.condition === 'string' && item.condition.trim() ? item.condition.trim().slice(0, 160) : 'Unknown condition',
+            likelihoodPct: Number.isFinite(Number(item.likelihoodPct)) ? Math.max(0, Math.min(100, Number(item.likelihoodPct))) : 0,
+            supportingEvidence: typeof item.supportingEvidence === 'string' ? item.supportingEvidence.slice(0, 500) : '',
+            contradictingEvidence: typeof item.contradictingEvidence === 'string' ? item.contradictingEvidence.slice(0, 500) : '',
+            recommendedNextCheck: typeof item.recommendedNextCheck === 'string' ? item.recommendedNextCheck.slice(0, 400) : '',
+          }))
+      : [];
 
     const assessment = {
       ...parsed,
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
       urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
+      differentials,
       animalImageDetection,
+      outbreakIntel,
       referenceSources: [
         {
           provider: 'WOAH',
@@ -176,13 +201,12 @@ If signs are severe, contagious, zoonotic, or potentially notifiable, recommend 
           status: 'reference_link_only',
         },
       ],
-      outbreakIntel,
       verificationStatus: ['partial', 'conflicting', 'insufficient'].includes(parsed?.verificationStatus) ? parsed.verificationStatus : 'insufficient',
       agreementSummary: typeof parsed?.agreementSummary === 'string' ? parsed.agreementSummary.slice(0, 1200) : 'Animal image detection does not verify disease; veterinary assessment is required.',
       apiPipeline: {
-        sequence: ['animal_species_detection', 'openai_second_stage_differential', 'agrocare_result'],
+        sequence: ['animal_species_detection_and_outbreak_feed_in_parallel', 'openai_second_stage_differential', 'agrocare_result'],
         firstStage: { provider: 'Animal Detect', status: animalImageDetection.status, scope: 'animal/species identification only; not disease diagnosis' },
-        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini', scope: 'clinical symptom and image reasoning; differential assessment, not confirmed diagnosis' },
+        secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o', scope: 'clinical symptom and image reasoning; differential assessment, not confirmed diagnosis' },
         referenceStage: {
           providers: ['WOAH', 'FAO EMPRES-i'],
           status: outbreakIntel.status === 'live' ? 'reference_links_plus_live_reports' : 'reference_links_only',
@@ -205,9 +229,9 @@ If signs are severe, contagious, zoonotic, or potentially notifiable, recommend 
        VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7::jsonb)`,
       [sessionUser.id, species, age, district, duration, JSON.stringify(symptoms), JSON.stringify(assessment)],
     );
-    return NextResponse.json(assessment, { headers: { 'Cache-Control': 'private, no-store' } });
+    return NextResponse.json(assessment, { headers: NO_STORE });
   } catch (error) {
     console.error('Animal assessment failed:', error);
-    return NextResponse.json({ error: 'Unable to complete the animal assessment. Please try again.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to complete the animal assessment. Please try again.' }, { status: 500, headers: NO_STORE });
   }
 }

@@ -20,6 +20,7 @@ type AnimalDiagnosis = {
   referenceSources?: Array<{ provider: string; name: string; url: string; scope: string; status: string }>;
   verificationStatus?: 'partial' | 'conflicting' | 'insufficient';
   agreementSummary?: string;
+  differentials?: Array<{ condition: string; likelihoodPct: number; supportingEvidence: string; contradictingEvidence: string; recommendedNextCheck: string }>;
   outbreakIntel?: {
     status: 'live' | 'stale' | 'no_match' | 'unavailable' | 'disabled';
     fetchedAt: string;
@@ -279,6 +280,18 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           ? raw.verificationStatus
           : undefined,
         agreementSummary: toText(raw.agreementSummary, ''),
+        differentials: Array.isArray(raw.differentials)
+          ? raw.differentials
+              .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && !Array.isArray(item))
+              .slice(0, 4)
+              .map((item) => ({
+                condition: toText(item.condition, 'Unknown condition').slice(0, 160),
+                likelihoodPct: Math.max(0, Math.min(100, Number(item.likelihoodPct) || 0)),
+                supportingEvidence: toText(item.supportingEvidence).slice(0, 500),
+                contradictingEvidence: toText(item.contradictingEvidence).slice(0, 500),
+                recommendedNextCheck: toText(item.recommendedNextCheck).slice(0, 400),
+              }))
+          : [],
         outbreakIntel: intelStatus === 'live' || intelStatus === 'stale' || intelStatus === 'no_match' || intelStatus === 'unavailable' || intelStatus === 'disabled'
           ? {
               status: intelStatus,
@@ -470,6 +483,34 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
                   </li>
                 ))}
               </ul>
+            </div>
+          ) : null}
+          {result.differentials?.length ? (
+            <div className="space-y-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <h3 className="text-sm font-semibold text-[#0F172A]">
+                {language === 'rw' ? 'Uko isuzuma ryateye intambwe' : language === 'fr' ? 'Comment le diagnostic a été établi' : 'How the assessment was reached'}
+              </h3>
+              <p className="text-xs text-[#64748B]">
+                {language === 'rw' ? 'Ibisobanuro byose byari bishoboka, uko byagenwe n’ibibihakanira.' : language === 'fr' ? 'Toutes les explications possibles, classées avec les arguments pour et contre.' : 'Every explanation that fit, ranked with the evidence for and against each.'}
+              </p>
+              <ol className="space-y-2.5">
+                {result.differentials.map((item, index) => (
+                  <li key={index} className="rounded-xl border border-[#E2E8F0] bg-white p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#0F172A]"><span className="mr-1.5 text-[#64748B] tabular-nums">{index + 1}.</span>{item.condition}</span>
+                      <span className="text-xs font-semibold text-[#4EA685] tabular-nums">{item.likelihoodPct}%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                      <div className="h-full rounded-full bg-[#4EA685]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
+                    </div>
+                    <dl className="mt-2 space-y-1 text-xs leading-relaxed">
+                      {item.supportingEvidence ? <div><dt className="inline font-semibold text-[#166534]">{language === 'rw' ? 'Ibibishyigikira' : language === 'fr' ? 'Arguments pour' : 'Supporting findings'}: </dt><dd className="inline text-[#334155]">{item.supportingEvidence}</dd></div> : null}
+                      {item.contradictingEvidence ? <div><dt className="inline font-semibold text-[#B45309]">{language === 'rw' ? 'Ibibitera gushidikanya' : language === 'fr' ? 'Arguments contre' : 'Findings against'}: </dt><dd className="inline text-[#334155]">{item.contradictingEvidence}</dd></div> : null}
+                      {item.recommendedNextCheck ? <div><dt className="inline font-semibold text-[#00549E]">{language === 'rw' ? 'Igisubizo gikurikira' : language === 'fr' ? 'Vérification suivante' : 'Next check'}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div> : null}
+                    </dl>
+                  </li>
+                ))}
+              </ol>
             </div>
           ) : null}
           {[

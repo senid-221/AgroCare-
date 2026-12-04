@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { NO_STORE } from '@/lib/http';
 import { generateOpenAIJson } from '@/lib/openai-server';
 import { CROPS, getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language } from '@/lib/types';
@@ -9,15 +10,15 @@ export async function POST(req: NextRequest) {
   try {
     const user = await getSessionUser();
     if (user?.role === 'agronome' && !(await requireAgroVetProfessional('agronomist'))) {
-      return NextResponse.json({ error: 'Veterinarian accounts cannot access agronomy yield advice.' }, { status: 403 });
+      return NextResponse.json({ error: 'Veterinarian accounts cannot access agronomy yield advice.' }, { status: 403, headers: NO_STORE });
     }
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: NO_STORE });
     }
     const requestedCropId = typeof body.cropId === 'string' ? body.cropId : 'beans';
     if (!CROPS.some((item) => item.id === requestedCropId)) {
-      return NextResponse.json({ error: 'Unknown crop. Please select a supported crop.' }, { status: 400 });
+      return NextResponse.json({ error: 'Unknown crop. Please select a supported crop.' }, { status: 400, headers: NO_STORE });
     }
     const cropId = requestedCropId as CropId;
     const district = typeof body.district === 'string' && body.district.trim() ? body.district.trim() : 'Musanze';
@@ -42,9 +43,9 @@ export async function POST(req: NextRequest) {
         [user.id, cropId, district, areaAres, soilType, season, language, JSON.stringify(tips)],
       );
     }
-    return NextResponse.json({ tips });
+    return NextResponse.json({ tips }, { headers: NO_STORE });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unable to generate yield advice';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500, headers: NO_STORE });
   }
 }

@@ -56,6 +56,15 @@ export interface SymptomInfo {
   shortHint: LocalizedText;
 }
 
+/** One ranked explanation with the evidence for and against it. */
+export interface DifferentialAssessment {
+  condition: string;
+  likelihoodPct: number;
+  supportingEvidence: string;
+  contradictingEvidence: string;
+  recommendedNextCheck: string;
+}
+
 export interface DiagnosisResult {
   diseaseCode: string;
   diseaseName: string;
@@ -83,6 +92,7 @@ export interface DiagnosisResult {
   verificationStatus?: VerificationStatus;
   agreementSummary?: string;
   evidenceGaps?: string[];
+  differentials?: DifferentialAssessment[];
 }
 
 export interface FieldCase {

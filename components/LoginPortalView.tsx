@@ -10,7 +10,6 @@ import {
   Lock,
   Mail,
   User,
-  WifiOff,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { Dictionary } from '@/lib/i18n';
@@ -21,12 +20,8 @@ interface LoginPortalViewProps {
   dict: Dictionary;
   role: UserRole;
   onChangeRole: (role: UserRole) => void;
-  selectedDistrict: string;
   onChangeDistrict: (district: string) => void;
-  effectiveOffline: boolean;
-  onToggleForcedOffline: () => void;
   onSignIn: (selectedRole: UserRole, identifier: string, fullName: string) => void;
-  onContinueOffline: () => void;
 }
 
 type AuthMode = 'signin' | 'signup';
@@ -80,12 +75,8 @@ export function LoginPortalView({
   dict,
   role,
   onChangeRole,
-  selectedDistrict,
   onChangeDistrict,
-  effectiveOffline,
-  onToggleForcedOffline,
   onSignIn,
-  onContinueOffline,
 }: LoginPortalViewProps) {
   const [authMode, setAuthMode] = useState<AuthMode>('signin');
   const [identifier, setIdentifier] = useState('');
@@ -452,18 +443,7 @@ export function LoginPortalView({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <button
-                  type="button"
-                  onClick={onToggleForcedOffline}
-                  aria-pressed={effectiveOffline}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 py-1 font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    effectiveOffline ? 'bg-[#FEF3C7] text-[#92400E]' : 'text-[#757575] hover:bg-[#EFEFEF] hover:text-[#0F172A]'
-                  }`}
-                >
-                  <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.85} />
-                  <span>{dict.connectivity.offlineMode}</span>
-                </button>
+              <div className="flex items-center justify-end gap-2 text-xs sm:text-sm">
                 <button
                   type="button"
                   onClick={() => setShowForgotHelp((prev) => !prev)}
@@ -555,15 +535,6 @@ export function LoginPortalView({
             <span>{dict.login.overlaySignupAction}</span>
           </button>
           <p className="mt-6 text-[11px] font-medium">{dict.login.republicLabel} · {dict.login.ministryLabel}</p>
-        </div>
-      </div>
-
-      {/* Offline entry stays reachable under the cards */}
-      <div className="absolute bottom-3 left-0 right-0 z-[5] flex flex-col items-center gap-2 px-4 text-center">
-        <div className="rounded-full bg-white/85 px-4 py-1.5 text-sm text-[#3F4A56]">
-          <button type="button" onClick={onContinueOffline} className="font-semibold text-[#4EA685] hover:underline">
-            {dict.login.quickOfflineLink}
-          </button>
         </div>
       </div>
 

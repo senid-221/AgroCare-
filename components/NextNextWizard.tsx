@@ -898,6 +898,41 @@ export function NextNextWizard({
                       <p className="text-xs text-[#64748B]">{dict.wizard.verification.hint}</p>
                     </div>
                   )}
+
+                  {Array.isArray(diagnosis.differentials) && diagnosis.differentials.length > 0 && (
+                    <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-white p-4">
+                      <div>
+                        <h3 className="text-base font-bold text-[#0F172A]">{dict.wizard.differentials.title}</h3>
+                        <p className="mt-0.5 text-xs text-[#475569]">{dict.wizard.differentials.subtitle}</p>
+                      </div>
+                      <ol className="space-y-3">
+                        {diagnosis.differentials.slice(0, 4).map((item, index) => (
+                          <li key={index} className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-sm font-bold text-[#0F172A]">
+                                <span className="mr-1.5 text-[#475569] tabular-nums">{index + 1}.</span>{item.condition}
+                              </span>
+                              <span className="text-xs font-semibold text-[#00549E] tabular-nums">{item.likelihoodPct}%</span>
+                            </div>
+                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                              <div className="h-full rounded-full bg-[#00549E]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
+                            </div>
+                            <dl className="mt-2 space-y-1 text-xs leading-relaxed">
+                              {item.supportingEvidence ? (
+                                <div><dt className="inline font-semibold text-[#166534]">{dict.wizard.differentials.supports}: </dt><dd className="inline text-[#334155]">{item.supportingEvidence}</dd></div>
+                              ) : null}
+                              {item.contradictingEvidence ? (
+                                <div><dt className="inline font-semibold text-[#B45309]">{dict.wizard.differentials.against}: </dt><dd className="inline text-[#334155]">{item.contradictingEvidence}</dd></div>
+                              ) : null}
+                              {item.recommendedNextCheck ? (
+                                <div><dt className="inline font-semibold text-[#00549E]">{dict.wizard.differentials.nextCheck}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div>
+                              ) : null}
+                            </dl>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="space-y-3">
                       <h3 className="text-base font-bold text-[#0F172A]">
