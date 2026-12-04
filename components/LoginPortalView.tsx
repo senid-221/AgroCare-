@@ -354,11 +354,7 @@ export function LoginPortalView({
                       </div>
                       <div className="flex gap-2">
                         <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(0); }} className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
-                        <button type="button" onClick={() => {
-                          if (!proofFile) { setErrorMessage('Ongeraho icyemezo cyawe mbere yo gukomeza.'); return; }
-                          if (proofFile.size > 4 * 1024 * 1024) { setErrorMessage('Icyemezo nt kigomba kurenza 4 MB.'); return; }
-                          setErrorMessage('');
-                        }} type="submit" className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Ohereza ubusabe <CheckCircle2 className="h-4 w-4" /></button>
+                        <button type="submit" className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Ohereza ubusabe <CheckCircle2 className="h-4 w-4" /></button>
                       </div>
                     </div>
                   )}
