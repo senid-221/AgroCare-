@@ -42,7 +42,7 @@ const COPY = {
   rw: {
     eyebrow: 'AGROCARE · UBWOROZI',
     title: 'Gusuzuma indwara z’amatungo',
-    subtitle: 'Hitamo ubwoko bw’itungo, sobanura ibimenyetso cyangwa wohereze ifoto kugira ngo ubone amakuru y’ibanze afasha kwihutira gufata icyemezo.',
+    subtitle: 'Hitamo ubwoko bw’itungo, wohereze ifoto isobanutse kandi usobanure ibimenyetso kugira ngo AI itange isuzuma ry’ibanze.',
     animal: 'Ubwoko bw’itungo',
     species: ['Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe', 'Inkongoro', 'Inkoko za dindiri', 'Amafi', 'Irindi tungo'],
     age: 'Imyaka cyangwa amezi',
@@ -77,7 +77,7 @@ const COPY = {
   en: {
     eyebrow: 'AGROCARE · LIVESTOCK',
     title: 'Animal disease assessment',
-    subtitle: 'Select the animal, describe its symptoms or upload a photo to receive preliminary guidance on the next steps.',
+    subtitle: 'Select the animal, upload a clear photo, and describe any symptoms for preliminary guidance.',
     animal: 'Animal type',
     species: ['Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Duck', 'Turkey', 'Fish', 'Other animal'],
     age: 'Age (years or months)',
@@ -112,7 +112,7 @@ const COPY = {
   fr: {
     eyebrow: 'AGROCARE · ÉLEVAGE',
     title: 'Évaluation des maladies animales',
-    subtitle: 'Choisissez l’animal, décrivez les symptômes ou ajoutez une photo pour recevoir des conseils préliminaires.',
+    subtitle: 'Choisissez l’animal, ajoutez une photo nette et décrivez les symptômes pour obtenir une évaluation préliminaire.',
     animal: 'Type d’animal',
     species: ['Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Canard', 'Dinde', 'Poisson', 'Autre animal'],
     age: 'Âge (années ou mois)',
