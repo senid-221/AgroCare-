@@ -51,7 +51,7 @@ export function ResearchCenter() {
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, [load]);
 
   const projectMembers = useMemo(() => data.members.filter(x => x.projectId === selected?.id), [data.members, selected?.id]);
   const projectExperiments = useMemo(() => data.experiments.filter(x => x.projectId === selected?.id), [data.experiments, selected?.id]);
