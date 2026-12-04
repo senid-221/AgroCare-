@@ -35,7 +35,7 @@ export function ResearchCenter() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [formType, setFormType] = useState<'member' | 'experiment' | 'reference' | 'document'>('experiment');
+  const [formType, setFormType] = useState<'project' | 'member' | 'experiment' | 'reference' | 'document'>('experiment');
   const [form, setForm] = useState<Record<string, string>>({});
 
   const selected = data.projects.find(project => project.id === selectedId) || data.projects[0];
@@ -61,12 +61,12 @@ export function ResearchCenter() {
   const openForm = (type: typeof formType) => { setFormType(type); setForm({}); setShowForm(true); setError(''); setNotice(''); };
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!selected) return;
+    if (!selected && formType !== 'project') return;
     setSaving(true); setError(''); setNotice('');
     try {
       const response = await fetch('/api/admin/research', {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, type: formType, projectId: selected.id }),
+        body: JSON.stringify({ ...form, type: formType, projectId: selected?.id }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'Could not save this research record.');
@@ -87,7 +87,7 @@ export function ResearchCenter() {
   return <main className="mx-auto min-h-screen max-w-6xl space-y-6 bg-slate-50 px-4 py-7 sm:px-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><p className="text-xs font-bold tracking-[0.16em] text-blue-700">AGROCARE · SCIENTIFIC WORKSPACE</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">Research Center</h1><p className="mt-2 max-w-2xl text-sm text-slate-600">Ahantu hamwe ho gucunga imishinga, abashakashatsi, ibizamini n’ibimenyetso bya siyansi.</p></div>
-      <div className="flex gap-2"><a href="/admin" className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">Admin home</a><button onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"><RefreshCw className="h-4 w-4"/>Ongera urebe</button></div>
+      <div className="flex gap-2"><button onClick={() => openForm('project')} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-blue-700 px-3 text-sm font-semibold text-white"><Plus className="h-4 w-4"/>Umushinga mushya</button><a href="/admin" className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">Admin home</a><button onClick={() => void load()} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700"><RefreshCw className="h-4 w-4"/>Ongera urebe</button></div>
     </header>
 
     {error && <div role="alert" className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"><X className="mt-0.5 h-4 w-4 shrink-0"/>{error}</div>}
@@ -140,9 +140,10 @@ export function ResearchCenter() {
       </section>
     </>}
 
-    {showForm && selected && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 sm:items-center sm:p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowForm(false); }}>
+    {showForm && (selected || formType === 'project') && <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 p-0 sm:items-center sm:p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setShowForm(false); }}>
       <form onSubmit={save} className="max-h-[92vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl sm:p-6">
-        <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-slate-950">{formType === 'member' ? 'Ongeramo umufatanyabikorwa' : formType === 'experiment' ? 'Andika ikizamini giteganyijwe' : formType === 'reference' ? 'Ongeramo isoko rya siyansi' : 'Ongeramo inyandiko'}</h2><button type="button" onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close"><X className="h-5 w-5"/></button></div>
+        <div className="flex items-center justify-between"><h2 className="text-lg font-bold text-slate-950">{formType === 'project' ? 'Tangiza umushinga mushya' : formType === 'member' ? 'Ongeramo umufatanyabikorwa' : formType === 'experiment' ? 'Andika ikizamini giteganyijwe' : formType === 'reference' ? 'Ongeramo isoko rya siyansi' : 'Ongeramo inyandiko'}</h2><button type="button" onClick={() => setShowForm(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close"><X className="h-5 w-5"/></button></div>
+        {formType === 'project' && <><Field label="Izina ry’umushinga" name="title" form={form} setForm={setForm} required/><Field label="Indwara cyangwa icyerekezo" name="focus" form={form} setForm={setForm} required/><Field label="Intego y’ubushakashatsi" name="objective" form={form} setForm={setForm} required area/><label className="block text-sm font-medium text-slate-700">Icyiciro<select value={form.researchArea || 'crop'} onChange={e => setForm(p => ({...p,researchArea:e.target.value}))} className="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="crop">Indwara z’ibihingwa</option><option value="livestock">Indwara z’amatungo</option><option value="cross_cutting">Ubushakashatsi rusange</option></select></label></>}
         {formType === 'member' && <><Field label="Amazina" name="fullName" form={form} setForm={setForm} required/><Field label="Ikigo akorera" name="institution" form={form} setForm={setForm} required/><Field label="Ubumenyi / umwuga" name="expertise" form={form} setForm={setForm} required/><Field label="Email (si ngombwa)" name="email" form={form} setForm={setForm}/><label className="block text-sm font-medium text-slate-700">Uruhare<select value={form.role || 'collaborator'} onChange={e => setForm(p => ({...p, role:e.target.value}))} className="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="principal_investigator">Principal investigator</option><option value="researcher">Researcher</option><option value="laboratory_partner">Laboratory partner</option><option value="advisor">Advisor</option><option value="collaborator">Collaborator</option></select></label></>}
         {formType === 'experiment' && <><Field label="Izina ry’ikizamini" name="title" form={form} setForm={setForm} required/><Field label="Hypothesis / ikibazo tugerageza gusubiza" name="hypothesis" form={form} setForm={setForm} required area/><Field label="Uburyo bwateganyijwe (method summary)" name="methodSummary" form={form} setForm={setForm} required area/><Field label="Umushakashatsi uzayobora (niba ahari)" name="leadResearcher" form={form} setForm={setForm}/><p className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">Iyi nyandiko ni igitekerezo gusa. Ntihindura status y’ikizamini ngo ibe approved; uruhushya n’isuzuma ry’umutekano bigomba kubanza kuboneka.</p></>}
         {formType === 'reference' && <><Field label="Umutwe w’inyandiko" name="title" form={form} setForm={setForm} required/><Field label="Abanditsi" name="authors" form={form} setForm={setForm}/><Field label="Umwaka yasohotsemo" name="publicationYear" form={form} setForm={setForm}/><Field label="HTTPS URL" name="sourceUrl" form={form} setForm={setForm} required/><Field label="Icyo iyi nyandiko itumarira" name="notes" form={form} setForm={setForm} area/></>}
