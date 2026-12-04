@@ -778,9 +778,11 @@ export function NextNextWizard({
 
                     <div className="flex items-center gap-6 border-t border-[#E2E8F0] pt-3 sm:border-t-0 sm:pt-0">
                       <div>
-                        <div className="text-sm text-[#4C5A67]">{dict.wizard.confidence}</div>
-                        <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
-                          {diagnosis.confidencePct}%
+                        <div className="text-sm text-[#4C5A67]">{dict.wizard.verification.title}</div>
+                        <div className="mt-1 text-sm font-bold text-[#0F172A]">
+                          {diagnosis.verificationStatus
+                            ? dict.wizard.verification[diagnosis.verificationStatus]
+                            : dict.wizard.verification.insufficient}
                         </div>
                       </div>
                       <div>
@@ -925,10 +927,6 @@ export function NextNextWizard({
                               <span className="text-sm font-bold text-[#0F172A]">
                                 <span className="mr-1.5 text-[#475569] tabular-nums">{index + 1}.</span>{item.condition}
                               </span>
-                              <span className="text-xs font-semibold text-[#00549E] tabular-nums">{item.likelihoodPct}%</span>
-                            </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                              <div className="h-full rounded-full bg-[#00549E]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
                             </div>
                             <dl className="mt-2 space-y-1 text-xs leading-relaxed">
                               {item.supportingEvidence ? (
