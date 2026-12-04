@@ -75,6 +75,7 @@ function apiReasonLabel(reason: string, language: Language): string {
     no_results: { rw: 'Serivisi yarakiriye ifoto ariko ntiyabona ibimenyetso bihagije.', en: 'The provider received the image but returned no usable evidence.', fr: 'Le fournisseur a reçu l’image, mais n’a retourné aucun indice exploitable.' },
     not_a_plant: { rw: 'Ifoto yasuzumwe ntigaragaza igihingwa.', en: 'The submitted image was not identified as a plant.', fr: 'L’image envoyée n’a pas été identifiée comme une plante.' },
     no_image: { rw: 'Nta foto yagejejwe kuri iyi serivisi.', en: 'No image was sent to this provider.', fr: 'Aucune image n’a été envoyée à ce service.' },
+    not_checked: { rw: 'Iyi API ntiyageragejwe kuko OpenAI itari gushyirwaho.', en: 'This API was not checked because OpenAI is not configured.', fr: 'Cette API n’a pas été vérifiée car OpenAI n’est pas configurée.' },
     request_failed: { rw: 'Ubusabe bwa AI bwanze kurangira. Reba amakuru ya API n’imiterere y’ubusabe.', en: 'The AI request failed. Check API configuration and request details.', fr: 'La requête IA a échoué. Vérifiez la configuration API et la requête.' },
   };
   if (labels[reason]) return labels[reason][language];
