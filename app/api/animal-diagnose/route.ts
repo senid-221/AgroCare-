@@ -113,6 +113,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415, headers: NO_STORE });
     }
     const cleanImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    if (!cleanImageBase64) {
+      return NextResponse.json({ error: 'A clear animal photo is required for AI assessment. Select the animal and upload its photo.' }, { status: 400, headers: NO_STORE });
+    }
     if (imageBase64 && !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanImageBase64)) {
       return NextResponse.json({ error: 'Invalid image data.' }, { status: 400, headers: NO_STORE });
     }
@@ -159,7 +162,8 @@ export async function POST(req: NextRequest) {
     const validAssessment = typeof parsed?.possibleDisease === 'string' && parsed.possibleDisease.trim().length > 0
       && typeof parsed?.summary === 'string' && parsed.summary.trim().length > 0
       && ['low', 'medium', 'high'].includes(parsed?.urgency)
-      && Number.isFinite(Number(parsed?.confidencePct))
+      && typeof parsed?.confidencePct === 'number'
+      && Number.isFinite(parsed.confidencePct)
       && requiredLists.every((key) => Array.isArray(parsed?.[key]) && parsed[key].every((item: unknown) => typeof item === 'string'));
     if (!validAssessment) {
       console.error('Animal assessment rejected: OpenAI returned an incomplete diagnosis object.');
