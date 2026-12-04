@@ -88,52 +88,52 @@ export const CROPS: CropInfo[] = [
     sampleImage: '/samples/bananas.jpg',
   },
   {
-    id: 'sweet_potatoes', name: { rw: 'Ibijumba', en: 'Sweet potatoes', fr: 'Patates douces' }, baseYieldKgPerAre: 120, esokoPriceRwfPerKg: 400, fertilizerCode: 'Compost + balanced NPK',
+    id: 'sweet_potatoes', name: { rw: 'Ibijumba', en: 'Sweet potatoes', fr: 'Patates douces' }, baseYieldKgPerAre: 120, esokoPriceRwfPerKg: 400, fertilizerCode: 'Compost + balanced NPK', sampleImage: '/samples/sweet_potatoes.jpg',
   },
   {
-    id: 'sorghum', name: { rw: 'Amasaka', en: 'Sorghum', fr: 'Sorgho' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 550, fertilizerCode: 'Compost + locally recommended NPK',
+    id: 'sorghum', name: { rw: 'Amasaka', en: 'Sorghum', fr: 'Sorgho' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 550, fertilizerCode: 'Compost + locally recommended NPK', sampleImage: '/samples/sorghum.jpg',
   },
   {
-    id: 'wheat', name: { rw: 'Ingano', en: 'Wheat', fr: 'Blé' }, baseYieldKgPerAre: 28, esokoPriceRwfPerKg: 600, fertilizerCode: 'DAP + split nitrogen per soil test',
+    id: 'wheat', name: { rw: 'Ingano', en: 'Wheat', fr: 'Blé' }, baseYieldKgPerAre: 28, esokoPriceRwfPerKg: 600, fertilizerCode: 'DAP + split nitrogen per soil test', sampleImage: '/samples/wheat.jpg',
   },
   {
-    id: 'millet', name: { rw: 'Uburo', en: 'Millet', fr: 'Mil' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 700, fertilizerCode: 'Compost + balanced nutrients',
+    id: 'millet', name: { rw: 'Uburo', en: 'Millet', fr: 'Mil' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 700, fertilizerCode: 'Compost + balanced nutrients', sampleImage: '/samples/millet.jpg',
   },
   {
-    id: 'soybeans', name: { rw: 'Soya', en: 'Soybeans', fr: 'Soja' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 850, fertilizerCode: 'Inoculated seed + phosphorus per soil test',
+    id: 'soybeans', name: { rw: 'Soya', en: 'Soybeans', fr: 'Soja' }, baseYieldKgPerAre: 18, esokoPriceRwfPerKg: 850, fertilizerCode: 'Inoculated seed + phosphorus per soil test', sampleImage: '/samples/soybeans.jpg',
   },
   {
-    id: 'groundnuts', name: { rw: 'Ubunyobwa', en: 'Groundnuts', fr: 'Arachide' }, baseYieldKgPerAre: 16, esokoPriceRwfPerKg: 1100, fertilizerCode: 'Gypsum/calcium where soil test indicates',
+    id: 'groundnuts', name: { rw: 'Ubunyobwa', en: 'Groundnuts', fr: 'Arachide' }, baseYieldKgPerAre: 16, esokoPriceRwfPerKg: 1100, fertilizerCode: 'Gypsum/calcium where soil test indicates', sampleImage: '/samples/groundnuts.jpg',
   },
   {
-    id: 'peas', name: { rw: 'Amashaza', en: 'Peas', fr: 'Pois' }, baseYieldKgPerAre: 20, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+    id: 'peas', name: { rw: 'Amashaza', en: 'Peas', fr: 'Pois' }, baseYieldKgPerAre: 20, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK', sampleImage: '/samples/peas.jpg',
   },
   {
-    id: 'onions', name: { rw: 'Ibitunguru', en: 'Onions', fr: 'Oignons' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Well-cured compost + balanced NPK',
+    id: 'onions', name: { rw: 'Ibitunguru', en: 'Onions', fr: 'Oignons' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Well-cured compost + balanced NPK', sampleImage: '/samples/onions.jpg',
   },
   {
-    id: 'cabbage', name: { rw: 'Amashu', en: 'Cabbage', fr: 'Chou' }, baseYieldKgPerAre: 250, esokoPriceRwfPerKg: 450, fertilizerCode: 'Compost + split nitrogen per soil test',
+    id: 'cabbage', name: { rw: 'Amashu', en: 'Cabbage', fr: 'Chou' }, baseYieldKgPerAre: 250, esokoPriceRwfPerKg: 450, fertilizerCode: 'Compost + split nitrogen per soil test', sampleImage: '/samples/cabbage.jpg',
   },
   {
-    id: 'carrots', name: { rw: 'Karoti', en: 'Carrots', fr: 'Carottes' }, baseYieldKgPerAre: 220, esokoPriceRwfPerKg: 500, fertilizerCode: 'Mature compost + balanced NPK',
+    id: 'carrots', name: { rw: 'Karoti', en: 'Carrots', fr: 'Carottes' }, baseYieldKgPerAre: 220, esokoPriceRwfPerKg: 500, fertilizerCode: 'Mature compost + balanced NPK', sampleImage: '/samples/carrots.jpg',
   },
   {
-    id: 'peppers', name: { rw: 'Urusenda', en: 'Sweet and hot peppers', fr: 'Poivrons et piments' }, baseYieldKgPerAre: 150, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+    id: 'peppers', name: { rw: 'Urusenda', en: 'Sweet and hot peppers', fr: 'Poivrons et piments' }, baseYieldKgPerAre: 150, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK', sampleImage: '/samples/peppers.jpg',
   },
   {
-    id: 'eggplant', name: { rw: 'Intoryi', en: 'Eggplant', fr: 'Aubergine' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Compost + balanced NPK',
+    id: 'eggplant', name: { rw: 'Intoryi', en: 'Eggplant', fr: 'Aubergine' }, baseYieldKgPerAre: 180, esokoPriceRwfPerKg: 650, fertilizerCode: 'Compost + balanced NPK', sampleImage: '/samples/eggplant.jpg',
   },
   {
-    id: 'avocado', name: { rw: 'Avoka', en: 'Avocado', fr: 'Avocat' }, baseYieldKgPerAre: 55, esokoPriceRwfPerKg: 700, fertilizerCode: 'Mulch + mature manure based on tree age',
+    id: 'avocado', name: { rw: 'Avoka', en: 'Avocado', fr: 'Avocat' }, baseYieldKgPerAre: 55, esokoPriceRwfPerKg: 700, fertilizerCode: 'Mulch + mature manure based on tree age', sampleImage: '/samples/avocado.jpg',
   },
   {
-    id: 'citrus', name: { rw: 'Amacunga n’indimu', en: 'Citrus', fr: 'Agrumes' }, baseYieldKgPerAre: 70, esokoPriceRwfPerKg: 600, fertilizerCode: 'Mature manure + balanced nutrients by tree age',
+    id: 'citrus', name: { rw: 'Amacunga n’indimu', en: 'Citrus', fr: 'Agrumes' }, baseYieldKgPerAre: 70, esokoPriceRwfPerKg: 600, fertilizerCode: 'Mature manure + balanced nutrients by tree age', sampleImage: '/samples/citrus.jpg',
   },
   {
-    id: 'sunflower', name: { rw: 'Izuba-rirashe', en: 'Sunflower', fr: 'Tournesol' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK',
+    id: 'sunflower', name: { rw: 'Izuba-rirashe', en: 'Sunflower', fr: 'Tournesol' }, baseYieldKgPerAre: 12, esokoPriceRwfPerKg: 900, fertilizerCode: 'Compost + balanced NPK', sampleImage: '/samples/sunflower.jpg',
   },
   {
-    id: 'sugarcane', name: { rw: 'Ibisheke', en: 'Sugarcane', fr: 'Canne à sucre' }, baseYieldKgPerAre: 450, esokoPriceRwfPerKg: 120, fertilizerCode: 'Organic matter + split nutrients per soil test',
+    id: 'sugarcane', name: { rw: 'Ibisheke', en: 'Sugarcane', fr: 'Canne à sucre' }, baseYieldKgPerAre: 450, esokoPriceRwfPerKg: 120, fertilizerCode: 'Organic matter + split nutrients per soil test', sampleImage: '/samples/sugarcane.jpg',
   },
 ];
 
@@ -207,7 +207,7 @@ interface OfflineRule {
 const OFFLINE_DISEASE_RULES: OfflineRule[] = [
   {
     code: 'POTATO_LATE_BLIGHT',
-    cropIds: ['potatoes', 'tomatoes'],
+    cropIds: ['potatoes'],
     triggers: ['brown_spots', 'white_mold', 'stem_rot'],
     severity: 'high',
     pathogenType: {
@@ -216,9 +216,9 @@ const OFFLINE_DISEASE_RULES: OfflineRule[] = [
       fr: 'Mildiou (Phytophthora infestans)',
     },
     diseaseName: {
-      rw: 'Imvura y’Ibirayi / Kirabiranya (Late Blight)',
-      en: 'Late Blight (Phytophthora)',
-      fr: 'Mildiou de la pomme de terre / tomate',
+      rw: 'Kirabiranya cy’Ibirayi (Late Blight)',
+      en: 'Irish Potato Late Blight',
+      fr: 'Mildiou de la pomme de terre',
     },
     summary: {
       rw: 'Indwara ikwirakwira vuba mu gihe cy’imvura n’ubukonje, igatera amababi kubora no kugabanya umusaruro hejuru ya 60%.',
@@ -482,6 +482,408 @@ const OFFLINE_DISEASE_RULES: OfflineRule[] = [
       },
     ],
     smartNkunganireInput: 'Sodium Hypochlorite Disinfectant + Organic Compost + KCl',
+  },
+  {
+    code: 'TOMATO_LATE_BLIGHT',
+    cropIds: ['tomatoes'],
+    triggers: ['brown_spots', 'white_mold', 'fruit_lesions', 'stem_rot'],
+    severity: 'high',
+    pathogenType: { rw: 'Igihumyo (Phytophthora infestans)', en: 'Oomycete Fungus (Phytophthora infestans)', fr: 'Mildiou (Phytophthora infestans)' },
+    diseaseName: { rw: 'Kirabiranya cy’Inyanya (Late Blight)', en: 'Tomato Late Blight', fr: 'Mildiou de la tomate' },
+    summary: { rw: 'Iyi ndwara yihuta cyane mu gihe cy’imvura n’ubukonje; itera utudomo ku mababi no ku matunda, igatuma umusaruro ugabanuka cyane.', en: 'A fast-moving cool-wet disease that spots leaves and rots fruit before harvest if not checked.', fr: 'Maladie rapide du frais et de l’humidité qui tache les feuilles et pourrit les fruits.' },
+    immediateActions: [
+      { rw: 'Kura amababi n’amatunda byafashwe ukabijyana kure y’umurima, ntibisigarire mu murima.', en: 'Remove infected leaves and fruit from the plot and destroy them away from the field.', fr: 'Retirez feuilles et fruits infectés et détruisez-les loin de la parcelle.' },
+      { rw: 'Hira ku ma gitondo kugira ngo amababi yumuke vuba, ukureko imyanya y’umwuka ihagije.', en: 'Water at the root in the morning so foliage dries fast, and open the canopy for airflow.', fr: 'Arrosez au pied le matin et aérez la frondaison.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ibihumyo wemejwe na RAB (urugero: Mancozeb cyangwa Metalaxyl-M) ukurikije ingano iri ku karita yawo, oya ku minsi 7 mu mvura.', en: 'Apply a RAB-registered oomycete fungicide (for example mancozeb or metalaxyl-M) strictly at the label rate on a 7-day cycle while rains continue.', fr: 'Appliquez un fongicide homologué RAB (mancozèbe ou métalaxyl-M) à la dose indiquée sur l’emballage, tous les 7 jours.' },
+      { rw: 'Menyesha Agronome w’Umurenge niba irenga 20% by’umurima byafashwe.', en: 'Notify the Sector Agronomist once more than 20% of the plot shows active lesions.', fr: 'Alertez l’Agronome de secteur au-delà de 20 % de la parcelle touchée.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Koresha imbuto zemejwe, ubungabuke intera iri hagati y’ibihingwa, kandi ugaragaze amababi yo hasi.', en: 'Use certified seed, keep plant spacing, and stake or prune lower leaflets off the soil.', fr: 'Semence certifiée, espacement et taille des folioles basses.' },
+    ],
+    smartNkunganireInput: 'Mancozeb 80% WP (rate per label) + Metalaxyl-M (rate per label)',
+  },
+  {
+    code: 'TOMATO_BACTERIAL_WILT',
+    cropIds: ['tomatoes'],
+    triggers: ['wilting', 'stem_rot', 'yellow_leaves'],
+    severity: 'high',
+    pathogenType: { rw: 'Bakteriya (Ralstonia solanacearum)', en: 'Bacterial Pathogen (Ralstonia solanacearum)', fr: 'Bactérie (Ralstonia solanacearum)' },
+    diseaseName: { rw: 'Kwararika kw’Inyanya (Bacterial Wilt)', en: 'Tomato Bacterial Wilt', fr: 'Flétrissement bactérien de la tomate' },
+    summary: { rw: 'Igihingwa kirarabirana ku manywa kigakira ijoro, hanyuma kikuma burundu n’igiti gihinduka ikigina; iyi ndwara iboneka mu butaka bwinshi amazi.', en: 'Plants wilt in the heat of the day and recover overnight, then collapse with browning stems; the bacterium persists in waterlogged soil.', fr: 'Flétrissement diurne puis mort de la plante, tiges brunies ; la bactérie persiste dans les sols détrempés.' },
+    immediateActions: [
+      { rw: 'Kura igihingwa cyararitse ubujyane kure y’umurima, ntukibutse mu murima.', en: 'Dig out wilted plants and destroy them away from the field — never compost them in place.', fr: 'Arrachez et détruisez les plantes flétries loin de la parcelle.' },
+      { rw: 'Koza intoki n’ibikoresho nyuma yo gukoraho, kuko bakteriya ikwirakwizwa n’ibikoresho.', en: 'Wash hands and tools after handling sick plants; the bacteria spread on blades.', fr: 'Lavez mains et outils après contact, la bactérie se propage par les lames.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Nta muti ushobora gukiza igihingwa cyarafashwe burundu; simbuza ubwoko bwihanganira iyi ndwara ukurikije inama za RAB n’iza Agronome.', en: 'No spray cures a plant already infected — replace with tolerant varieties on RAB and Sector Agronomist advice.', fr: 'Aucun traitement ne guérit une plante atteinte ; variétés tolérantes sur avis RAB / Agronome.' },
+      { rw: 'Tangaza imirongo n’ukureho amazi yikubiriyeho kugira ngo ubutaka bwumuke.', en: 'Open drainage channels so the bed dries and standing water leaves the root zone.', fr: 'Creusez des drains pour assécher la planche.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Zunguruke inyanya n’ibihingwa bidafitanye isano (umuceri cyangwa ibigori) imyaka ibiri cyangwa irenga.', en: 'Rotate tomatoes away from solanaceous crops for two seasons or more, ideally through rice or maize.', fr: 'Rotation hors solanacées pendant deux saisons, idéalement via riz ou maïs.' },
+    ],
+    smartNkunganireInput: 'Tolerant certified varieties + drainage works + crop rotation',
+  },
+  {
+    code: 'RICE_BLAST',
+    cropIds: ['rice'],
+    triggers: ['brown_spots', 'yellow_leaves'],
+    severity: 'high',
+    pathogenType: { rw: 'Igihumyo (Magnaporthe oryzae)', en: 'Fungal Pathogen (Magnaporthe oryzae)', fr: 'Champignon (Magnaporthe oryzae)' },
+    diseaseName: { rw: 'Indwara y’Ibiba ry’Umuceri (Rice Blast)', en: 'Rice Blast', fr: 'Magnaporiose du riz' },
+    summary: { rw: 'Itera utudomo dusa n’amaso ku mababi no ku mutwe w’umuceri, bigatuma ibara ridakura neza.', en: 'Produces eye-shaped leaf spots and neck rot that empty the panicle before grain fill.', fr: 'Taches en forme d’œil et nécrose du col qui vident la panicule.' },
+    immediateActions: [
+      { rw: 'Reba niba utudomo turi ku mutwe (neck blast), ukuremo ibihingwa bikomeye byafashwe.', en: 'Check the panicle neck; pull and burn severely infected plants.', fr: 'Inspectez le col de la panicule et retirez les plantes très touchées.' },
+      { rw: 'Ntongere ifumbire ya azote (urea) igihe indwara iri gukuba.', en: 'Stop further nitrogen top-dressing while the outbreak is active.', fr: 'Suspendez les apports d’azote pendant l’épidémie.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti w’ibihumyo wemejwe na RAB ku muceri (urugero: Tricyclazole cyangwa Isoprothiolane) ukurikije ingano yo ku karita.', en: 'Use a RAB-registered rice blast fungicide (for example tricyclazole or isoprothiolane) exactly at the label dose.', fr: 'Utilisez un fongicide riz homologué RAB (tricyclazole ou isoprothiolane) à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto z’umuceri zirobanuye zemejwe, ungabanye ubwinshi bw’ibihingwa kuri m².', en: 'Sow certified resistant varieties and avoid over-dense transplanting.', fr: 'Semences certifiées et repiquage peu dense.' },
+    ],
+    smartNkunganireInput: 'Tricyclazole 75% WP (rate per label) + certified resistant seed',
+  },
+  {
+    code: 'COFFEE_LEAF_RUST',
+    cropIds: ['coffee'],
+    triggers: ['rust_pustules', 'yellow_leaves'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Hemileia vastatrix)', en: 'Fungal Pathogen (Hemileia vastatrix)', fr: 'Champignon (Hemileia vastatrix)' },
+    diseaseName: { rw: 'Ingese y’Ikawa (Coffee Leaf Rust)', en: 'Coffee Leaf Rust', fr: 'Rouille du caféier' },
+    summary: { rw: 'Igira utudomo tw’umuhondo bumeze nk’ingese munsi y’ibibabi, bigatuma ibibabi bicika n’umusaruro ukagabanuka.', en: 'Yellow-orange powdery pustules form under the leaves, causing early leaf drop and weak cherry fill.', fr: 'Pustules orangées sous les feuilles, chute foliaire et baisse de récolte.' },
+    immediateActions: [
+      { rw: 'Kusanya ibibabi byaguye ubijyane kure y’ikawa, ntubisigaze munsi y’igiti.', en: 'Collect and remove fallen leaves away from the coffee rows.', fr: 'Ramassez et éloignez les feuilles tombées.' },
+      { rw: 'Sunika ibiti kugira ngo urumuri n’umwuka bihagire mu giti.', en: 'Prune shade and open the canopy so air and light move through.', fr: 'Taillez et aérez la frondaison.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ibihumyo wemejwe na RAB ku kawa (urugero: Copper oxychloride / Bordeaux) ukurikije ingano yo ku karita.', en: 'Apply a RAB-registered copper fungicide for coffee at the label dose.', fr: 'Appliquez une bouillie cuivrique homologuée à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Gira isaso n’ifumbire y’imborera kugira ngo ibiti bikomeze, ukoreshe ubworozi bwemejwe.', en: 'Maintain mulch and organic fertility, and use recommended planting material.', fr: 'Paillage, fertilité organique et matériel végétal recommandé.' },
+    ],
+    smartNkunganireInput: 'Copper oxychloride (rate per label) + mature compost',
+  },
+  {
+    code: 'SWEET_POTATO_WEAVIL',
+    cropIds: ['sweet_potatoes'],
+    triggers: ['insect_holes', 'wilting'],
+    severity: 'medium',
+    pathogenType: { rw: 'Udusimba (Cylas formicarius)', en: 'Insect Pest (Sweet Potato Weevil)', fr: 'Ravageur (Charançon du patate douce)' },
+    diseaseName: { rw: 'Udusimba tw’Ibijumba (Sweet Potato Weevil)', en: 'Sweet Potato Weevil', fr: 'Charançon des patates douces' },
+    summary: { rw: 'Utunyamajwi turya ibiziba, bigatera impumuro mbi n’ibijumba bitari byo kurya cyangwa kubika.', en: 'Larvae bore into the storage roots, causing bitter, unmarketable tubers and poor keeping.', fr: 'Les larves forent les tubercules, rendant la récolte amère et mal conservable.' },
+    immediateActions: [
+      { rw: 'Cukura ibijumba vuba nyuma yo gukata, ntubisigaze mu butaka.', en: 'Lift roots promptly and never leave them exposed in the field.', fr: 'Récoltez vite et ne laissez aucun tubercule en terre.' },
+      { rw: 'Kura ibihingwa byafashwe ubijyane kure, ntubyare ibiziba byafashwe.', en: 'Rogue out and destroy infested plants; never plant damaged roots.', fr: 'Détruisez les plantes touchées et ne plantez jamais des tubercules abîmés.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Ngisha Agronome w’Umurenge kuri insektiside yemejwe ku bijumba; irinde gukoresha ingano itari ku karita.', en: 'Ask the Sector Agronomist which registered insecticide fits sweet potato, and never exceed the label dose.', fr: 'Demandez à l’Agronome l’insecticide homologué et respectez la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera ku butaka bworoshye, ukoreshe isaso, kandi uzunguruke ibihingwa (rotation).', en: 'Plant in light soil, ridge properly, mulch, and rotate away from sweet potato.', fr: 'Sol léger, buttage, paillage et rotation.' },
+    ],
+    smartNkunganireInput: 'Registered insecticide per label + clean planting vines',
+  },
+  {
+    code: 'SORGHUM_ANTRACNOSE',
+    cropIds: ['sorghum'],
+    triggers: ['brown_spots', 'leaf_curl'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Colletotrichum spp.)', en: 'Fungal Pathogen (Colletotrichum spp.)', fr: 'Champignon (Colletotrichum spp.)' },
+    diseaseName: { rw: 'Indwara y’Utudomo ku Masaka (Sorghum Anthracnose)', en: 'Sorghum Anthracnose', fr: 'Anthracnose du sorgho' },
+    summary: { rw: 'Itera utudomo duto tw’ikigina ku mababi no ku giti, igahindura amababi umuhondo no kugabanya uburebure bw’ikigumpe.', en: 'Small dark leaf and stalk lesions yellow the canopy and shrink grain heads.', fr: 'Petites taches foliaires et de tige, jaunissement et épis réduits.' },
+    immediateActions: [
+      { rw: 'Sunika ibihingwa byinshi byafashwe mbere y’uko ikigumpe kigaragara.', en: 'Cut out heavily infected plants before heading.', fr: 'Supprimez les plantes très touchées avant l’épiaison.' },
+      { rw: 'Kwirinda gutera amazi hejuru y’ibihingwa nijoro.', en: 'Avoid late-day overhead watering that keeps leaves wet.', fr: 'Évitez l’irrigation tardive sur le feuillage.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti w’ibihumyo wemejwe na RAB ku masaka ukurikije ingano iri ku karita yawo.', en: 'Use a RAB-registered cereal fungicide at the label dose only.', fr: 'Fongicide céréales homologué RAB à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Hinga imbuto zemejwe, uzunguruke ibihingwa, kandi utubike neza mbere yo gutera.', en: 'Sow certified seed, rotate cereals, and cure stalks before planting.', fr: 'Semence certifiée, rotation et stockage propre des tiges.' },
+    ],
+    smartNkunganireInput: 'Registered cereal fungicide (rate per label) + certified seed',
+  },
+  {
+    code: 'WHEAT_STEM_RUST',
+    cropIds: ['wheat'],
+    triggers: ['rust_pustules', 'yellow_leaves'],
+    severity: 'high',
+    pathogenType: { rw: 'Igihumyo (Puccinia graminis)', en: 'Fungal Pathogen (Puccinia graminis)', fr: 'Champignon (Puccinia graminis)' },
+    diseaseName: { rw: 'Ingese y’Ingano (Wheat Stem Rust)', en: 'Wheat Stem Rust', fr: 'Rouille noire du blé' },
+    summary: { rw: 'Ibimeze nk’ingese z’ikigina ku giti no ku mababi, bigatuma ingano idakura neza kandi umusaruro ugabanuka.', en: 'Reddish-brown pustules split stems and leaves, shrivelling the grain.', fr: 'Pustules brun-rouge sur tiges et feuilles, grains ridés.' },
+    immediateActions: [
+      { rw: 'Sura umurima inshuro ebyiri mu cyumweru, wibanda ku ngingo z’ibihingwa.', en: 'Scout twice weekly, focusing on stems and leaf sheaths.', fr: 'Surveillance deux fois par semaine sur tiges et gaines.' },
+      { rw: 'Kura ibihingwa byafashwe cyane mbere y’uko ingese ikwirakwira.', en: 'Rogue severely infected plants before spores spread.', fr: 'Retirez les plantes très atteintes avant dissémination.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ingese wemejwe na RAB (urugero: Propiconazole cyangwa Tebuconazole) ku ngano, ukurikije ingano yo ku karita n’igihe cyo gutegereza.', en: 'Apply a RAB-registered cereal rust fungicide (for example propiconazole or tebuconazole) at the label dose and respect the harvest interval.', fr: 'Fongicide rouille homologué RAB à la dose de l’emballage, en respectant le délai de récolte.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto zirobanuye ku ngano, wirinde azote irenga.', en: 'Use certified resistant wheat varieties and avoid excess nitrogen.', fr: 'Variétés certifiées résistantes et azote maîtrisé.' },
+    ],
+    smartNkunganireInput: 'Propiconazole / Tebuconazole (rate per label) + resistant seed',
+  },
+  {
+    code: 'MILLET_DOWNY_MILDREW',
+    cropIds: ['millet'],
+    triggers: ['white_mold', 'yellow_leaves', 'leaf_curl'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Sclerospora graminicola)', en: 'Fungal Pathogen (Sclerospora graminicola)', fr: 'Champignon (Sclerospora graminicola)' },
+    diseaseName: { rw: 'Uruhumbu rw’Umweru ku Buro (Millet Downy Mildew)', en: 'Millet Downy Mildew', fr: 'Mildiou du mil' },
+    summary: { rw: 'Amababi ahinduka umuhondo hakaboneka uruhumbu rw’umweru munsi yayo, ibihingwa bikaguma bito.', en: 'Leaves pale yellow with a white downy growth underneath and stunted heads.', fr: 'Feuilles jaunies feutrées de blanc, épis chétifs.' },
+    immediateActions: [
+      { rw: 'Kura ibihingwa bifite uruhumbu ubijyane kure y’umurima.', en: 'Rogue out downy plants and destroy them away from the field.', fr: 'Arrachez les plantes feutrées et détruisez-les au loin.' },
+      { rw: 'Ubugabanye ubwinshi bw’ibihingwa kugira ngo umwuka uhagire.', en: 'Thin the stand so the canopy dries quickly.', fr: 'Éclaircissez pour sécher le couvert.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti wemejwe na RAB wo kubika imbuto za mil; irinde gutera umuti utari wemezwa ku buro.', en: 'Use a RAB-approved seed treatment for millet rather than an unregistered spray.', fr: 'Traitement de semences agréé RAB plutôt qu’un produit non homologué.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto nshya zemejwe, ukurikize intera yo gutera kandi uzunguruke ibihingwa.', en: 'Sow fresh certified seed at recommended spacing and rotate.', fr: 'Semence neuve certifiée, espacement et rotation.' },
+    ],
+    smartNkunganireInput: 'Approved millet seed treatment + certified seed',
+  },
+  {
+    code: 'SOYBEAN_FROGEYE_LEAF_SPOT',
+    cropIds: ['soybeans'],
+    triggers: ['brown_spots', 'yellow_leaves'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Cercospora sojina)', en: 'Fungal Pathogen (Cercospora sojina)', fr: 'Champignon (Cercospora sojina)' },
+    diseaseName: { rw: 'Utudomo tw’Amaso ku Soya (Frogeye Leaf Spot)', en: 'Soybean Frogeye Leaf Spot', fr: 'Septoriose du soja' },
+    summary: { rw: 'Utudomo tumeze nk’amaso ku mababi, dufite impeta y’umukara, bigatuma ibibabi bicika kare.', en: 'Target-shaped spots with dark margins cause early leaf fall and light pods.', fr: 'Taches oculées à bord noir, chute précoce des feuilles.' },
+    immediateActions: [
+      { rw: 'Menya niba utudomo turi ku mababi yo hejuru, aho byangiza umusaruro kurushaho.', en: 'Check upper leaves — infection there costs the most yield.', fr: 'Contrôlez les feuilles hautes, les plus coûteuses en rendement.' },
+      { rw: 'Kwirinda kunyereza ibihingwa byafashwe mu murima.', en: 'Avoid moving through wet foliage to slow spread.', fr: 'Évitez de circuler dans le feuillage mouillé.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ibihumyo wemejwe na RAB ku soya ukurikije ingano iri ku karita, cyane mu gihe cy’ubushyuhe n’ubukonje.', en: 'Apply a RAB-registered soybean fungicide at the label dose during humid flowering.', fr: 'Fongicide soja homologué à la dose de l’emballage en floraison humide.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Koresha imbuto zifite inokingo (inoculant) kandi uzunguruke soya n’ibindi bihingwa.', en: 'Inoculate seed and rotate soybeans away from previous soy plots.', fr: 'Inoculation des semences et rotation.' },
+    ],
+    smartNkunganireInput: 'Soybean inoculant + registered fungicide (rate per label)',
+  },
+  {
+    code: 'GROUNDNUT_ROSETTE',
+    cropIds: ['groundnuts'],
+    triggers: ['mosaic_streaks', 'leaf_curl', 'yellow_leaves'],
+    severity: 'high',
+    pathogenType: { rw: 'Virusi iyitwa n’udusimba (Groundnut rosette virus)', en: 'Aphid-Borne Virus (Groundnut Rosette)', fr: 'Virus transmis par pucerons (Rosette de l’arachide)' },
+    diseaseName: { rw: 'Indwara y’Urumuri ku Bunyobwa (Groundnut Rosette)', en: 'Groundnut Rosette', fr: 'Rosette de l’arachide' },
+    summary: { rw: 'Ibibabi byikubira bikahinduka umuhondo, igihingwa kiguma gito cyane ntigitange ibinyabisi.', en: 'Leaves curl and yellow, plants stay dwarfed and produce no pods.', fr: 'Feuilles recroquevillées, plantes naines sans récolte.' },
+    immediateActions: [
+      { rw: 'Kura ibihingwa bifite ibimenyetso ubijyane kure y’umurima.', en: 'Pull and destroy rosette plants well away from the crop.', fr: 'Arrachez et détruisez les plantes rosettées.' },
+      { rw: 'Reba udusimba tw’ibihanda (aphids) ku mababi mashya.', en: 'Inspect new growth for the aphids that carry the virus.', fr: 'Contrôlez les jeunes feuilles contre les pucerons vecteurs.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Ngisha Agronome kuri udusimba twa aphids; koresha gusa insektiside yemejwe ku bunyobwa n’ingano yo ku karita.', en: 'Confirm with the Sector Agronomist which registered aphid control suits groundnuts, applied at label dose.', fr: 'Validez avec l’Agronome un insecticide aphides homologué, à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera vuba mu mvura kugira ngo wirinde igihe cy’udusimba, koresha imbuto zemejwe.', en: 'Plant early with certified seed to escape peak aphid season.', fr: 'Semis précoce avec semence certifiée.' },
+    ],
+    smartNkunganireInput: 'Certified seed + registered aphid control (rate per label)',
+  },
+  {
+    code: 'PEA_POWDERY_MILDEW',
+    cropIds: ['peas'],
+    triggers: ['white_mold', 'yellow_leaves'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Erysiphe pisi)', en: 'Fungal Pathogen (Erysiphe pisi)', fr: 'Champignon (Erysiphe pisi)' },
+    diseaseName: { rw: 'Uruhumbu rw’Umweru ku Mashaza (Powdery Mildew)', en: 'Pea Powdery Mildew', fr: 'Oïdium du pois' },
+    summary: { rw: 'Ibibabi n’igiti bibonekaho ifu y’umweru, bigahinduka umuhondo kandi ibishyimbo bikagabanuka.', en: 'A white floury coating covers leaves and stems, yellowing them and shrinking pod fill.', fr: 'Feutrage blanc sur feuilles et tiges, jaunissement et grains petits.' },
+    immediateActions: [
+      { rw: 'Sunika ibihingwa bifashwe cyane hejuru kugira ngo umwuka uhagire.', en: 'Prune out the worst-covered growth to restore airflow.', fr: 'Supprimez les parties très feutrées pour aérer.' },
+      { rw: 'Hira mu manywa make kugira ngo amababi atama buhoro.', en: 'Water early so leaves are not wet into the evening.', fr: 'Irriguez tôt pour un feuillage sec le soir.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti wemejwe na RAB ku mahaza (urugero: sulfur cyangwa fongicide y’ibihumyo) ukurikije ingano yo ku karita.', en: 'Use a RAB-registered pea mildew product (for example sulfur) at the label dose.', fr: 'Produit pois homologué RAB (soufre) à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto zemejwe zirobanuye, uterane intera ihagije hagati y’imirongo.', en: 'Sow resistant certified seed with wide row spacing.', fr: 'Semence résistante certifiée et larges intervalles.' },
+    ],
+    smartNkunganireInput: 'Sulfur-based fungicide (rate per label) + resistant seed',
+  },
+  {
+    code: 'ONION_PURPLE_BLOTCH',
+    cropIds: ['onions'],
+    triggers: ['brown_spots', 'yellow_leaves', 'white_mold'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Alternaria porri)', en: 'Fungal Pathogen (Alternaria porri)', fr: 'Champignon (Alternaria porri)' },
+    diseaseName: { rw: 'Ibibara ry’Purupe ku Bitunguru (Purple Blotch)', en: 'Onion Purple Blotch', fr: 'Pourriture pourpre de l’oignon' },
+    summary: { rw: 'Hagaragara utudomo tw’purupe ku mababi, tukahinduka umukara bigatuma ibitunguru bitakura neza.', en: 'Purple-brown leaf blotches enlarge and kill tips, thinning the bulb.', fr: 'Taches pourpres qui nécrosent le feuillage et réduisent le bulbe.' },
+    immediateActions: [
+      { rw: 'Kusanya amababi yumye n’ayafashwe uyajyane kure y’umurima.', en: 'Collect dead and spotted leaf tips and destroy them.', fr: 'Ramassez et détruisez les pointes nécrosées.' },
+      { rw: 'Ntongere azote irenga igatuma amababi yoroha.', en: 'Avoid excess nitrogen that softens foliage.', fr: 'Évitez l’excès d’azote qui attendrit le feuillage.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ibihumyo wemejwe ku bitunguru ukurikije ingano iri ku karita, wibanda ku mababi yo hejuru.', en: 'Apply a RAB-registered onion fungicide at the label dose, covering upper leaves.', fr: 'Fongicide oignon homologué à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera ku butaka byuyuyunga, ukore drainage nziza, kandi ukize amababi yo hasi igihe cyo kubika.', en: 'Grow on well-drained beds and cure bulbs fully before storage.', fr: 'Planches bien drainées et séchage complet avant stockage.' },
+    ],
+    smartNkunganireInput: 'Onion fungicide (rate per label) + balanced NPK',
+  },
+  {
+    code: 'CABBAGE_DIAMONDBACK_MOTH',
+    cropIds: ['cabbage'],
+    triggers: ['insect_holes', 'yellow_leaves'],
+    severity: 'high',
+    pathogenType: { rw: 'Udusimba (Plutella xylostella)', en: 'Insect Pest (Diamondback Moth)', fr: 'Ravageur (Chenille des choux)' },
+    diseaseName: { rw: 'Imidende y’Amashu (Diamondback Moth)', en: 'Diamondback Moth Damage', fr: 'Chenille du chou (Plutella)' },
+    summary: { rw: 'Imidende mito irya ibibabi bigatuma biba utwenge, kandi imvura n’ubukonje bwongera ibihumyo.', en: 'Small caterpillars shot-hole the leaves and open the head to rot.', fr: 'Jeunes chenilles perçant les feuilles et favorisant la pourriture.' },
+    immediateActions: [
+      { rw: 'Torera imidende n’amagi mu gitondo, ubijye mu mwiro w’ahantu hari umuvuduko.', en: 'Hand-pick larvae and egg clusters each morning and destroy them.', fr: 'Ramassez chenilles et œufs le matin et détruisez-les.' },
+      { rw: 'Ikinge umurima n’urushundura ruto (mesh net) niba udusimba ari twinshi.', en: 'Cover beds with fine mesh where pressure is high.', fr: 'Couvrez les planches d’un filet fin si la pression est forte.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha Bt (Bacillus thuringiensis) cyangwa insektiside yemejwe na RAB ku mashu, ukurikije ingano yo ku karita n’igihe cyo gutegereza mbere yo kubera.', en: 'Use Bt or a RAB-registered brassica insecticide at the label dose, respecting the pre-harvest interval.', fr: 'Bt ou insecticide crucifères homologué à la dose de l’emballage, en respectant le délai avant récolte.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Zunguruka amashu n’ibindi bihingwa, ukure ibisigazwa by’amashu ya mbere mu murima.', en: 'Rotate brassicas and clear old cabbage trash between crops.', fr: 'Rotation des crucifères et nettoyage des résidus.' },
+    ],
+    smartNkunganireInput: 'Bacillus thuringiensis (rate per label) + fine mesh row cover',
+  },
+  {
+    code: 'CARROT_ALTERNARIA_LEAF_BLIGHT',
+    cropIds: ['carrots'],
+    triggers: ['brown_spots', 'yellow_leaves'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Alternaria dauci)', en: 'Fungal Pathogen (Alternaria dauci)', fr: 'Champignon (Alternaria dauci)' },
+    diseaseName: { rw: 'Amababi y’Ikigina ku Karoti (Alternaria Leaf Blight)', en: 'Carrot Alternaria Leaf Blight', fr: 'Alternariose de la carotte' },
+    summary: { rw: 'Imbibi z’ikigina zikikije utudomo ku mababi, zigahinduka umuhondo no kuma, karoti ntizikure.', en: 'Dark blotches with yellow halos collapse the tops and thin the roots.', fr: 'Taches brunes halos jaunes, flétrissement du fanage et racines grêles.' },
+    immediateActions: [
+      { rw: 'Sunika ibibabi bikomeye byafashwe ukuremo ibyatsi by’umurima.', en: 'Remove badly spotted leaves and clear field weeds.', fr: 'Retirez les feuilles très touchées et désherbez.' },
+      { rw: 'Ntuhire nijoro kugira ngo amababi atuma.', en: 'Stop evening irrigation so foliage dries.', fr: 'Évitez l’irrigation du soir.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti w’ibihumyo wemejwe ku karoti ukurikije ingano iri ku karita yawo.', en: 'Apply a RAB-registered carrot fungicide strictly at the label dose.', fr: 'Fongicide carotte homologué à la dose de l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto zemejwe kandi zitagira indwara, ukore intera ihagije mu mirongo.', en: 'Sow certified disease-free seed with adequate row spacing.', fr: 'Semence certifiée saine et espacement suffisant.' },
+    ],
+    smartNkunganireInput: 'Carrot fungicide (rate per label) + certified seed',
+  },
+  {
+    code: 'PEPPER_ANTHRACNOSE',
+    cropIds: ['peppers'],
+    triggers: ['fruit_lesions', 'brown_spots'],
+    severity: 'high',
+    pathogenType: { rw: 'Igihumyo (Colletotrichum spp.)', en: 'Fungal Pathogen (Colletotrichum spp.)', fr: 'Champignon (Colletotrichum spp.)' },
+    diseaseName: { rw: 'Imyenge y’Umukara ku Rusenda (Anthracnose)', en: 'Pepper Anthracnose Fruit Rot', fr: 'Anthracnose du piment et poivron' },
+    summary: { rw: 'Hagaragara imyenge y’umukara y’uzigamo ku tymberry, iryana umusaruro mu gihe cyo kubika.', en: 'Sunken dark rings rot the fruit late and empty the harvest in storage.', fr: 'Nécroses circulaires enfoncées pourrissant les fruits en conservation.' },
+    immediateActions: [
+      { rw: 'Kusanya imbuto zose zifite imyenge uzijyane kure y’umurima, ntuzigarukize nk’imbuto.', en: 'Gather every spotted fruit and destroy it — never save those as seed.', fr: 'Ramassez et détruisez tous les fruits tachés, sans en tirer de semences.' },
+      { rw: 'Kura ibibabi byo hasi bifite utudomo.', en: 'Strip spotted lower leaves.', fr: 'Retirez les feuilles basses tachées.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti w’ibihumyo wemejwe ku rusenda ukurikije ingano yo ku karita, wirinde kuytera igihe cy’ukwezi cy’umusaruro.', en: 'Use a RAB-registered solanaceous fungicide at the label dose and respect the harvest interval.', fr: 'Fongicide solanacées homologué à la dose de l’emballage, en respectant le délai de récolte.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Koresha imbuto zemejwe, ikora isaso, kandi uzunguruke ibirayi/inyanya n’urusenda.', en: 'Use certified seed, mulch, and rotate peppers away from potato and tomato.', fr: 'Semence certifiée, paillage, rotation hors solanacées.' },
+    ],
+    smartNkunganireInput: 'Pepper fungicide (rate per label) + organic mulch',
+  },
+  {
+    code: 'EGGPLANT_BACTERIAL_WILT',
+    cropIds: ['eggplant'],
+    triggers: ['wilting', 'stem_rot'],
+    severity: 'high',
+    pathogenType: { rw: 'Bakteriya (Ralstonia solanacearum)', en: 'Bacterial Pathogen (Ralstonia solanacearum)', fr: 'Bactérie (Ralstonia solanacearum)' },
+    diseaseName: { rw: 'Kwararika kw’Intoryi (Bacterial Wilt)', en: 'Eggplant Bacterial Wilt', fr: 'Flétrissement bactérien de l’aubergine' },
+    summary: { rw: 'Igihingwa kirarabirana umunsi kigakira ijoro, hanyuma kikuma burundu; umuzi n’igiti biba umukara.', en: 'Plants wilt by day and recover at night, then collapse with brown stems.', fr: 'Flétrissement diurne puis mort de la plante, tiges brunies.' },
+    immediateActions: [
+      { rw: 'Kura ibihingwa bifashwe ubijyane kure, ugaragaze umwobo wabyo n’ahari amazi.', en: 'Dig out infected plants and leave the pit open; do not irrigate toward it.', fr: 'Arrachez les plantes atteintes et n’irriguez pas vers la fosse.' },
+      { rw: 'Koza intoki n’ibikoresho nyuma yo gukora ku bihingwa byafashwe.', en: 'Wash hands and tools after touching sick plants.', fr: 'Lavez mains et outils après contact.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Nta muti ushobora gukiza igihingwa cyarafashwe; gusimbuza no gukoresha imbuto zirobanuye ni byo byonyine. Ngisha Agronome ku bwoko bwihanganira iyi ndwara.', en: 'No spray cures an infected plant — replace with grafted or tolerant varieties on agronomist advice.', fr: 'Aucun traitement ne guérit une plante atteinte ; variétés tolérantes/greffées sur avis agronomique.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Zunguruke ibihingwa bidafitanye isano (muceri/cereals), ukore drainage, kandi ukize ibisigazwa by’intoryi.', en: 'Rotate with non-solanaceous crops such as rice, drain beds, and clear eggplant debris.', fr: 'Rotation avec céréales, drainage et suppression des résidus.' },
+    ],
+    smartNkunganireInput: 'Tolerant/grafted planting material + drainage works',
+  },
+  {
+    code: 'AVOCADO_PHYTOPHTHORA_ROOT_ROT',
+    cropIds: ['avocado'],
+    triggers: ['wilting', 'yellow_leaves', 'stem_rot'],
+    severity: 'high',
+    pathogenType: { rw: 'Igihumyo cy’Imizi (Phytophthora cinnamomi)', en: 'So-borne Oomycete (Phytophthora cinnamomi)', fr: 'Oomycète du sol (Phytophthora cinnamomi)' },
+    diseaseName: { rw: 'Kubora kw’Imizi y’Avoka (Root Rot)', en: 'Avocado Phytophthora Root Rot', fr: 'Phytophtorose de l’avocatier' },
+    summary: { rw: 'Amababi ahinduka umuhondo agahuma hejuru y’igiti, imizi ikabora kubera amazi menshi.', en: 'Leaves yellow and the canopy thins from the top down as roots blacken in wet soil.', fr: 'Jaunissement et dépérissement par le haut, racines noyées.' },
+    immediateActions: [
+      { rw: 'Hagarika kuhira hafi y’igiti kandi ukureho amazi yikubiriyeho.', en: 'Stop watering around the trunk and clear standing water.', fr: 'Stoppez l’irrigation au tronc et drainez les eaux stagnantes.' },
+      { rw: 'Sunika igiti hejuru y’aho amazi ageza, ukore imirongo y’uko amazi yava.', en: 'Prune the crown and dig drainage channels away from the tree.', fr: 'Taillez la couronne et creusez des drains.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti wemejwe na RAB wa Phytophthora ku giti (urugero: Phosphonate injection cyangwa fosetil-Alu) ukurikije uburyo bwo ku karita; irinde kwihirira ingano.', en: 'Use a RAB-registered Phytophthora product (for example phosphonate) exactly as the label directs.', fr: 'Produit anti-Phytophthora homologué, strictement selon l’emballage.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera ku butaka bwuma neza, isaso itari hafi y’igiti, kandi koresha imbuto zitagira indwara.', en: 'Plant on well-drained land, keep mulch off the trunk, and use certified clean trees.', fr: 'Sol drainé, paillage éloigné du tronc, plants certifiés sains.' },
+    ],
+    smartNkunganireInput: 'Phosphonate product (label dose) + drainage works',
+  },
+  {
+    code: 'CITRUS_CANKER',
+    cropIds: ['citrus'],
+    triggers: ['fruit_lesions', 'brown_spots', 'leaf_curl'],
+    severity: 'high',
+    pathogenType: { rw: 'Bakteriya (Xanthomonas citri)', en: 'Bacterial Pathogen (Xanthomonas citri)', fr: 'Bactérie (Xanthomonas citri)' },
+    diseaseName: { rw: 'Ibisebe ry’Amacunga (Citrus Canker)', en: 'Citrus Canker', fr: 'Chancre bactérien des agrumes' },
+    summary: { rw: 'Ibisebe bikomeye bifite impeta y’umuhondo ku mababi no ku tymberry, bikameneka no gutakaza amababi.', en: 'Raised corky lesions with yellow halos mark leaves and fruit, causing leaf drop.', fr: 'Croûtes liégeuses halos jaunes sur feuilles et fruits, chute foliaire.' },
+    immediateActions: [
+      { rw: 'Tangira ukure ibice bifite ibisebe, ubishire mu mwiro w’ahantu hari izuba.', en: 'Prune out cankered twigs and burn the material.', fr: 'Taillez les rameaux chancreux et brûlez-les.' },
+      { rw: 'Ntucike ibiti igihe imvura igwa, kuko bakteriya yikwirakwiza n’amazi.', en: 'Avoid wounding trees in wet weather — bacteria spread through rain splash.', fr: 'Évitez les blessures par temps humide.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Tera umuti wa copper wemejwe na RAB ku macunga ukurikije ingano yo ku karita, kandi ugaragaze ubworozi bw’ibisebe Agronome.', en: 'Apply a RAB-registered copper programme at the label dose and report canker to the Sector Agronomist.', fr: 'Programme cuivrique homologué à la dose de l’emballage et signalement à l’Agronome.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Koresha imbuto zitagira indwara zemejwe, kandi zirinde kuzana amashami y’ahandi utayenzuye.', en: 'Plant certified disease-free stock and never move untested scionwood.', fr: 'Matériel certifié et interdiction de greffons non contrôlés.' },
+    ],
+    smartNkunganireInput: 'Copper bactericide (rate per label) + certified stock',
+  },
+  {
+    code: 'SUNFLOWER_DOWNY_MILDEW',
+    cropIds: ['sunflower'],
+    triggers: ['white_mold', 'yellow_leaves', 'leaf_curl'],
+    severity: 'medium',
+    pathogenType: { rw: 'Igihumyo (Plasmopara halstedii)', en: 'Fungal Pathogen (Plasmopara halstedii)', fr: 'Champignon (Plasmopara halstedii)' },
+    diseaseName: { rw: 'Uruhumbu rw’Umweru ku Zuba-rirashe (Downy Mildew)', en: 'Sunflower Downy Mildew', fr: 'Mildiou du tournesol' },
+    summary: { rw: 'Ibibabi bihinduka umuhondo hejuru, hakaboneka uruhumbu rw’umweru hasi, ibiti bigagara bito.', en: 'Upper leaves pale, white down forms underneath, and plants stay stunted.', fr: 'Décoloration foliaire, feutrage blanc et nanisme.' },
+    immediateActions: [
+      { rw: 'Kura ibihingwa bifite uruhumbu ubijyane kure y’umurima.', en: 'Rogue and destroy downy plants away from the crop.', fr: 'Arrachez et détruisez les plantes feutrées.' },
+      { rw: 'Ntuterane ubwinshi bw’ibihingwa kugira ngo umwuka uhagire.', en: 'Avoid over-dense stands so foliage dries.', fr: 'Évitez les densités excessives.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Koresha umuti wemejwe na RAB wo kubika imbuto za tournesol; irinde gutera umuti utari wemezwa.', en: 'Use a RAB-approved sunflower seed treatment rather than an unregistered spray.', fr: 'Traitement de semences tournesol agréé RAB.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Terera imbuto zirobanuye zemejwe, uzunguruke tournesol n’ibindi bihingwa.', en: 'Sow resistant certified seed and rotate sunflower.', fr: 'Semences résistantes certifiées et rotation.' },
+    ],
+    smartNkunganireInput: 'Sunflower seed treatment + resistant certified seed',
+  },
+  {
+    code: 'SUGARCANE_MOSAIC',
+    cropIds: ['sugarcane'],
+    triggers: ['mosaic_streaks', 'yellow_leaves'],
+    severity: 'medium',
+    pathogenType: { rw: 'Virusi iyitwa n’udusimba (Sugarcane mosaic virus)', en: 'Aphid-Borne Virus (Sugarcane Mosaic)', fr: 'Virus transmis par pucerons (Mosaïque de la canne)' },
+    diseaseName: { rw: 'Ibara ry’Amabara ku Bisheke (Sugarcane Mosaic)', en: 'Sugarcane Mosaic', fr: 'Mosaïque de la canne à sucre' },
+    summary: { rw: 'Amababi agaragaza imirongo y’umuhondo n’icyatsi, igihingwa kigagara gito kandi umusharara ukagabanuka.', en: 'Yellow-green streaks appear on leaves, growth stunts and sugar yield falls.', fr: 'Stries jaunes et vertes, nanisme et baisse de richesse en sucre.' },
+    immediateActions: [
+      { rw: 'Kura ibishishwa bifite imirongo y’indwara ubijyane kure.', en: 'Remove and destroy badly streaked stools.', fr: 'Supprimez et détruisez les souches très striées.' },
+      { rw: 'Reba udusimba tw’ibihanda ku mashami mashya.', en: 'Inspect new shoots for the aphids that transmit it.', fr: 'Contrôlez les jeunes pousses contre les pucerons.' },
+    ],
+    treatmentPlan: [
+      { rw: 'Nta muti ukiza virusi; gukoresha imbuto zitagira virusi ni byo nyamukuru. Ngisha Agronome ku bwoko bwemejwe.', en: 'No chemical controls a virus — plant certified virus-free setts; confirm varieties with the Agronomist.', fr: 'Aucun produit contre un virus ; utiliser des boutures certifiées indemnes.' },
+    ],
+    yieldProtectionAdvice: [
+      { rw: 'Koresha ibishishwa by’imbuto zemejwe, ukize ibisigazwa by’imyaka yashize, kandi ugaragaze ubworozi.', en: 'Use certified setts, remove old crop trash, and report outbreaks.', fr: 'Boutures certifiées, nettoyage des résidus et signalement.' },
+    ],
+    smartNkunganireInput: 'Certified virus-free setts + field sanitation',
   },
 ];
 
