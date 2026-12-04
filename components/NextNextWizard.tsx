@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   Activity,
@@ -8,21 +8,30 @@ import {
   ArrowLeft,
   ArrowRight,
   Bug,
+  Candy,
+  Carrot,
   Camera,
   Check,
   CheckCircle2,
   CircleAlert,
   CircleDot,
+  Citrus,
   CloudFog,
   Droplets,
   Flame,
+  Flower,
+  Flower2,
+  Grape,
   Leaf,
   Loader2,
+  Nut,
   ShieldAlert,
   ShieldCheck,
+  Sprout,
   SunMedium,
   Undo2,
   Upload,
+  Wheat,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -45,6 +54,30 @@ import type {
   SymptomId,
   UserRole,
 } from '@/lib/types';
+
+/**
+ * Crops without a verified field photo get a distinct icon tile. A photo of a
+ * different crop is never substituted, because the picker is used to identify
+ * the crop a farmer is about to be advised on.
+ */
+const CROP_PLACEHOLDER: Record<string, { Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tint: string }> = {
+  sweet_potatoes: { Icon: Sprout, tint: 'bg-[#FDF6E3]' },
+  sorghum: { Icon: Wheat, tint: 'bg-[#FBF0DC]' },
+  wheat: { Icon: Wheat, tint: 'bg-[#FAF6DD]' },
+  millet: { Icon: Wheat, tint: 'bg-[#F1F6DE]' },
+  soybeans: { Icon: Sprout, tint: 'bg-[#EAF5E7]' },
+  groundnuts: { Icon: Nut, tint: 'bg-[#F5EEE3]' },
+  peas: { Icon: Sprout, tint: 'bg-[#E6F5EE]' },
+  onions: { Icon: Flower2, tint: 'bg-[#F3EDF9]' },
+  cabbage: { Icon: Flower2, tint: 'bg-[#E4F4F1]' },
+  carrots: { Icon: Carrot, tint: 'bg-[#FCEDE0]' },
+  peppers: { Icon: Flower, tint: 'bg-[#FBE9EA]' },
+  eggplant: { Icon: Grape, tint: 'bg-[#EFE7F7]' },
+  avocado: { Icon: Leaf, tint: 'bg-[#E9F3E4]' },
+  citrus: { Icon: Citrus, tint: 'bg-[#FBF5D9]' },
+  sunflower: { Icon: Flower, tint: 'bg-[#FCF2D8]' },
+  sugarcane: { Icon: Candy, tint: 'bg-[#EFF1EC]' },
+};
 
 interface NextNextWizardProps {
   dict: Dictionary;
@@ -108,6 +141,49 @@ export function NextNextWizard({
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>('');
   const [savingCase, setSavingCase] = useState(false);
+  const [sectorOptions, setSectorOptions] = useState<Array<{ code: string; name: string }>>([]);
+  const [sectorLookup, setSectorLookup] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
+
+  // Sectors come from the seeded Rwanda hierarchy, so the farmer picks a real
+  // Umurenge instead of typing one. Offline or on failure the text box stays usable.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      if (effectiveOffline) {
+        setSectorOptions([]);
+        setSectorLookup('idle');
+        return;
+      }
+      setSectorLookup('loading');
+      try {
+        const request = (query: string) => fetch(`/api/locations?${query}`, { credentials: 'same-origin', cache: 'no-store' })
+          .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`locations ${response.status}`))));
+        const wanted = selectedDistrict.trim().toLowerCase();
+        const districts = await request('level=district');
+        const match = (Array.isArray(districts?.items) ? districts.items : [])
+          .find((item: { name?: string }) => String(item?.name || '').trim().toLowerCase() === wanted);
+        const districtCode = match ? String(match.code) : wanted.replace(/[^a-z0-9]/g, '');
+        const sectors = await request(`level=sector&parent=${encodeURIComponent(districtCode)}`);
+        const list = (Array.isArray(sectors?.items) ? sectors.items : [])
+          .map((item: { code?: string; name?: string }) => ({ code: String(item?.code || ''), name: String(item?.name || '') }))
+          .filter((item: { code: string; name: string }) => item.code && item.name);
+        if (cancelled) return;
+        if (!list.length) {
+          setSectorOptions([]);
+          setSectorLookup('failed');
+          return;
+        }
+        setSectorOptions(list);
+        setSectorLookup('ready');
+      } catch {
+        if (!cancelled) {
+          setSectorOptions([]);
+          setSectorLookup('failed');
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedDistrict, effectiveOffline]);
 
   const steps: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
     { num: 1, label: dict.wizard.step1Label },
@@ -259,14 +335,14 @@ export function NextNextWizard({
     <section aria-labelledby="wizard-heading" className="space-y-6">
       {/* Clean Hero & Guided Stepper */}
       <div className="space-y-2.5">
-        <p className="text-xs font-medium tracking-wide uppercase text-[#4C5A67]">{dict.wizard.kicker}</p>
+        <p className="text-xs font-semibold tracking-wide uppercase text-[#334155]">{dict.wizard.kicker}</p>
         <h1
           id="wizard-heading"
           className="max-w-2xl text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl"
         >
           {dict.wizard.title}
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#4C5A67] sm:text-base">
+        <p className="max-w-2xl text-sm leading-relaxed text-[#0F172A] sm:text-base">
           {dict.wizard.subtitle}
         </p>
 
@@ -324,6 +400,7 @@ export function NextNextWizard({
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
                 {CROPS.map((crop) => {
                   const isSelected = selectedCrop === crop.id;
+                  const placeholder = CROP_PLACEHOLDER[crop.id];
                   return (
                     <button
                       key={crop.id}
@@ -335,15 +412,24 @@ export function NextNextWizard({
                           : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#00549E]/50'
                       }`}
                     >
-                      <div className="relative h-24 w-full overflow-hidden bg-[#EEF4FB] sm:h-28">
-                        <Image
-                          src={crop.sampleImage || '/samples/potato-blight.jpg'}
-                          alt={localize(crop.name, language)}
-                          fill
-                          sizes="(max-width: 640px) 46vw, 230px"
-                          referrerPolicy="no-referrer"
-                          className="object-cover transition-transform duration-200 group-hover:scale-105"
-                        />
+                      <div className={`relative h-24 w-full overflow-hidden sm:h-28 ${placeholder ? placeholder.tint : 'bg-[#EEF4FB]'}`}>
+                        {crop.sampleImage ? (
+                          <Image
+                            src={crop.sampleImage}
+                            alt={localize(crop.name, language)}
+                            fill
+                            sizes="(max-width: 640px) 46vw, 230px"
+                            referrerPolicy="no-referrer"
+                            className="object-cover transition-transform duration-200 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <placeholder.Icon
+                              className="h-11 w-11 text-[#1F3A5F]/70 transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12"
+                              strokeWidth={1.5}
+                            />
+                          </div>
+                        )}
                         {isSelected && (
                           <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#00549E] text-white shadow-xs">
                             <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -360,14 +446,17 @@ export function NextNextWizard({
 
               <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label htmlFor="wizard-district" className="block text-sm font-medium text-[#4C5A67]">
+                  <label htmlFor="wizard-district" className="block text-sm font-semibold text-[#0F172A]">
                     {dict.wizard.districtLabel}
                   </label>
                   <select
                     id="wizard-district"
                     value={selectedDistrict}
-                    onChange={(e) => onChangeDistrict(e.target.value)}
-                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                    onChange={(e) => {
+                      onChangeDistrict(e.target.value);
+                      setSector('');
+                    }}
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
                   >
                     {RWANDA_DISTRICTS.map((d) => (
                       <option key={d} value={d}>
@@ -378,20 +467,40 @@ export function NextNextWizard({
                 </div>
 
                 <div>
-                  <label htmlFor="wizard-sector" className="block text-sm font-medium text-[#4C5A67]">
+                  <label htmlFor="wizard-sector" className="block text-sm font-semibold text-[#0F172A]">
                     {dict.wizard.sectorLabel}
                   </label>
-                  <input
-                    id="wizard-sector"
-                    type="text"
-                    value={sector}
-                    onChange={(e) => setSector(e.target.value)}
-                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
-                  />
+                  {sectorLookup === 'ready' || sectorLookup === 'loading' ? (
+                    <select
+                      id="wizard-sector"
+                      value={sector}
+                      onChange={(e) => setSector(e.target.value)}
+                      disabled={sectorLookup === 'loading'}
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none disabled:opacity-60"
+                    >
+                      <option value="">
+                        {sectorLookup === 'loading' ? dict.wizard.sectorLoading : dict.wizard.sectorPlaceholder}
+                      </option>
+                      {sectorOptions.map((s) => (
+                        <option key={s.code} value={s.name}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id="wizard-sector"
+                      type="text"
+                      value={sector}
+                      onChange={(e) => setSector(e.target.value)}
+                      placeholder={dict.wizard.sectorPlaceholder}
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#00549E] focus:outline-none"
+                    />
+                  )}
                 </div>
 
                 <div>
-                  <label htmlFor="wizard-area" className="block text-sm font-medium text-[#4C5A67]">
+                  <label htmlFor="wizard-area" className="block text-sm font-semibold text-[#0F172A]">
                     {dict.wizard.areaLabel}
                   </label>
                   <input
@@ -406,7 +515,7 @@ export function NextNextWizard({
                 </div>
 
                 <div>
-                  <label htmlFor="wizard-farmer" className="block text-sm font-medium text-[#4C5A67]">
+                  <label htmlFor="wizard-farmer" className="block text-sm font-semibold text-[#0F172A]">
                     {dict.wizard.farmerLabel}
                   </label>
                   <input
@@ -691,7 +800,7 @@ export function NextNextWizard({
                           {diagnosis.cropHealthStatus === 'used'
                             ? (language === 'rw' ? 'Byagenze neza' : 'Connected')
                             : diagnosis.cropHealthStatus === 'not_configured'
-                            ? (language === 'rw' ? 'API key ntirashyirwamo' : 'API key not configured')
+                            ? (language === 'rw' ? 'Ntikora ubu' : language === 'fr' ? 'Indisponible' : 'Not available')
                             : diagnosis.cropHealthStatus === 'not_a_plant'
                             ? (language === 'rw' ? 'Ntabwo ari igihingwa' : 'Not a plant')
                             : diagnosis.cropHealthStatus === 'no_image'
@@ -712,7 +821,7 @@ export function NextNextWizard({
                       ) : (
                         <p className="text-xs text-[#475569]">
                           {diagnosis.cropHealthStatus === 'not_configured'
-                            ? (language === 'rw' ? 'Shyiramo CROP_HEALTH_API_KEY muri Vercel Environment Variables kugira ngo crop detection ikore.' : 'Add CROP_HEALTH_API_KEY to Vercel Environment Variables to enable crop detection.')
+                            ? (language === 'rw' ? 'Igenzura ry\'ifoto ry\'igihingwa ntirikora ubu. Fata ifoto isobanutse cyangwa wereke igihingwa Agronome.' : language === 'fr' ? 'La vérification par photo n\'est pas disponible. Prenez une photo nette ou montrez la plante à un Agronome.' : 'Photo-based crop checking is unavailable right now. Take a clear photo or show the plant to an Agronomist.')
                             : (language === 'rw' ? 'Nta gisubizo cyizewe cyabonetse ku ifoto. Gerageza ifoto isobanutse, yerekana igihingwa neza.' : 'No reliable crop result was returned. Try a clear photo showing the plant.')}
                         </p>
                       )}

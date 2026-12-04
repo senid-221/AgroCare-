@@ -407,7 +407,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           {result.referenceSources?.length ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'Amakuru yizewe ku ndwara z’amatungo' : language === 'fr' ? 'Sources officielles sur les maladies animales' : 'Official animal-health references'}</h3>
-              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Aya ni amakuru y’indwara n’ibyorezo; ntabwo ari isuzuma ry’itungo ryawe kandi ntabwo yagenzuwe ako kanya na API.' : language === 'fr' ? 'Ces ressources concernent les maladies et les foyers; elles ne diagnostiquent pas votre animal et n’ont pas été consultées en direct par API.' : 'These are disease and outbreak reference resources; they do not diagnose your animal and were not queried live by API.'}</p>
+              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Aya ni amakuru y\'indwara n\'ibyorezo; ntabwo ari isuzuma ry\'itungo ryawe.' : language === 'fr' ? 'Ces ressources concernent les maladies et les foyers; elles ne diagnostiquent pas votre animal.' : 'These are disease and outbreak reference resources; they do not diagnose your animal.'}</p>
               <ul className="mt-3 space-y-2 text-sm">
                 {result.referenceSources.map((source) => (
                   <li key={source.provider}>
@@ -461,7 +461,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           {result.animalImageDetection?.detections?.length ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'AnimalDetect · Ibyagaragaye ku ifoto' : language === 'fr' ? 'AnimalDetect · Détection sur la photo' : 'AnimalDetect · Image detections'}</h3>
-              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Iyi API imenya inyamaswa mu ifoto gusa; ntisuzuma indwara.' : language === 'fr' ? 'Cette API identifie les animaux sur l’image, pas les maladies.' : 'This API identifies animals in images; it does not diagnose diseases.'}</p>
+              <p className="mt-1 text-xs text-[#64748B]">{language === 'rw' ? 'Isuzuma ry\'ifoto rimenya inyamaswa iri mu ifoto gusa; ntisuzuma indwara.' : language === 'fr' ? 'La vérification photo identifie l\'animal sur l\'image, pas la maladie.' : 'The photo check identifies the animal in the image; it does not diagnose disease.'}</p>
               <ul className="mt-2 space-y-1 text-sm text-[#334155]">
                 {result.animalImageDetection.detections.map((item, index) => (
                   <li key={item.label + index} className="flex flex-wrap justify-between gap-2">

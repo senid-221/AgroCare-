@@ -86,13 +86,16 @@ export function TopHeader({
             layoutId="header-trilingual-pill"
           />
 
-          <button
-            type="button"
-            onClick={isAuthenticated ? onStartNewWizard : onOpenLogin}
-            className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#00549E] transition-colors hover:bg-[#EEF4FB] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
-          >
-            {isAuthenticated ? dict.primaryCta : dict.login.signInBtn}
-          </button>
+          {/* Sign-in lives in the portal itself, so the header only carries the in-app CTA. */}
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={onStartNewWizard}
+              className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#00549E] transition-colors hover:bg-[#EEF4FB] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
+            >
+              {dict.primaryCta}
+            </button>
+          )}
 
           {isAuthenticated && (
             <button

@@ -9,7 +9,6 @@ import {
   EyeOff,
   Lock,
   Mail,
-  MapPin,
   User,
   WifiOff,
 } from 'lucide-react';
@@ -38,6 +37,43 @@ interface SuccessPopupState {
   role: UserRole;
   identifier: string;
   district?: string;
+}
+
+const FIELD_CLASS = 'min-h-[48px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] pr-4 pl-12 text-base text-[#0F172A] outline-none transition-colors placeholder:text-[#9AA5B1] focus:border-[#4EA685]';
+const ICON_CLASS = 'pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#757575]';
+const SUBMIT_CLASS = 'inline-flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-[#449375] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4EA685]';
+
+function AgroCareMark() {
+  return (
+    <div className="flex min-h-14 items-center justify-center">
+      <img
+        src="/agrocare-logo(1).webp"
+        alt="AgroCare"
+        width={240}
+        height={96}
+        className="h-auto max-h-16 w-auto max-w-[220px] object-contain object-center"
+        fetchPriority="high"
+        onError={(event) => {
+          const image = event.currentTarget;
+          image.onerror = null;
+          image.src = '/icon.svg';
+          image.className = 'h-12 w-12 shrink-0 object-contain';
+          image.alt = 'AgroCare';
+        }}
+      />
+    </div>
+  );
+}
+
+function SwapLink({ label, question, onClick }: { label: string; question: string; onClick: () => void }) {
+  return (
+    <p className="mt-4 text-xs text-[#757575]">
+      <span>{question} </span>
+      <b onClick={onClick} className="cursor-pointer font-semibold text-[#4EA685] hover:underline">
+        {label}
+      </b>
+    </p>
+  );
 }
 
 export function LoginPortalView({
@@ -231,472 +267,301 @@ export function LoginPortalView({
   return (
     <div
       id="login"
-      className="flex min-h-[calc(100vh-140px)] flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-10"
+      className={`agro-auth ${isSignUp ? 'is-sign-up' : 'is-sign-in'}`}
     >
-      <div className="w-full max-w-[460px] overflow-hidden rounded-3xl border border-[#0F172A]/10 bg-white shadow-[0_18px_48px_rgba(15,23,42,0.08)] md:grid md:max-w-[920px] md:grid-cols-2">
-        {/* Form Panel — glides smoothly between left (Sign In) and right (Sign Up) on desktop */}
-        <motion.div
-          layout
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`p-6 sm:p-8 md:p-9 ${isSignUp ? 'md:order-2' : 'md:order-1'}`}
-        >
-          {/* Official AgroCare wordmark shared by Sign In and Sign Up */}
-          <div className="flex min-h-14 items-center justify-center">
-            <img
-              src="/agrocare-logo(1).webp"
-              alt="AgroCare"
-              width={240}
-              height={96}
-              className="h-auto max-h-16 w-auto max-w-[240px] object-contain object-center"
-              fetchPriority="high"
-              onError={(event) => {
-                const image = event.currentTarget;
-                image.onerror = null;
-                image.src = '/icon.svg';
-                image.className = 'h-12 w-12 shrink-0 object-contain';
-                image.alt = 'AgroCare';
-              }}
-            />
-          </div>
+      {/* FORMS — the active card scales in after the gradient panel has slid over */}
+      <div className="agro-auth-forms">
+        {/* SIGN UP lives in the left column, matching the reference pen */}
+        <div className="agro-auth-col sign-up">
+          <div className="agro-auth-form-wrapper">
+            <form className="agro-auth-form is-sign-up" onSubmit={handleSignUpSubmit} noValidate>
+              <AgroCareMark />
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A]">{dict.login.signupTitle}</h1>
+              <p className="mt-1 text-sm text-[#757575]">{dict.login.signupSubtitle}</p>
 
-          {/* Fluid Sliding Sign In / Sign Up Mode Switcher */}
-          <div
-            role="tablist"
-            aria-label="Authentication mode"
-            className="mt-4 grid grid-cols-2 rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-1"
-          >
-            {(
-              [
-                { id: 'signin', label: dict.login.signinTab },
-                { id: 'signup', label: dict.login.signupTab },
-              ] as Array<{ id: AuthMode; label: string }>
-            ).map((tab) => {
-              const active = authMode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => switchMode(tab.id)}
-                  className={`relative z-10 min-h-[40px] rounded-full px-3 text-sm font-semibold transition-colors whitespace-nowrap ${
-                    active ? 'text-[#00549E]' : 'text-[#4C5A67] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="auth-mode-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.75 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_2px_8px_rgba(15,23,42,0.1)]"
-                    />
-                  )}
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Role Quick-Select Tabs */}
-          <div className="mt-5">
-            <div className="mb-1.5 text-xs font-medium text-[#4C5A67]">{dict.login.rolePrompt}</div>
-            <div
-              role="group"
-              aria-label="User role"
-              className="grid grid-cols-3 gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1"
-            >
-              {roles.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  disabled={false}
-                  onClick={() => handleSelectRole(r.id)}
-                  className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm ${
-                    role === r.id
-                      ? 'bg-[#00549E] text-white shadow-xs'
-                      : 'text-[#4C5A67] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Animated Sliding Form Area */}
-          <div className="mt-4 overflow-hidden">
-            <AnimatePresence mode="wait" initial={false}>
-              {!isSignUp ? (
-                <motion.form
-                  key="signin-form"
-                  initial={{ opacity: 0, x: -24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 24 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  onSubmit={handleSignInSubmit}
-                  noValidate
-                  className="space-y-4"
-                >
-                  <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
-                      {dict.login.title}
-                    </h1>
-                    <p className="mt-1 text-sm text-[#4C5A67]">{dict.login.subtitle}</p>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="login-identifier"
-                      className="block text-sm font-medium text-[#0F172A]"
-                    >
-                      {dict.login.identifierLabel}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Mail
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                        strokeWidth={1.85}
-                      />
-                      <input
-                        id="login-identifier"
-                        type="text"
-                        autoComplete="username"
-                        suppressHydrationWarning
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                        placeholder={dict.login.identifierPlaceholder}
-                        className="min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-4 pl-11 text-base text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="login-password"
-                      className="block text-sm font-medium text-[#0F172A]"
-                    >
-                      {dict.login.passwordLabel}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Lock
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                        strokeWidth={1.85}
-                      />
-                      <input
-                        id="login-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        suppressHydrationWarning
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="••••••"
-                        className="min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-12 pl-11 text-base text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
-                        className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-5 w-5" strokeWidth={1.85} />
-                        ) : (
-                          <Eye className="h-5 w-5" strokeWidth={1.85} />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <div className="mt-5">
+                <div className="mb-1.5 text-left text-xs font-medium text-[#757575]">{dict.login.rolePrompt}</div>
+                <div role="group" aria-label="User role" className="grid grid-cols-3 gap-1 rounded-xl bg-[#EFEFEF] p-1">
+                  {roles.map((r) => (
                     <button
+                      key={r.id}
                       type="button"
-                      onClick={onToggleForcedOffline}
-                      aria-pressed={effectiveOffline}
-                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 py-1 font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        effectiveOffline
-                          ? 'bg-[#FEF3C7] text-[#92400E]'
-                          : 'text-[#4C5A67] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                      onClick={() => handleSelectRole(r.id)}
+                      className={`min-h-[38px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors whitespace-nowrap sm:text-sm ${
+                        role === r.id ? 'bg-[#4EA685] text-white' : 'text-[#757575] hover:text-[#0F172A]'
                       }`}
                     >
-                      <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.85} />
-                      <span>{dict.connectivity.offlineMode}</span>
+                      {r.label}
                     </button>
+                  ))}
+                </div>
+              </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotHelp((prev) => !prev)}
-                      className="min-h-[36px] text-right font-medium text-[#00549E] hover:underline whitespace-nowrap"
-                    >
-                      {dict.login.forgotPassword}
-                    </button>
-                  </div>
+              <div className="input-group">
+                <label htmlFor="signup-fullname" className="sr-only">{dict.login.fullNameLabel}</label>
+                <User className={ICON_CLASS} strokeWidth={1.85} />
+                <input
+                  id="signup-fullname"
+                  type="text"
+                  autoComplete="name"
+                  suppressHydrationWarning
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder={dict.login.fullNamePlaceholder}
+                  className={FIELD_CLASS}
+                />
+              </div>
 
-                  {showForgotHelp && (
-                    <p className="rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 text-sm text-[#4C5A67]">
-                      {dict.login.forgotHelp}
-                    </p>
-                  )}
-
-                  {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-sm font-medium text-[#166534]">{noticeMessage}</p>}
-
-                  {errorMessage && (
-                    <p role="alert" className="text-sm font-medium text-[#B91C1C]">
-                      {errorMessage}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#00427D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00549E]"
-                  >
-                    <span>{dict.login.signInBtn}</span>
-                    <ArrowRight className="h-5 w-5" strokeWidth={2} />
-                  </button>
-                </motion.form>
-              ) : (
-                <motion.form
-                  key="signup-form"
-                  initial={{ opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -24 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  onSubmit={handleSignUpSubmit}
-                  noValidate
-                  className="space-y-3.5"
-                >
+              {role === 'agronome' && (
+                <section className="space-y-3 rounded-xl bg-[#F2F7F4] p-3.5 text-left">
                   <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
-                      {dict.login.signupTitle}
-                    </h1>
-                    <p className="mt-1 text-sm text-[#4C5A67]">{dict.login.signupSubtitle}</p>
+                    <h2 className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
+                    <p className="mt-1 text-xs text-[#757575]">Hitamo umwuga wawe, utange ibyangombwa. Konti izafungurwa nyuma yo kwemezwa na Admin.</p>
                   </div>
-
-                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
-                    <div className="sm:col-span-12">
-                      <label
-                        htmlFor="signup-fullname"
-                        className="block text-sm font-medium text-[#0F172A]"
-                      >
-                        {dict.login.fullNameLabel}
-                      </label>
-                      <div className="relative mt-1.5">
-                        <User
-                          className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                          strokeWidth={1.85}
-                        />
-                        <input
-                          id="signup-fullname"
-                          type="text"
-                          autoComplete="name"
-                          suppressHydrationWarning
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          placeholder={dict.login.fullNamePlaceholder}
-                          className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-3 pl-11 text-base text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                        />
-                      </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-type">Umwuga</label>
+                    <select id="agrovet-type" value={professionalType} onChange={(e) => setProfessionalType(e.target.value as 'agronomist' | 'veterinarian')} className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]">
+                      <option value="agronomist">Agronomist</option>
+                      <option value="veterinarian">Veterinarian</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-qualification">Impamyabumenyi / Qualification</label>
+                    <input id="agrovet-qualification" value={qualification} onChange={(e) => setQualification(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Urugero: Diploma in Agriculture / Veterinary Medicine" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-institution">Ishuri / Institution</label>
+                    <input id="agrovet-institution" value={institution} onChange={(e) => setInstitution(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Izina ry’ishuri wizeho" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-registration">License / Reg. No.</label>
+                      <input id="agrovet-registration" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
                     </div>
-
-
-                  </div>
-
-                  {role === 'agronome' && (
-                    <section className="space-y-3 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5">
-                      <div>
-                        <h2 className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
-                        <p className="mt-1 text-xs text-[#475569]">Hitamo umwuga wawe, utange ibyangombwa. Konti izafungurwa nyuma yo kwemezwa na Admin.</p>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-type">Umwuga</label>
-                        <select id="agrovet-type" value={professionalType} onChange={(e) => setProfessionalType(e.target.value as 'agronomist' | 'veterinarian')} className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm">
-                          <option value="agronomist">Agronomist</option>
-                          <option value="veterinarian">Veterinarian</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-qualification">Impamyabumenyi / Qualification</label>
-                        <input id="agrovet-qualification" value={qualification} onChange={(e) => setQualification(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm" placeholder="Urugero: Diploma in Agriculture / Veterinary Medicine" />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-institution">Ishuri / Institution</label>
-                        <input id="agrovet-institution" value={institution} onChange={(e) => setInstitution(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3 text-sm" placeholder="Izina ry’ishuri wizeho" />
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-registration">License / Reg. No.</label>
-                          <input id="agrovet-registration" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-2 text-sm" />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-experience">Experience (years)</label>
-                          <input id="agrovet-experience" type="number" min="0" max="60" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-xl border border-[#CBD5E1] bg-white px-2 text-sm" />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-proof">Icyemezo cy’umwuga (PDF, JPG, PNG · max 4 MB)</label>
-                        <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
-                        {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
-                      </div>
-                    </section>
-                  )}
-
-                  <div>
-                    <label
-                      htmlFor="signup-identifier"
-                      className="block text-sm font-medium text-[#0F172A]"
-                    >
-                      {dict.login.identifierLabel}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Mail
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                        strokeWidth={1.85}
-                      />
-                      <input
-                        id="signup-identifier"
-                        type="text"
-                        autoComplete="username"
-                        suppressHydrationWarning
-                        value={signupIdentifier}
-                        onChange={(e) => setSignupIdentifier(e.target.value)}
-                        placeholder={dict.login.identifierPlaceholder}
-                        className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-4 pl-11 text-base text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                      />
+                    <div>
+                      <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-experience">Experience (years)</label>
+                      <input id="agrovet-experience" type="number" min="0" max="60" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
                     </div>
                   </div>
-
                   <div>
-                    <label
-                      htmlFor="signup-password"
-                      className="block text-sm font-medium text-[#0F172A]"
-                    >
-                      {dict.login.passwordLabel}
-                    </label>
-                    <div className="relative mt-1.5">
-                      <Lock
-                        className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#64748B]"
-                        strokeWidth={1.85}
-                      />
-                      <input
-                        id="signup-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        suppressHydrationWarning
-                        value={signupPassword}
-                        onChange={(e) => setSignupPassword(e.target.value)}
-                        placeholder="••••••"
-                        className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white pr-12 pl-11 text-base text-[#0F172A] transition-colors placeholder:text-[#94A3B8] focus:border-[#00549E] focus:ring-2 focus:ring-[#00549E]/15 focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
-                        className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="h-5 w-5" strokeWidth={1.85} />
-                        ) : (
-                          <Eye className="h-5 w-5" strokeWidth={1.85} />
-                        )}
-                      </button>
-                    </div>
+                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-proof">Icyemezo cy’umwuga (PDF, JPG, PNG · max 4 MB)</label>
+                    <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
+                    {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
                   </div>
-
-                  {errorMessage && (
-                    <p role="alert" className="text-sm font-medium text-[#B91C1C]">
-                      {errorMessage}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-[#00427D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00549E]"
-                  >
-                    <span>{dict.login.createAccountBtn}</span>
-                    <ArrowRight className="h-5 w-5" strokeWidth={2} />
-                  </button>
-                </motion.form>
+                </section>
               )}
-            </AnimatePresence>
-          </div>
-        </motion.div>
 
-        {/* Desktop Sliding Institutional Overlay Panel */}
-        <motion.div
-          layout
-          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className={`hidden md:flex flex-col justify-start bg-[#00549E] p-10 text-white ${
-            isSignUp ? 'md:order-1' : 'md:order-2'
-          }`}
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 85% 15%, rgba(255,255,255,0.16), transparent 48%), radial-gradient(circle at 15% 90%, rgba(21,128,61,0.32), transparent 50%)',
-          }}
-        >
-          <div className="flex flex-col items-start gap-3">
-            <div className="text-xs font-semibold tracking-wider text-white/85 uppercase">
-              {dict.login.ministryLabel}
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <img
-                src="https://cdn.brandfetch.io/id9kLayhi7/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1791065780136"
-                alt="MINAGRI — Ministry of Agriculture and Animal Resources"
-                className="h-14 w-14 rounded-lg bg-white p-1.5 object-contain"
-                loading="eager"
-                referrerPolicy="no-referrer"
-              />
-              <img
-                src="https://www.minagri.gov.rw/fileadmin/user_upload/Minagri/Icons_and_Logo/RAB_Logo.png"
-                alt="RAB — Rwanda Agriculture and Animal Resources Development Board"
-                className="h-14 w-auto max-w-[150px] rounded-lg bg-white px-2 py-1 object-contain"
-                loading="eager"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-          </div>
+              <div className="input-group">
+                <label htmlFor="signup-identifier" className="sr-only">{dict.login.identifierLabel}</label>
+                <Mail className={ICON_CLASS} strokeWidth={1.85} />
+                <input
+                  id="signup-identifier"
+                  type="text"
+                  autoComplete="username"
+                  suppressHydrationWarning
+                  value={signupIdentifier}
+                  onChange={(e) => setSignupIdentifier(e.target.value)}
+                  placeholder={dict.login.identifierPlaceholder}
+                  className={FIELD_CLASS}
+                />
+              </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={authMode}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2 }}
-              className="mt-10 space-y-5"
-            >
-              <h2 className="text-3xl leading-tight font-bold tracking-tight">
-                {isSignUp ? dict.login.overlaySignupTitle : dict.login.overlaySigninTitle}
-              </h2>
-              <p className="text-base leading-relaxed text-white/85">
-                {isSignUp ? dict.login.overlaySignupDesc : dict.login.overlaySigninDesc}
-              </p>
+              <div className="input-group">
+                <label htmlFor="signup-password" className="sr-only">{dict.login.passwordLabel}</label>
+                <Lock className={ICON_CLASS} strokeWidth={1.85} />
+                <input
+                  id="signup-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  suppressHydrationWarning
+                  value={signupPassword}
+                  onChange={(e) => setSignupPassword(e.target.value)}
+                  placeholder="••••••"
+                  className={`${FIELD_CLASS} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
+                  className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#757575] hover:bg-[#E4E4E7]"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={1.85} /> : <Eye className="h-5 w-5" strokeWidth={1.85} />}
+                </button>
+              </div>
 
-              <button
-                type="button"
-                onClick={() => switchMode(isSignUp ? 'signin' : 'signup')}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/60 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#00549E]"
-              >
-                {isSignUp && <ArrowLeft className="h-4 w-4" strokeWidth={2} />}
-                <span>
-                  {isSignUp ? dict.login.overlaySignupAction : dict.login.overlaySigninAction}
-                </span>
-                {!isSignUp && <ArrowRight className="h-4 w-4" strokeWidth={2} />}
+              {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-left text-sm font-medium text-[#166534]">{noticeMessage}</p>}
+              {errorMessage && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{errorMessage}</p>}
+
+              <button type="submit" className={SUBMIT_CLASS}>
+                <span>{dict.login.createAccountBtn}</span>
+                <ArrowRight className="h-5 w-5" strokeWidth={2} />
               </button>
-            </motion.div>
-          </AnimatePresence>
 
-          <div className="mt-auto border-t border-white/15 pt-4 text-xs text-white/80">
-            {dict.login.republicLabel} · {dict.login.ministryLabel}
+              <SwapLink
+                question={dict.login.noAccountPrompt}
+                label={dict.login.signinTab}
+                onClick={() => switchMode('signin')}
+              />
+            </form>
           </div>
-        </motion.div>
+        </div>
+
+        {/* SIGN IN lives in the right column */}
+        <div className="agro-auth-col sign-in">
+          <div className="agro-auth-form-wrapper">
+            <form className="agro-auth-form is-sign-in" onSubmit={handleSignInSubmit} noValidate>
+              <AgroCareMark />
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A]">{dict.login.title}</h1>
+              <p className="mt-1 text-sm text-[#757575]">{dict.login.subtitle}</p>
+
+              <div className="input-group">
+                <label htmlFor="login-identifier" className="sr-only">{dict.login.identifierLabel}</label>
+                <Mail className={ICON_CLASS} strokeWidth={1.85} />
+                <input
+                  id="login-identifier"
+                  type="text"
+                  autoComplete="username"
+                  suppressHydrationWarning
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={dict.login.identifierPlaceholder}
+                  className={FIELD_CLASS}
+                />
+              </div>
+
+              <div className="input-group">
+                <label htmlFor="login-password" className="sr-only">{dict.login.passwordLabel}</label>
+                <Lock className={ICON_CLASS} strokeWidth={1.85} />
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  suppressHydrationWarning
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••"
+                  className={`${FIELD_CLASS} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
+                  className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#757575] hover:bg-[#E4E4E7]"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={1.85} /> : <Eye className="h-5 w-5" strokeWidth={1.85} />}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <button
+                  type="button"
+                  onClick={onToggleForcedOffline}
+                  aria-pressed={effectiveOffline}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 py-1 font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    effectiveOffline ? 'bg-[#FEF3C7] text-[#92400E]' : 'text-[#757575] hover:bg-[#EFEFEF] hover:text-[#0F172A]'
+                  }`}
+                >
+                  <WifiOff className="h-4 w-4 shrink-0" strokeWidth={1.85} />
+                  <span>{dict.connectivity.offlineMode}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowForgotHelp((prev) => !prev)}
+                  className="min-h-[36px] text-right font-semibold text-[#4EA685] hover:underline whitespace-nowrap"
+                >
+                  {dict.login.forgotPassword}
+                </button>
+              </div>
+
+              {showForgotHelp && (
+                <p className="rounded-xl bg-[#EFEFEF] px-3.5 py-2.5 text-left text-sm text-[#757575]">{dict.login.forgotHelp}</p>
+              )}
+
+              {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-left text-sm font-medium text-[#166534]">{noticeMessage}</p>}
+              {errorMessage && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{errorMessage}</p>}
+
+              <button type="submit" className={SUBMIT_CLASS}>
+                <span>{dict.login.signInBtn}</span>
+                <ArrowRight className="h-5 w-5" strokeWidth={2} />
+              </button>
+
+              <SwapLink
+                question={dict.login.noAccountPrompt}
+                label={dict.login.signupTab}
+                onClick={() => switchMode('signup')}
+              />
+            </form>
+          </div>
+        </div>
       </div>
 
-      {/* Below-card quick offline entry */}
-      <div className="mt-5 flex flex-col items-center gap-2 text-center">
-        <div className="text-sm text-[#4C5A67]">
-          {dict.login.noAccountPrompt}{' '}
+      {/* CONTENT — swaps sides with the gradient panel */}
+      <div className="agro-auth-content">
+        <div className="agro-auth-text sign-in">
+          <h2>{dict.login.overlaySigninTitle}</h2>
+          <p className="max-w-[26rem] text-sm leading-relaxed">{dict.login.overlaySigninDesc}</p>
+          <div className="agro-auth-marks mt-5">
+            <img
+              src="https://cdn.brandfetch.io/id9kLayhi7/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1791065780136"
+              alt="MINAGRI — Ministry of Agriculture and Animal Resources"
+              className="h-14 w-14 rounded-lg bg-white p-1.5 object-contain"
+              loading="eager"
+              referrerPolicy="no-referrer"
+            />
+            <img
+              src="https://www.minagri.gov.rw/fileadmin/user_upload/Minagri/Icons_and_Logo/RAB_Logo.png"
+              alt="RAB — Rwanda Agriculture and Animal Resources Development Board"
+              className="h-14 w-auto max-w-[150px] rounded-lg bg-white px-2 py-1 object-contain"
+              loading="eager"
+              referrerPolicy="no-referrer"
+            />
+          </div>
           <button
             type="button"
-            onClick={onContinueOffline}
-            className="font-semibold text-[#00549E] hover:underline"
+            onClick={() => switchMode('signup')}
+            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-white/70 bg-white/15 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#4EA685]"
           >
+            <span>{dict.login.overlaySigninAction}</span>
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
+          </button>
+          <p className="mt-6 text-[11px] font-medium">{dict.login.republicLabel} · {dict.login.ministryLabel}</p>
+        </div>
+
+        <div className="agro-auth-text sign-up">
+          <h2>{dict.login.overlaySignupTitle}</h2>
+          <p className="max-w-[26rem] text-sm leading-relaxed">{dict.login.overlaySignupDesc}</p>
+          <div className="agro-auth-marks mt-5">
+            <img
+              src="https://cdn.brandfetch.io/id9kLayhi7/w/400/h/400/theme/dark/icon.jpeg?c=1bxid64Mup7aczewSAYMX&t=1791065780136"
+              alt="MINAGRI — Ministry of Agriculture and Animal Resources"
+              className="h-14 w-14 rounded-lg bg-white p-1.5 object-contain"
+              loading="eager"
+              referrerPolicy="no-referrer"
+            />
+            <img
+              src="https://www.minagri.gov.rw/fileadmin/user_upload/Minagri/Icons_and_Logo/RAB_Logo.png"
+              alt="RAB — Rwanda Agriculture and Animal Resources Development Board"
+              className="h-14 w-auto max-w-[150px] rounded-lg bg-white px-2 py-1 object-contain"
+              loading="eager"
+              referrerPolicy="no-referrer"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => switchMode('signin')}
+            className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-lg border border-white/70 bg-white/15 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#4EA685]"
+          >
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            <span>{dict.login.overlaySignupAction}</span>
+          </button>
+          <p className="mt-6 text-[11px] font-medium">{dict.login.republicLabel} · {dict.login.ministryLabel}</p>
+        </div>
+      </div>
+
+      {/* Offline entry stays reachable under the cards */}
+      <div className="absolute bottom-3 left-0 right-0 z-[5] flex flex-col items-center gap-2 px-4 text-center">
+        <div className="rounded-full bg-white/85 px-4 py-1.5 text-sm text-[#3F4A56]">
+          <button type="button" onClick={onContinueOffline} className="font-semibold text-[#4EA685] hover:underline">
             {dict.login.quickOfflineLink}
           </button>
         </div>
@@ -758,26 +623,25 @@ export function LoginPortalView({
                   : dict.login.successSigninTitle}
               </h2>
 
-              <p className="mt-1.5 text-base font-semibold text-[#00549E]">
+              <p className="mt-1.5 text-base font-semibold text-[#4EA685]">
                 {successPopup.name} · {dict.roles[successPopup.role]}
               </p>
 
-              <p className="mt-2 text-sm text-[#4C5A67]">{dict.login.successPreparingDesc}</p>
+              <p className="mt-2 text-sm text-[#757575]">{dict.login.successPreparingDesc}</p>
 
-              {/* Fluid Progress Bar */}
               <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                 <motion.div
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}
                   transition={{ duration: 1.4, ease: 'easeInOut' }}
-                  className="h-full rounded-full bg-[#15803D]"
+                  className="h-full rounded-full bg-[#4EA685]"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={handleCompleteNow}
-                className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#00427D]"
+                className="mt-5 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#449375]"
               >
                 <span>{dict.login.enterAppNow}</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />

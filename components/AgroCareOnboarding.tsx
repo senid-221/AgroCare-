@@ -264,7 +264,6 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
             <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
               {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
             </button>
-            <p className="mt-2 text-center text-xs text-[#64748B]">Amakuru yawe abikwa mu buryo bwizewe kuri konti yawe ya AgroCare.</p>
           </div>
         </form>
       </div>

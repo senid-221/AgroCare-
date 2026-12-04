@@ -34,6 +34,8 @@ export interface Dictionary {
     cropQuestion: string;
     districtLabel: string;
     sectorLabel: string;
+    sectorPlaceholder: string;
+    sectorLoading: string;
     areaLabel: string;
     farmerLabel: string;
     nextBtn: string;
@@ -231,6 +233,8 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       cropQuestion: 'Hitamo igihingwa',
       districtLabel: 'Akarere',
       sectorLabel: 'Umurenge',
+      sectorPlaceholder: 'Hitamo umurenge',
+      sectorLoading: 'Turabushakisha…',
       areaLabel: 'Ubuso (Ari)',
       farmerLabel: 'Izina ry’Umuhinzi cyangwa Koperative',
       nextBtn: 'Komeza',
@@ -430,6 +434,8 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       cropQuestion: 'Select a crop',
       districtLabel: 'District',
       sectorLabel: 'Sector',
+      sectorPlaceholder: 'Select a sector',
+      sectorLoading: 'Loading…',
       areaLabel: 'Plot Size (Ares)',
       farmerLabel: 'Farmer or Cooperative Name',
       nextBtn: 'Next Step',
@@ -629,6 +635,8 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       cropQuestion: 'Choisir une culture',
       districtLabel: 'District',
       sectorLabel: 'Secteur',
+      sectorPlaceholder: 'Choisir un secteur',
+      sectorLoading: 'Chargement…',
       areaLabel: 'Superficie (Ares)',
       farmerLabel: 'Nom de l’agriculteur ou coopérative',
       nextBtn: 'Suivant',

@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -31,5 +32,226 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Authentication portal layout and motion, adapted from the MIT-licensed
+ * CodePen "animated form" by technext (https://codepen.io/technext/pen/WNpWeWw).
+ * A diagonal gradient panel slides between halves; the active card scales in
+ * after the panel settles and the heading swaps sides. Scoped to .agro-auth.
+ */
+.agro-auth {
+  --auth-primary: #4ea685;
+  --auth-secondary: #57b894;
+  position: relative;
+  min-height: calc(100vh - 132px);
+  overflow: hidden;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  isolation: isolate;
+}
+
+.agro-auth::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  right: 0;
+  width: 300vw;
+  transform: translate(35%, 0);
+  background-image: linear-gradient(-45deg, var(--auth-primary) 0%, var(--auth-secondary) 100%);
+  box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
+  border-bottom-right-radius: max(50vw, 50vh);
+  border-top-left-radius: max(50vw, 50vh);
+  transition: 1s ease-in-out;
+  z-index: 2;
+}
+
+.agro-auth.is-sign-in::before {
+  transform: translate(0, 0);
+  right: 50%;
+}
+
+.agro-auth.is-sign-up::before {
+  transform: translate(100%, 0);
+  right: 50%;
+}
+
+.agro-auth-forms {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: calc(100vh - 132px);
+}
+
+.agro-auth-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  text-align: center;
+}
+
+.agro-auth-form-wrapper {
+  width: 100%;
+  max-width: 30rem;
+  padding: 1rem 1.25rem;
+}
+
+.agro-auth-form {
+  width: 100%;
+  padding: 1.25rem;
+  background-color: #ffffff;
+  border-radius: 1.5rem;
+  box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
+  transform: scale(0);
+  transition: 0.5s ease-in-out;
+  transition-delay: 1s;
+}
+
+.agro-auth-form.is-sign-up,
+.agro-auth-form.is-sign-in {
+  overflow-wrap: break-word;
+}
+
+.agro-auth .input-group {
+  position: relative;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+.agro-auth.is-sign-in .agro-auth-form.is-sign-in,
+.agro-auth.is-sign-up .agro-auth-form.is-sign-up {
+  transform: scale(1);
+}
+
+.agro-auth-content {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  pointer-events: none;
+}
+
+.agro-auth-content button,
+.agro-auth-content a {
+  pointer-events: auto;
+}
+
+.agro-auth-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  margin: 2rem;
+  color: #ffffff;
+  text-align: center;
+  transition: transform 1s ease-in-out, opacity 0.6s ease-in-out;
+}
+
+.agro-auth-text h2 {
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  font-weight: 800;
+  margin: 1rem 0;
+  transition: 1s ease-in-out;
+}
+
+.agro-auth-text p {
+  font-weight: 600;
+  transition: 1s ease-in-out;
+  transition-delay: 0.2s;
+}
+
+/*
+ * The inactive half slides its whole block clear of the viewport. Translating each
+ * child by a percentage of its own width left the narrow institution logos peeking at
+ * the screen edge, so the offset is applied to the block instead.
+ */
+.agro-auth-text.sign-in {
+  transform: translateX(-125%);
+  opacity: 0;
+}
+
+.agro-auth-text.sign-up {
+  transform: translateX(125%);
+  opacity: 0;
+}
+
+.agro-auth.is-sign-in .agro-auth-text.sign-in,
+.agro-auth.is-sign-up .agro-auth-text.sign-up {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.agro-auth-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  transition: 1s ease-in-out;
+  transition-delay: 0.4s;
+}
+
+@media (max-width: 768px) {
+  .agro-auth::before,
+  .agro-auth.is-sign-in::before,
+  .agro-auth.is-sign-up::before {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: auto;
+    height: 100%;
+    transform: none;
+    border-radius: 0;
+    z-index: 1;
+  }
+
+  .agro-auth-forms {
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .agro-auth-col {
+    position: absolute;
+    top: 0.5rem;
+    left: 0;
+    right: 0;
+    bottom: 3.25rem;
+    width: auto;
+    justify-content: flex-end;
+    padding: 0 0.85rem;
+    transform: translateY(140%);
+    opacity: 0;
+    transition: transform 0.9s ease-in-out, opacity 0.4s ease-in-out;
+  }
+
+  .agro-auth.is-sign-in .agro-auth-col.sign-in,
+  .agro-auth.is-sign-up .agro-auth-col.sign-up {
+    transform: translateY(0);
+    opacity: 1;
+    z-index: 3;
+  }
+
+  .agro-auth-form-wrapper {
+    max-height: 100%;
+  }
+
+  .agro-auth-form {
+    box-shadow: none;
+    padding: 1rem;
+    max-height: 100%;
+    overflow-y: auto;
+    transition-delay: 0.35s;
+  }
+
+  /* The card already carries its own title, so the sliding heading is desktop only. */
+  .agro-auth-content {
+    display: none;
   }
 }
