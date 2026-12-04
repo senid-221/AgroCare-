@@ -53,6 +53,8 @@ export async function generateOpenAIJson(options: {
     model: options.model || process.env.OPENAI_MODEL || 'gpt-4o-mini',
     input: [{ role: 'user', content }],
     text: { format: { type: 'json_object' } },
+    // Reduce run-to-run variation for repeated field-photo assessments.
+    temperature: 0,
     max_output_tokens: 3000,
   });
 

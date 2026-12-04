@@ -63,6 +63,31 @@ interface NextNextWizardProps {
   onGoToCases: () => void;
 }
 
+function apiReasonLabel(reason: string, language: Language): string {
+  const labels: Record<string, Record<Language, string>> = {
+    ok: { rw: 'Serivisi yakoze neza kandi yatanze amakuru.', en: 'Service responded successfully.', fr: 'Le service a répondu correctement.' },
+    api_key_missing: { rw: 'API key ntiyashyizwe muri Vercel Environment Variables.', en: 'API key is missing from Vercel Environment Variables.', fr: 'La clé API manque dans les variables d’environnement Vercel.' },
+    invalid_api_key: { rw: 'API key si yo cyangwa ntiyemewe n’utanga serivisi.', en: 'The API key is invalid or unauthorized.', fr: 'La clé API est invalide ou non autorisée.' },
+    quota_exceeded: { rw: 'Quota cyangwa umubare w’ubusabe byarenze. Reba usage na billing bya API.', en: 'API quota or rate limit exceeded. Check API usage and billing.', fr: 'Quota ou limite de requêtes dépassée. Vérifiez l’utilisation et la facturation.' },
+    timeout: { rw: 'Serivisi yatinze gusubiza. Ongera ugerageze nyuma.', en: 'The service timed out. Try again shortly.', fr: 'Le service a dépassé le délai. Réessayez plus tard.' },
+    network_error: { rw: 'Habaye ikibazo cyo guhuza na serivisi. Reba internet cyangwa uko API iboneka.', en: 'Could not connect to the service. Check connectivity or provider availability.', fr: 'Connexion au service impossible. Vérifiez le réseau ou la disponibilité.' },
+    unsupported_format: { rw: 'Iyi serivisi ntishyigikira ubu bwoko bw’ifoto (WebP).', en: 'This provider does not support this image format (WebP).', fr: 'Ce fournisseur ne prend pas en charge ce format d’image (WebP).' },
+    no_results: { rw: 'Serivisi yarakiriye ifoto ariko ntiyabona ibimenyetso bihagije.', en: 'The provider received the image but returned no usable evidence.', fr: 'Le fournisseur a reçu l’image, mais n’a retourné aucun indice exploitable.' },
+    not_a_plant: { rw: 'Ifoto yasuzumwe ntigaragaza igihingwa.', en: 'The submitted image was not identified as a plant.', fr: 'L’image envoyée n’a pas été identifiée comme une plante.' },
+    no_image: { rw: 'Nta foto yagejejwe kuri iyi serivisi.', en: 'No image was sent to this provider.', fr: 'Aucune image n’a été envoyée à ce service.' },
+    not_checked: { rw: 'Iyi API ntiyageragejwe kuko OpenAI itari gushyirwaho.', en: 'This API was not checked because OpenAI is not configured.', fr: 'Cette API n’a pas été vérifiée car OpenAI n’est pas configurée.' },
+    request_failed: { rw: 'Ubusabe bwa AI bwanze kurangira. Reba amakuru ya API n’imiterere y’ubusabe.', en: 'The AI request failed. Check API configuration and request details.', fr: 'La requête IA a échoué. Vérifiez la configuration API et la requête.' },
+  };
+  if (labels[reason]) return labels[reason][language];
+  const http = reason.match(/^http_(\d{3})$/);
+  if (http) return language === 'rw'
+    ? `Serivisi yagaruye ikosa rya HTTP ${http[1]}. Reba logs za API cyangwa status page y’utanga serivisi.`
+    : language === 'fr'
+      ? `Le service a renvoyé l’erreur HTTP ${http[1]}. Consultez ses journaux ou son état.`
+      : `Provider returned HTTP ${http[1]}. Check provider logs or status page.`;
+  return language === 'rw' ? 'Habaye ikosa ritazwi. Reba logs za seriveri.' : language === 'fr' ? 'Erreur inconnue. Consultez les journaux du serveur.' : 'Unknown error. Check server logs.';
+}
+
 const SYMPTOM_ICONS: Record<SymptomId, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
   yellow_leaves: SunMedium,
   brown_spots: CircleDot,
@@ -103,6 +128,7 @@ export function NextNextWizard({
   const [validationError, setValidationError] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [apiError, setApiError] = useState<string>('');
+  const [apiDiagnostics, setApiDiagnostics] = useState<DiagnosisResult['apiDiagnostics']>(undefined);
   const [diagnosis, setDiagnosis] = useState<DiagnosisResult | null>(null);
   const [submittedCaseId, setSubmittedCaseId] = useState<string>('');
   const [savingCase, setSavingCase] = useState(false);
@@ -198,6 +224,7 @@ export function NextNextWizard({
 
     setValidationError('');
     setApiError('');
+    setApiDiagnostics(undefined);
     setSubmittedCaseId('');
     onStepChange(3);
     setIsAnalyzing(true);
@@ -215,6 +242,7 @@ export function NextNextWizard({
         }),
       });
       const data = await res.json();
+      if (Array.isArray(data.apiDiagnostics)) setApiDiagnostics(data.apiDiagnostics);
       if (!res.ok) {
         throw new Error(data.error || 'Diagnosis request failed');
       }
@@ -222,6 +250,7 @@ export function NextNextWizard({
         onChangeCrop(data.detectedCropId as CropId);
       }
       setDiagnosis(data as DiagnosisResult);
+      setApiDiagnostics(Array.isArray(data.apiDiagnostics) ? data.apiDiagnostics : undefined);
     } catch (err) {
       const msg = err instanceof Error ? err.message : dict.wizard.aiErrorNotice;
       setApiError(msg);
@@ -271,6 +300,7 @@ export function NextNextWizard({
   const resetWizard = () => {
     setSubmittedCaseId('');
     setDiagnosis(null);
+    setApiDiagnostics(undefined);
     setApiError('');
     setValidationError('');
     setSelectedSymptoms([]);
@@ -743,6 +773,22 @@ export function NextNextWizard({
                       <p className="mt-1 text-sm text-[#4C5A67]">{apiError}</p>
                     </div>
                   </div>
+                  {apiDiagnostics && apiDiagnostics.length > 0 && (
+                    <div className="space-y-3 rounded-xl border border-[#CBD5E1] bg-white p-4" role="status" aria-live="polite">
+                      <h4 className="text-sm font-bold text-[#0F172A]">
+                        {language === 'rw' ? 'Imikorere ya APIs n’impamvu' : language === 'fr' ? 'État des API et explications' : 'API status and explanations'}
+                      </h4>
+                      {apiDiagnostics.map((item) => (
+                        <div key={item.provider} className="flex items-start gap-3 border-t border-[#E2E8F0] pt-3 first:border-0 first:pt-0">
+                          {item.status === 'connected' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" /> : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#0F172A]">{item.provider}</p>
+                            <p className="text-xs leading-relaxed text-[#475569]">{apiReasonLabel(item.reason, language)}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
@@ -778,9 +824,11 @@ export function NextNextWizard({
 
                     <div className="flex items-center gap-6 border-t border-[#E2E8F0] pt-3 sm:border-t-0 sm:pt-0">
                       <div>
-                        <div className="text-sm text-[#4C5A67]">{dict.wizard.confidence}</div>
-                        <div className="text-2xl font-bold text-[#0F172A] tabular-nums">
-                          {diagnosis.confidencePct}%
+                        <div className="text-sm text-[#4C5A67]">{dict.wizard.verification.title}</div>
+                        <div className="mt-1 text-sm font-bold text-[#0F172A]">
+                          {diagnosis.verificationStatus
+                            ? dict.wizard.verification[diagnosis.verificationStatus]
+                            : dict.wizard.verification.insufficient}
                         </div>
                       </div>
                       <div>
@@ -866,6 +914,35 @@ export function NextNextWizard({
                       </ul>
                     </div>
                   )}
+                  {((diagnosis.apiDiagnostics || apiDiagnostics)?.length ?? 0) > 0 && (
+                    <div className="space-y-3 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4" role="status" aria-live="polite">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-4 w-4 text-[#00549E]" />
+                        <h3 className="text-sm font-bold text-[#0F172A]">
+                          {language === 'rw' ? 'Imikorere ya APIs n’impamvu' : language === 'fr' ? 'État des API et explications' : 'API status and explanations'}
+                        </h3>
+                      </div>
+                      <div className="space-y-3">
+                        {(diagnosis.apiDiagnostics || apiDiagnostics || []).map((item) => (
+                          <div key={item.provider} className="flex items-start gap-3 border-t border-[#E2E8F0] pt-3 first:border-0 first:pt-0">
+                            {item.status === 'connected'
+                              ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" />
+                              : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />}
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-semibold text-[#0F172A]">{item.provider}</span>
+                                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.status === 'connected' ? 'bg-[#DCFCE7] text-[#166534]' : item.status === 'warning' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#991B1B]'}`}>
+                                  {item.status === 'connected' ? (language === 'rw' ? 'Irakora' : language === 'fr' ? 'Connectée' : 'Connected') : item.status === 'warning' ? (language === 'rw' ? 'Iburira' : language === 'fr' ? 'Attention' : 'Warning') : (language === 'rw' ? 'Ikosa' : language === 'fr' ? 'Erreur' : 'Error')}
+                                </span>
+                              </div>
+                              <p className="text-xs leading-relaxed text-[#475569]">{apiReasonLabel(item.reason, language)}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {diagnosis.verificationStatus && (
                     <div className={`space-y-2 rounded-xl border p-4 ${
                       diagnosis.verificationStatus === 'corroborated'
@@ -925,10 +1002,6 @@ export function NextNextWizard({
                               <span className="text-sm font-bold text-[#0F172A]">
                                 <span className="mr-1.5 text-[#475569] tabular-nums">{index + 1}.</span>{item.condition}
                               </span>
-                              <span className="text-xs font-semibold text-[#00549E] tabular-nums">{item.likelihoodPct}%</span>
-                            </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                              <div className="h-full rounded-full bg-[#00549E]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
                             </div>
                             <dl className="mt-2 space-y-1 text-xs leading-relaxed">
                               {item.supportingEvidence ? (

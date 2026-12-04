@@ -65,7 +65,14 @@ export interface DifferentialAssessment {
   recommendedNextCheck: string;
 }
 
+export interface ApiDiagnostic {
+  provider: 'Crop.health' | 'Pl@ntNet' | 'OpenAI';
+  status: 'connected' | 'warning' | 'error';
+  reason: string;
+}
+
 export interface DiagnosisResult {
+  apiDiagnostics?: ApiDiagnostic[];
   diseaseCode: string;
   diseaseName: string;
   pathogenType: string;

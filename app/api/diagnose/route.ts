@@ -21,6 +21,12 @@ type CropHealthPayload = {
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+function diagnosticStatus(reason: string): 'connected' | 'warning' | 'error' {
+  if (reason === 'api_key_missing' || reason === 'no_image' || reason === 'unsupported_format' || reason === 'not_a_plant' || reason === 'no_results') return 'warning';
+  if (reason === 'ok') return 'connected';
+  return 'error';
+}
+
 function safeText(value: unknown, fallback: string): string {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
@@ -37,12 +43,13 @@ function clampProbability(value: unknown): number {
 /** Pl@ntNet is a specialist plant-disease image model with limited crop coverage, so its output is supporting evidence only. */
 async function queryPlantNet(imageBase64: string, imageMimeType: string, language: Language): Promise<{
   status: 'used' | 'not_configured' | 'unsupported_or_unavailable';
+  reason: string;
   evidence: Evidence[];
 }> {
   const plantNetKey = process.env.PLANTNET_API_KEY;
-  if (!imageBase64) return { status: 'unsupported_or_unavailable', evidence: [] };
-  if (imageMimeType === 'image/webp') return { status: 'unsupported_or_unavailable', evidence: [] };
-  if (!plantNetKey) return { status: 'not_configured', evidence: [] };
+  if (!imageBase64) return { status: 'unsupported_or_unavailable', reason: 'no_image', evidence: [] };
+  if (imageMimeType === 'image/webp') return { status: 'unsupported_or_unavailable', reason: 'unsupported_format', evidence: [] };
+  if (!plantNetKey) return { status: 'not_configured', reason: 'api_key_missing', evidence: [] };
   try {
     const clean = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
     const bytes = Buffer.from(clean, 'base64');
@@ -57,7 +64,7 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
       signal: AbortSignal.timeout(20000),
       cache: 'no-store',
     });
-    if (!response.ok) return { status: 'unsupported_or_unavailable', evidence: [] };
+    if (!response.ok) return { status: 'unsupported_or_unavailable', reason: response.status === 401 || response.status === 403 ? 'invalid_api_key' : response.status === 429 ? 'quota_exceeded' : `http_${response.status}`, evidence: [] };
     const payload = await response.json() as { results?: unknown };
     const evidence = Array.isArray(payload.results)
       ? payload.results.slice(0, 5).map((item: any) => ({
@@ -66,9 +73,9 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
           score: clampProbability(item?.score),
         }))
       : [];
-    return { status: evidence.length ? 'used' : 'unsupported_or_unavailable', evidence };
-  } catch {
-    return { status: 'unsupported_or_unavailable', evidence: [] };
+    return { status: evidence.length ? 'used' : 'unsupported_or_unavailable', reason: evidence.length ? 'ok' : 'no_results', evidence };
+  } catch (error) {
+    return { status: 'unsupported_or_unavailable', reason: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network_error', evidence: [] };
   }
 }
 
@@ -87,6 +94,7 @@ const CROP_NAME_MAP: Array<[RegExp, CropId]> = [
 /** Kindwise Crop.health identifies the crop and suggests diseases from the photo. */
 async function queryCropHealth(imageBase64: string, imageMimeType: string): Promise<{
   status: 'used' | 'not_configured' | 'unavailable' | 'not_a_plant';
+  reason: string;
   evidence: {
     isPlant?: boolean;
     plantProbability?: number;
@@ -96,9 +104,9 @@ async function queryCropHealth(imageBase64: string, imageMimeType: string): Prom
   detectedCropId?: CropId;
 }> {
   const empty = { cropSuggestions: [], diseaseSuggestions: [] };
-  if (!imageBase64) return { status: 'unavailable', evidence: empty };
+  if (!imageBase64) return { status: 'unavailable', reason: 'no_image', evidence: empty };
   const cropHealthKey = process.env.CROP_HEALTH_API_KEY || process.env.KINDWISE_API_KEY;
-  if (!cropHealthKey) return { status: 'not_configured', evidence: empty };
+  if (!cropHealthKey) return { status: 'not_configured', reason: 'api_key_missing', evidence: empty };
   try {
     const cleanImage = imageBase64.includes(',') ? imageBase64 : `data:${imageMimeType};base64,${imageBase64}`;
     const response = await fetch(
@@ -111,7 +119,7 @@ async function queryCropHealth(imageBase64: string, imageMimeType: string): Prom
         cache: 'no-store',
       }
     );
-    if (!response.ok) return { status: 'unavailable', evidence: empty };
+    if (!response.ok) return { status: 'unavailable', reason: response.status === 401 || response.status === 403 ? 'invalid_api_key' : response.status === 429 ? 'quota_exceeded' : `http_${response.status}`, evidence: empty };
     const result = await response.json() as CropHealthPayload;
     const isPlant = result.result?.is_plant?.binary;
     const evidence = {
@@ -130,16 +138,16 @@ async function queryCropHealth(imageBase64: string, imageMimeType: string): Prom
           probability: clampProbability(item.probability),
         })),
     };
-    if (isPlant === false) return { status: 'not_a_plant', evidence };
+    if (isPlant === false) return { status: 'not_a_plant', reason: 'not_a_plant', evidence };
     const topCrop = evidence.cropSuggestions[0];
     let detectedCropId: CropId | undefined;
     if (topCrop && topCrop.probability >= 0.65) {
       const normalized = `${topCrop.name} ${topCrop.scientificName}`.toLowerCase().replace(/[^a-z]/g, '');
       detectedCropId = CROP_NAME_MAP.find(([pattern]) => pattern.test(normalized))?.[1];
     }
-    return { status: 'used', evidence, detectedCropId };
-  } catch {
-    return { status: 'unavailable', evidence: empty };
+    return { status: 'used', reason: evidence.cropSuggestions.length || evidence.diseaseSuggestions.length ? 'ok' : 'no_results', evidence, detectedCropId };
+  } catch (error) {
+    return { status: 'unavailable', reason: error instanceof Error && error.name === 'TimeoutError' ? 'timeout' : 'network_error', evidence: empty };
   }
 }
 
@@ -151,7 +159,7 @@ export async function POST(req: NextRequest) {
     }
     if (!process.env.OPENAI_API_KEY) {
       console.error('Crop diagnosis unavailable: OPENAI_API_KEY is not configured.');
-      return NextResponse.json({ error: 'AgroCare expert analysis is not available yet. Please try again later.' }, { status: 503, headers: NO_STORE });
+      return NextResponse.json({ error: 'AgroCare expert analysis is not available yet. Please try again later.', apiDiagnostics: [{ provider: 'OpenAI', status: 'warning', reason: 'api_key_missing' }, { provider: 'Crop.health', status: 'warning', reason: 'not_checked' }, { provider: 'Pl@ntNet', status: 'warning', reason: 'not_checked' }] }, { status: 503, headers: NO_STORE });
     }
     const body = await readJsonBody(req);
     if (!body) return NextResponse.json({ error: 'Invalid request body.' }, { status: 400, headers: NO_STORE });
@@ -212,11 +220,33 @@ export async function POST(req: NextRequest) {
       plantNetEvidence,
     });
 
-    const parsed = await generateOpenAIJson({
-      prompt: promptText,
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
-      image: { data: cleanImageBase64, mimeType: imageMimeType },
-    });
+    let parsed: Record<string, any>;
+    try {
+      parsed = await generateOpenAIJson({
+        prompt: promptText,
+        model: process.env.OPENAI_MODEL || 'gpt-4o',
+        image: { data: cleanImageBase64, mimeType: imageMimeType },
+      });
+    } catch (error) {
+      const reason = error instanceof Error && error.name === 'TimeoutError'
+        ? 'timeout'
+        : error instanceof Error && /401|403|invalid.*api.?key/i.test(error.message)
+          ? 'invalid_api_key'
+          : error instanceof Error && /429|rate.?limit|quota/i.test(error.message)
+            ? 'quota_exceeded'
+            : error instanceof Error && /fetch|network|connect/i.test(error.message)
+              ? 'network_error'
+              : 'request_failed';
+      console.error('OpenAI crop assessment failed:', reason);
+      return NextResponse.json({
+        error: 'AI analysis service could not complete the crop assessment.',
+        apiDiagnostics: [
+          { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
+          { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
+          { provider: 'OpenAI', status: 'error', reason },
+        ],
+      }, { status: 502, headers: NO_STORE });
+    }
 
     const requiredLists = ['immediateActions', 'treatmentPlan', 'yieldProtectionAdvice'];
     const validAssessment = typeof parsed?.diseaseName === 'string' && parsed.diseaseName.trim().length > 0
@@ -266,6 +296,11 @@ export async function POST(req: NextRequest) {
       confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct))),
       source: 'openai',
       differentials,
+      apiDiagnostics: [
+        { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
+        { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
+        { provider: 'OpenAI', status: 'connected', reason: 'ok' },
+      ],
       apiPipeline: {
         sequence: ['specialist_image_apis_in_parallel', 'openai_differential_review', 'agrocare_result'],
         firstStage: { cropHealth: cropHealthStatus, plantNet: plantNetStatus },
