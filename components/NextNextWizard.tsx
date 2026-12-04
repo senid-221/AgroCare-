@@ -20,7 +20,7 @@ import {
   Loader2,
   ShieldAlert,
   ShieldCheck,
-  Sprout,
+  ScanSearch,
   SunMedium,
   Undo2,
   Upload,
@@ -359,7 +359,7 @@ export function NextNextWizard({
 
               <div className="rounded-xl border border-[#00549E]/20 bg-[#EEF4FB] p-4">
                 <div className="flex items-start gap-3">
-                  <Sprout className="mt-0.5 h-6 w-6 shrink-0 text-[#00549E]" strokeWidth={1.8} />
+                  <ScanSearch className="mt-0.5 h-6 w-6 shrink-0 text-[#00549E]" strokeWidth={1.8} aria-hidden="true" />
                   <div>
                     <p className="text-sm font-semibold text-[#0F172A]">
                       {language === 'rw' ? 'Ntugomba guhitamo igihingwa.' : language === 'fr' ? 'Vous n’avez pas besoin de choisir la culture.' : 'You do not need to select a crop.'}
