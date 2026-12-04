@@ -62,6 +62,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const [knowledge, setKnowledge] = useState<string[]>([]);
   const [loadingLevel, setLoadingLevel] = useState('');
   const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState(0);
   const [error, setError] = useState('');
 
   const loadPlaces = useCallback(async (level: string, parent = ''): Promise<Place[]> => {
@@ -138,8 +139,28 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const toggle = (list: string[], value: string, setter: (value: string[]) => void) =>
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
 
+  const nextStep = () => {
+    setError('');
+    if (step === 0 && (!selectedDistrict || !selectedSector || !selectedCell || !selectedVillage)) {
+      setError('Hitamo Akarere, Umurenge, Akagari n’Umudugudu mbere yo gukomeza.');
+      return;
+    }
+    if (step === 1) {
+      const year = Number(startedYear);
+      if (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear()) { setError('Andika umwaka nyawo watangiriyeho.'); return; }
+      if (modern === null) { setError('Subiza niba ukoresha uburyo bugezweho.'); return; }
+      if (modern === false && !modernReason.trim()) { setError('Sobanura impamvu udakoresha uburyo bugezweho.'); return; }
+    }
+    if (step === 2) {
+      if (inputsAccessible === null) { setError('Subiza niba kubona inyongeramusaruro bikorohera.'); return; }
+      if (inputsAccessible === false && !inputsReason.trim()) { setError('Sobanura impamvu kubona inyongeramusaruro bitakorohera.'); return; }
+    }
+    setStep((current) => Math.min(3, current + 1));
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (step < 3) { nextStep(); return; }
     setError('');
     if (!selectedDistrict || !selectedSector || !selectedCell || !selectedVillage) {
       setError('Hitamo Akarere, Umurenge, Akagari n’Umudugudu.');
