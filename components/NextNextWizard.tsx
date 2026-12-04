@@ -784,6 +784,11 @@ export function NextNextWizard({
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-[#0F172A]">{item.provider}</p>
                             <p className="text-xs leading-relaxed text-[#475569]">{apiReasonLabel(item.reason, language)}</p>
+                              {'detail' in item && item.detail ? (
+                                <p className="rounded-md bg-[#FEF2F2] px-2.5 py-2 text-xs leading-relaxed text-[#991B1B]">
+                                  {language === 'rw' ? 'Ibisobanuro by’utanga API: ' : language === 'fr' ? 'Détail du fournisseur : ' : 'Provider detail: '}{item.detail}
+                                </p>
+                              ) : null}
                           </div>
                         </div>
                       ))}

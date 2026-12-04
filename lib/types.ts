@@ -69,6 +69,7 @@ export interface ApiDiagnostic {
   provider: 'Crop.health' | 'Pl@ntNet' | 'OpenAI';
   status: 'connected' | 'warning' | 'error';
   reason: string;
+  detail?: string;
 }
 
 export interface DiagnosisResult {
