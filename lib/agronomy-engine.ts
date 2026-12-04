@@ -884,6 +884,75 @@ const OFFLINE_DISEASE_RULES: OfflineRule[] = [
       { rw: 'Koresha ibishishwa by’imbuto zemejwe, ukize ibisigazwa by’imyaka yashize, kandi ugaragaze ubworozi.', en: 'Use certified setts, remove old crop trash, and report outbreaks.', fr: 'Boutures certifiées, nettoyage des résidus et signalement.' },
     ],
     smartNkunganireInput: 'Certified virus-free setts + field sanitation',
+  },,
+
+  {
+    code: 'RICE_YELLOW_MOTTLE_VIRUS',
+    cropIds: ['rice'],
+    triggers: ['yellow_leaves', 'mosaic_streaks'],
+    severity: 'high',
+    pathogenType: {
+      rw: 'Virusi y’umuceri (Rice yellow mottle virus - RYMV)',
+      en: 'Viral disease (Rice yellow mottle virus - RYMV)',
+      fr: 'Maladie virale (virus de la panachure jaune du riz - RYMV)',
+    },
+    diseaseName: {
+      rw: 'Ikivejuru cy’Umuceri (RYMV)',
+      en: 'Rice Yellow Mottle Virus (RYMV)',
+      fr: 'Panachure jaune du riz (RYMV)',
+    },
+    summary: {
+      rw: 'Virusi yibasira umuceri. Ibimenyetso bishobora kuba imirongo y’umuhondo n’icyatsi ku mababi akiri mato, amababi agahinduka ibara, igihingwa kikagwingira, kikagira amashami make n’amahundo atuzuye. Ibimenyetso byonyine ntibyemeza RYMV; hakenewe ifoto n’isuzuma ry’umuhanga cyangwa laboratwari.',
+      en: 'A rice virus that can cause yellow-green mottling or streaks on young leaves, stunting, fewer tillers and poorly filled or sterile grains. Symptoms alone do not confirm RYMV; image review and expert or laboratory confirmation may be needed.',
+      fr: 'Virus du riz provoquant marbrures ou stries jaune-vert, nanisme, moins de talles et panicules mal remplies. Les symptômes seuls ne confirment pas le RYMV.',
+    },
+    immediateActions: [
+      {
+        rw: 'Shyira ikimenyetso ku bihingwa bikekwa ko byanduye kandi ugabanye kubikoraho cyangwa kunyura hagati yabyo ukajya ku bihingwa bizima.',
+        en: 'Mark suspected plants and avoid handling them before healthy plants; minimize movement through affected rows.',
+        fr: 'Repérez les plants suspects et évitez de les manipuler avant les plants sains.',
+      },
+      {
+        rw: 'Niba ibimenyetso bikiri bike, kura igihingwa gikekwa hamwe n’imizi, ugishyire mu mufuka cyangwa ahandi hateganyijwe imyanda yanduye kure y’umurima; ntukagishyire mu ifumbire mvaruganda.',
+        en: 'When incidence is low, carefully rogue suspected plants with roots and contain them for safe disposal away from the field; do not leave infected residues in the plot or compost them.',
+        fr: 'Si l’infection est limitée, arrachez soigneusement les plants suspects et éliminez-les loin de la parcelle.',
+      },
+      {
+        rw: 'Fata amafoto y’igihingwa cyose, ikibabi cyegereye n’umurima wose; menyesha Agronome w’Umurenge cyangwa RAB kugira ngo yemeze indwara.',
+        en: 'Photograph the whole plant, close-up leaves and field pattern; ask the Sector Agronomist or RAB to confirm the diagnosis.',
+        fr: 'Photographiez la plante, les feuilles et la parcelle puis demandez une confirmation à un agronome.',
+      },
+    ],
+    treatmentPlan: [
+      {
+        rw: 'Nta muti wica RYMV ngo ukize umuceri wamaze kwandura. Ntukoreshe fungicide cyangwa umuti wica virusi utabwiwe n’umuhanga; imiti yica udukoko na yo ntikiza igihingwa cyamaze kwandura.',
+        en: 'There is no chemical cure for rice already infected with RYMV. Fungicides do not treat this virus, and insecticides cannot cure an infected plant.',
+        fr: 'Il n’existe pas de traitement chimique curatif du riz déjà infecté par le RYMV. Les fongicides et insecticides ne guérissent pas la plante.',
+      },
+      {
+        rw: 'Mu gihembwe gikurikira, koresha imbuto z’umuceri zemewe kandi zifite ubudahangarwa cyangwa ukwihanganira RYMV, ariko ubanze wemeze ubwoko buboneka kandi bwemejwe mu Rwanda na RAB cyangwa Agronome.',
+        en: 'For the next season, use certified rice seed and a variety with documented RYMV resistance or tolerance; confirm locally available and officially recommended varieties with RAB before purchase.',
+        fr: 'Pour la prochaine campagne, utilisez des semences certifiées et une variété résistante ou tolérante confirmée auprès du RAB.',
+      },
+      {
+        rw: 'Kurwanya udukoko dutwara virusi bikorwa gusa nyuma yo kumenya udukoko turi mu murima no kugisha inama Agronome ku muti wemewe ku muceri mu Rwanda; ntukavange imiti cyangwa ngo ukoreshe igipimo kitanditse ku kirango.',
+        en: 'Manage insect vectors only after identifying them and consulting an agronomist about a product registered for rice in Rwanda; follow the label and never improvise a dose.',
+        fr: 'Ne gérez les insectes vecteurs qu’après identification et conseil agronomique sur un produit homologué pour le riz au Rwanda.',
+      },
+    ],
+    yieldProtectionAdvice: [
+      {
+        rw: 'Kurandura umuceri wibereyeho nyuma y’isarura n’ibisigazwa byanduye; kurandura ibyatsi bishobora kubika virusi n’udukoko tuyitwara.',
+        en: 'Remove volunteer rice, infected stubble and relevant weed hosts after harvest to reduce sources of virus and vectors.',
+        fr: 'Éliminez les repousses de riz, chaumes infectés et mauvaises herbes hôtes après récolte.',
+      },
+      {
+        rw: 'Huza igihe cyo gutera n’abandi bahinzi bo hafi, sukura ibikoresho hagati y’imirima, kandi wirinde gukomeretsa ibihingwa igihe cyo kubagara no kwimura ingemwe.',
+        en: 'Synchronize planting with nearby farmers, clean tools between fields and minimize plant injuries during weeding and transplanting.',
+        fr: 'Synchronisez les semis, nettoyez les outils entre parcelles et évitez les blessures lors du désherbage et du repiquage.',
+      },
+    ],
+    smartNkunganireInput: 'Certified RYMV-resistant/tolerant rice seed (confirm availability and recommendation with RAB); no curative pesticide',
   },
 ];
 
