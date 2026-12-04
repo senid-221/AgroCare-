@@ -352,10 +352,8 @@ export function LoginPortalView({
                         <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
                         {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
                       </div>
-                      <div className="flex gap-2">
-                        <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(0); }} className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
-                        <button type="submit" className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Ohereza ubusabe <CheckCircle2 className="h-4 w-4" /></button>
-                      </div>
+                      <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(0); }} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
+                      <p className="text-xs text-[#64748B]">Uzuza email/telefone n’ijambo ry’ibanga hepfo, hanyuma wohereze ubusabe bwawe.</p>
                     </div>
                   )}
                 </section>
@@ -402,9 +400,9 @@ export function LoginPortalView({
               {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-left text-sm font-medium text-[#166534]">{noticeMessage}</p>}
               {errorMessage && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{errorMessage}</p>}
 
-              {role !== 'agronome' && (
+              {(role !== 'agronome' || agrovetStep === 1) && (
                 <button type="submit" className={SUBMIT_CLASS}>
-                  <span>{dict.login.createAccountBtn}</span><ArrowRight className="h-5 w-5" strokeWidth={2} />
+                  <span>{role === 'agronome' ? 'Ohereza ubusabe bwa AgroVet' : dict.login.createAccountBtn}</span><ArrowRight className="h-5 w-5" strokeWidth={2} />
                 </button>
               )}
 
