@@ -175,8 +175,12 @@ export async function POST(req: NextRequest) {
     if (imageBase64 && !ALLOWED_IMAGE_MIME.has(imageMimeType)) {
       return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415, headers: NO_STORE });
     }
-    if (!imageBase64) {
+    const cleanImageBase64 = imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64;
+    if (!cleanImageBase64) {
       return NextResponse.json({ error: 'A clear crop or leaf photo is required for AI diagnosis.' }, { status: 400, headers: NO_STORE });
+    }
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(cleanImageBase64)) {
+      return NextResponse.json({ error: 'Invalid image data.' }, { status: 400, headers: NO_STORE });
     }
 
     const crop = getCropById(cropId);
@@ -211,14 +215,15 @@ export async function POST(req: NextRequest) {
     const parsed = await generateOpenAIJson({
       prompt: promptText,
       model: process.env.OPENAI_MODEL || 'gpt-4o',
-      image: { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType },
+      image: { data: cleanImageBase64, mimeType: imageMimeType },
     });
 
     const requiredLists = ['immediateActions', 'treatmentPlan', 'yieldProtectionAdvice'];
     const validAssessment = typeof parsed?.diseaseName === 'string' && parsed.diseaseName.trim().length > 0
       && typeof parsed?.summary === 'string' && parsed.summary.trim().length > 0
       && ['low', 'medium', 'high'].includes(parsed?.severity)
-      && Number.isFinite(Number(parsed?.confidencePct))
+      && typeof parsed?.confidencePct === 'number'
+      && Number.isFinite(parsed.confidencePct)
       && requiredLists.every((key) => Array.isArray(parsed?.[key]) && parsed[key].every((item: unknown) => typeof item === 'string'));
     if (!validAssessment) {
       console.error('Crop assessment rejected: OpenAI returned an incomplete diagnosis object.');
