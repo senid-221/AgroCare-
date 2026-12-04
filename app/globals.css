@@ -45,6 +45,7 @@
   --auth-primary: #4ea685;
   --auth-secondary: #57b894;
   position: relative;
+  width: 100%;
   min-height: calc(100vh - 132px);
   overflow: hidden;
   font-family: 'Poppins', system-ui, -apple-system, sans-serif;
@@ -198,6 +199,16 @@
 }
 
 @media (max-width: 768px) {
+  /* On phones the card must show in full: welcome heading on top, then the whole
+     form including its submit and switch buttons. Clipping it into a fixed-height
+     bottom sheet hid those buttons behind an inner scrollbar. */
+  .agro-auth {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 132px);
+    overflow: visible;
+  }
+
   .agro-auth::before,
   .agro-auth.is-sign-in::before,
   .agro-auth.is-sign-up::before {
@@ -209,49 +220,75 @@
     height: 100%;
     transform: none;
     border-radius: 0;
-    z-index: 1;
+    z-index: 0;
+  }
+
+  .agro-auth-content {
+    order: -1;
+    display: block;
+    position: static;
+    inset: auto;
+    min-height: 0;
+  }
+
+  .agro-auth-text {
+    position: static;
+    display: none;
+    width: 100%;
+    margin: 0;
+    padding: 1.1rem 1rem 0.4rem;
+    transform: none;
+    opacity: 1;
+  }
+
+  .agro-auth.is-sign-in .agro-auth-text.sign-in,
+  .agro-auth.is-sign-up .agro-auth-text.sign-up {
+    display: block;
+  }
+
+  .agro-auth-text h2 {
+    font-size: 1.35rem;
+    margin: 0;
+  }
+
+  .agro-auth-text p,
+  .agro-auth-text .agro-auth-marks,
+  .agro-auth-text button {
+    display: none;
   }
 
   .agro-auth-forms {
-    align-items: flex-end;
-    justify-content: flex-end;
+    position: relative;
+    z-index: 2;
+    display: block;
+    min-height: 0;
+    padding: 0.4rem 0.85rem 1.4rem;
   }
 
   .agro-auth-col {
-    position: absolute;
-    top: 0.5rem;
-    left: 0;
-    right: 0;
-    bottom: 4.5rem;
-    width: auto;
-    justify-content: flex-end;
-    padding: 0 0.85rem;
-    transform: translateY(140%);
-    opacity: 0;
-    transition: transform 0.9s ease-in-out, opacity 0.4s ease-in-out;
+    position: static;
+    display: none;
+    width: 100%;
+    padding: 0;
+    transform: none;
+    opacity: 1;
   }
 
   .agro-auth.is-sign-in .agro-auth-col.sign-in,
   .agro-auth.is-sign-up .agro-auth-col.sign-up {
-    transform: translateY(0);
-    opacity: 1;
-    z-index: 3;
+    display: block;
   }
 
   .agro-auth-form-wrapper {
-    max-height: 100%;
+    max-height: none;
   }
 
   .agro-auth-form {
-    box-shadow: none;
-    padding: 1rem;
-    max-height: 100%;
-    overflow-y: auto;
-    transition-delay: 0.35s;
-  }
-
-  /* The card already carries its own title, so the sliding heading is desktop only. */
-  .agro-auth-content {
-    display: none;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+    padding: 1.1rem;
+    max-height: none;
+    overflow: visible;
+    transform: scale(1);
+    transition: none;
   }
 }
