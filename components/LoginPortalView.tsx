@@ -131,6 +131,7 @@ export function LoginPortalView({
 
   const handleSelectRole = (nextRole: UserRole) => {
     onChangeRole(nextRole);
+    setAgrovetStep(0);
     setErrorMessage('');
   };
 
