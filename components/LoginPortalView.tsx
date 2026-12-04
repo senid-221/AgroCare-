@@ -369,10 +369,13 @@ export function LoginPortalView({
               )}
 
               {role === 'agronome' && agrovetStep === 2 && (
+                <div className="space-y-3">
                 <div className="rounded-xl bg-[#F2F7F4] p-3 text-left">
                   <div className="flex items-center justify-between text-xs font-semibold text-[#334155]"><span>Intambwe 3 kuri 3</span><span>Konti yawe</span></div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DCE7E0]"><div className="h-full w-full rounded-full bg-[#4EA685]" /></div>
                   <p className="mt-2 text-xs text-[#64748B]">Andika email cyangwa telefone n’ijambo ry’ibanga kugira ngo wohereze ubusabe bwawe.</p>
+                </div>
+                <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(1); }} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
                 </div>
               )}
               {(role !== 'agronome' || agrovetStep === 2) && (
