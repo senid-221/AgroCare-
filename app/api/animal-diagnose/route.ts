@@ -40,7 +40,7 @@ async function detectAnimal(imageBase64: string, imageMimeType: string): Promise
     form.append('top_candidate', '2');
     const response = await fetch('https://api.animaldetect.com/v1/detect-urban', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + animalDetectKey },
+      headers: { Authorization: 'Bearer ' + animalDetectKey, 'User-Agent': 'AgroCare/1.0 (Rwanda livestock health assessment)' },
       body: form,
       signal: AbortSignal.timeout(20000),
       cache: 'no-store',
@@ -116,11 +116,14 @@ export async function POST(req: NextRequest) {
     if (imageBase64 && !/^[A-Za-z0-9+/]+={0,2}$/.test(cleanImageBase64)) {
       return NextResponse.json({ error: 'Invalid image data.' }, { status: 400, headers: NO_STORE });
     }
-    if (!species || (symptoms.length === 0 && !imageBase64)) {
-      return NextResponse.json({ error: 'Select an animal and at least one symptom or photo.' }, { status: 400, headers: NO_STORE });
+    if (!species || !imageBase64) {
+      return NextResponse.json({ error: 'A clear animal photo is required for AI assessment. Select the animal and upload its photo.' }, { status: 400, headers: NO_STORE });
     }
     if (imageBase64.length > 7_000_000) {
       return NextResponse.json({ error: 'Image is too large. Please upload a smaller photo.' }, { status: 413, headers: NO_STORE });
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageMimeType)) {
+      return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415, headers: NO_STORE });
     }
 
     const languageName = language === 'rw' ? 'Kinyarwanda' : language === 'fr' ? 'French' : 'English';
@@ -149,8 +152,19 @@ export async function POST(req: NextRequest) {
     const parsed = await generateOpenAIJson({
       prompt,
       model: process.env.OPENAI_MODEL || 'gpt-4o',
-      image: imageBase64 ? { data: cleanImageBase64, mimeType: imageMimeType } : undefined,
+      image: { data: cleanImageBase64, mimeType: imageMimeType },
     });
+
+    const requiredLists = ['possibleCauses', 'immediateActions', 'veterinaryCare', 'prevention', 'warningSigns'];
+    const validAssessment = typeof parsed?.possibleDisease === 'string' && parsed.possibleDisease.trim().length > 0
+      && typeof parsed?.summary === 'string' && parsed.summary.trim().length > 0
+      && ['low', 'medium', 'high'].includes(parsed?.urgency)
+      && Number.isFinite(Number(parsed?.confidencePct))
+      && requiredLists.every((key) => Array.isArray(parsed?.[key]) && parsed[key].every((item: unknown) => typeof item === 'string'));
+    if (!validAssessment) {
+      console.error('Animal assessment rejected: OpenAI returned an incomplete diagnosis object.');
+      return NextResponse.json({ error: 'AI did not return a complete animal assessment. Please retake the photo and try again.' }, { status: 502, headers: NO_STORE });
+    }
 
     const differentials = Array.isArray(parsed?.differentials)
       ? parsed.differentials
@@ -167,8 +181,8 @@ export async function POST(req: NextRequest) {
 
     const assessment = {
       ...parsed,
-      confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct) || 0)),
-      urgency: ['low', 'medium', 'high'].includes(parsed.urgency) ? parsed.urgency : 'medium',
+      confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct))),
+      urgency: parsed.urgency,
       differentials,
       animalImageDetection,
       outbreakIntel,
