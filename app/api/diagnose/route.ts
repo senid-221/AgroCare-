@@ -76,10 +76,10 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
         providerMessage = rawError;
       }
       const safeDetail = providerMessage
-        .replace(/https?:\\/\\/[^\\s"'<>]+/gi, '[provider URL]')
+        .replace(/https?:\/\/[^\s"'<>]+/gi, '[provider URL]')
         .replace(/[A-Za-z0-9_-]{24,}/g, '[redacted]')
         .replace(/api[-_ ]?key[^,;]*/gi, 'API key [redacted]')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 240);
       const reason = response.status === 401 || response.status === 403
