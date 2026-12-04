@@ -772,6 +772,22 @@ export function NextNextWizard({
                       <p className="mt-1 text-sm text-[#4C5A67]">{apiError}</p>
                     </div>
                   </div>
+                  {apiDiagnostics && apiDiagnostics.length > 0 && (
+                    <div className="space-y-3 rounded-xl border border-[#CBD5E1] bg-white p-4" role="status" aria-live="polite">
+                      <h4 className="text-sm font-bold text-[#0F172A]">
+                        {language === 'rw' ? 'Imikorere ya APIs n’impamvu' : language === 'fr' ? 'État des API et explications' : 'API status and explanations'}
+                      </h4>
+                      {apiDiagnostics.map((item) => (
+                        <div key={item.provider} className="flex items-start gap-3 border-t border-[#E2E8F0] pt-3 first:border-0 first:pt-0">
+                          {item.status === 'connected' ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" /> : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" />}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#0F172A]">{item.provider}</p>
+                            <p className="text-xs leading-relaxed text-[#475569]">{apiReasonLabel(item.reason, language)}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
