@@ -47,7 +47,7 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
     const bytes = Buffer.from(clean, 'base64');
     const mime = imageMimeType === 'image/png' ? 'image/png' : 'image/jpeg';
     const form = new FormData();
-    form.append('images', new Blob([bytes], { type: mime }), mime === 'image/png' ? 'crop.png' : 'crop.jpg');
+    form.append('image', new Blob([bytes], { type: mime }), mime === 'image/png' ? 'crop.png' : 'crop.jpg');
     form.append('organs', 'auto');
     form.append('lang', language === 'fr' ? 'fr' : 'en');
     const response = await fetch('https://my-api.plantnet.org/v2/diseases/identify?api-key=' + encodeURIComponent(plantNetKey) + '&nb-results=5', {
@@ -174,8 +174,8 @@ export async function POST(req: NextRequest) {
     if (imageBase64 && !ALLOWED_IMAGE_MIME.has(imageMimeType)) {
       return NextResponse.json({ error: 'Unsupported image type. Use JPEG, PNG, or WebP.' }, { status: 415, headers: NO_STORE });
     }
-    if (symptomIds.length === 0 && !imageBase64) {
-      return NextResponse.json({ error: 'Please select at least one symptom or attach a crop photo.' }, { status: 400, headers: NO_STORE });
+    if (!imageBase64) {
+      return NextResponse.json({ error: 'A clear crop or leaf photo is required for AI diagnosis.' }, { status: 400, headers: NO_STORE });
     }
 
     const crop = getCropById(cropId);
@@ -210,8 +210,19 @@ export async function POST(req: NextRequest) {
     const parsed = await generateOpenAIJson({
       prompt: promptText,
       model: process.env.OPENAI_MODEL || 'gpt-4o',
-      image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
+      image: { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType },
     });
+
+    const requiredLists = ['immediateActions', 'treatmentPlan', 'yieldProtectionAdvice'];
+    const validAssessment = typeof parsed?.diseaseName === 'string' && parsed.diseaseName.trim().length > 0
+      && typeof parsed?.summary === 'string' && parsed.summary.trim().length > 0
+      && ['low', 'medium', 'high'].includes(parsed?.severity)
+      && Number.isFinite(Number(parsed?.confidencePct))
+      && requiredLists.every((key) => Array.isArray(parsed?.[key]) && parsed[key].every((item: unknown) => typeof item === 'string'));
+    if (!validAssessment) {
+      console.error('Crop assessment rejected: OpenAI returned an incomplete diagnosis object.');
+      return NextResponse.json({ error: 'AI did not return a complete crop assessment. Please retake the photo and try again.' }, { status: 502, headers: NO_STORE });
+    }
 
     const differentials = Array.isArray(parsed?.differentials)
       ? parsed.differentials
@@ -231,14 +242,14 @@ export async function POST(req: NextRequest) {
       ...parsed,
       diseaseCode: safeText(parsed?.diseaseCode, 'UNKNOWN'),
       diseaseName: safeText(parsed?.diseaseName, 'Indwara itaramenyekana'),
-      pathogenType: safeText(parsed?.pathogenType, 'Unknown'),
+      pathogenType: safeText(parsed?.pathogenType, ''),
       summary: safeText(parsed?.summary, 'Nta bisobanuro bihagije byabonetse.'),
       immediateActions: safeList(parsed?.immediateActions),
       treatmentPlan: safeList(parsed?.treatmentPlan),
       yieldProtectionAdvice: safeList(parsed?.yieldProtectionAdvice),
       smartNkunganireInput: safeText(parsed?.smartNkunganireInput, ''),
-      severity: ['high', 'medium', 'low'].includes(parsed?.severity) ? parsed.severity : 'medium',
-      confidencePct: Number.isFinite(Number(parsed?.confidencePct)) ? Math.max(0, Math.min(100, Number(parsed.confidencePct))) : 0,
+      severity: parsed.severity,
+      confidencePct: Math.max(0, Math.min(100, Number(parsed.confidencePct))),
       source: 'openai',
       differentials,
       apiPipeline: {
