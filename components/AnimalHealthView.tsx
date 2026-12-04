@@ -42,7 +42,7 @@ const COPY = {
   rw: {
     eyebrow: 'AGROCARE · UBWOROZI',
     title: 'Gusuzuma indwara z’amatungo',
-    subtitle: 'Hitamo ubwoko bw’itungo, sobanura ibimenyetso cyangwa wohereze ifoto kugira ngo ubone amakuru y’ibanze afasha kwihutira gufata icyemezo.',
+    subtitle: 'Hitamo ubwoko bw’itungo, wohereze ifoto isobanutse kandi usobanure ibimenyetso kugira ngo AI itange isuzuma ry’ibanze.',
     animal: 'Ubwoko bw’itungo',
     species: ['Inka', 'Ihene', 'Intama', 'Ingurube', 'Inkoko', 'Urukwavu', 'Imbwa', 'Injangwe', 'Inkongoro', 'Inkoko za dindiri', 'Amafi', 'Irindi tungo'],
     age: 'Imyaka cyangwa amezi',
@@ -51,7 +51,7 @@ const COPY = {
     symptomsList: ['Kunanirwa kurya cyangwa kunywa', 'Kugira umuriro', 'Guhitwa cyangwa kuruka', 'Gukorora cyangwa guhumeka nabi', 'Kubyimba', 'Kugenda bigoranye cyangwa gucumbagira', 'Kuva amaraso cyangwa ibisebe', 'Kugabanuka kw’amata cyangwa umusaruro', 'Gupfa kw’amatungo mu buryo butunguranye', 'Ibindi bimenyetso'],
     duration: 'Bimaze igihe kingana iki?',
     durationPlaceholder: 'Urugero: iminsi 2',
-    photo: 'Ifoto y’itungo (si ngombwa)',
+    photo: 'Ifoto y’itungo (irakenewe)',
     upload: 'Ongeraho ifoto',
     analyze: 'Suzuma ibimenyetso',
     analyzing: 'Turimo gusesengura...',
@@ -69,7 +69,7 @@ const COPY = {
     disclaimer: 'Iri ni isuzuma ry’ibanze rikorwa na AI, si icyemezo cya veterineri. Indwara zinyuranye zishobora kugira ibimenyetso bisa. Ntukoreshe imiti cyangwa ngo utange urugero rwawo utabanje kugisha inama veterineri.',
     emergency: 'Niba itungo rihumeka nabi cyane, ridashobora guhaguruka, rifite kuva amaraso menshi, rigaragaza ububabare bukabije cyangwa amatungo menshi apfa, hamagara veterineri ako kanya.',
     offline: 'Kugira ngo AI isuzume ibimenyetso n’ifoto, ukeneye internet. Ongera uhuze na internet hanyuma ugerageze.',
-    required: 'Hitamo nibura ikimenyetso kimwe cyangwa wohereze ifoto.',
+    required: 'Banza wohereze ifoto isobanutse y’itungo kugira ngo AI irisuzume.',
     failed: 'Isuzuma ntiryashoboye kurangira. Ongera ugerageze.',
     select: 'Hitamo...',
     animalName: 'Izina ryawe (si ngombwa)',
@@ -77,7 +77,7 @@ const COPY = {
   en: {
     eyebrow: 'AGROCARE · LIVESTOCK',
     title: 'Animal disease assessment',
-    subtitle: 'Select the animal, describe its symptoms or upload a photo to receive preliminary guidance on the next steps.',
+    subtitle: 'Select the animal, upload a clear photo, and describe any symptoms for preliminary guidance.',
     animal: 'Animal type',
     species: ['Cattle', 'Goat', 'Sheep', 'Pig', 'Chicken', 'Rabbit', 'Dog', 'Cat', 'Duck', 'Turkey', 'Fish', 'Other animal'],
     age: 'Age (years or months)',
@@ -86,7 +86,7 @@ const COPY = {
     symptomsList: ['Loss of appetite or drinking', 'Fever', 'Diarrhea or vomiting', 'Coughing or difficulty breathing', 'Swelling', 'Limping or difficulty walking', 'Bleeding or wounds', 'Reduced milk or production', 'Sudden animal deaths', 'Other symptoms'],
     duration: 'How long has this been happening?',
     durationPlaceholder: 'Example: 2 days',
-    photo: 'Animal photo (optional)',
+    photo: 'Animal photo (required)',
     upload: 'Upload photo',
     analyze: 'Assess symptoms',
     analyzing: 'Assessing...',
@@ -104,7 +104,7 @@ const COPY = {
     disclaimer: 'This is an AI-generated preliminary assessment, not a veterinary diagnosis. Different diseases can have similar symptoms. Do not give medicines or choose doses without advice from a qualified veterinarian.',
     emergency: 'If the animal has severe breathing difficulty, cannot stand, has heavy bleeding, severe pain, or several animals are dying, contact a veterinarian immediately.',
     offline: 'Internet is required for AI assessment of symptoms and photos. Reconnect and try again.',
-    required: 'Select at least one symptom or upload a photo.',
+    required: 'Upload a clear animal photo before starting the AI assessment.',
     failed: 'The assessment could not be completed. Please try again.',
     select: 'Select...',
     animalName: 'Your name (optional)',
@@ -112,7 +112,7 @@ const COPY = {
   fr: {
     eyebrow: 'AGROCARE · ÉLEVAGE',
     title: 'Évaluation des maladies animales',
-    subtitle: 'Choisissez l’animal, décrivez les symptômes ou ajoutez une photo pour recevoir des conseils préliminaires.',
+    subtitle: 'Choisissez l’animal, ajoutez une photo nette et décrivez les symptômes pour obtenir une évaluation préliminaire.',
     animal: 'Type d’animal',
     species: ['Bovin', 'Chèvre', 'Mouton', 'Porc', 'Poulet', 'Lapin', 'Chien', 'Chat', 'Canard', 'Dinde', 'Poisson', 'Autre animal'],
     age: 'Âge (années ou mois)',
@@ -121,7 +121,7 @@ const COPY = {
     symptomsList: ['Perte d’appétit ou de boisson', 'Fièvre', 'Diarrhée ou vomissements', 'Toux ou difficulté respiratoire', 'Gonflement', 'Boiterie ou difficulté à marcher', 'Saignement ou plaies', 'Baisse du lait ou de la production', 'Mort soudaine d’animaux', 'Autres symptômes'],
     duration: 'Depuis combien de temps ?',
     durationPlaceholder: 'Exemple : 2 jours',
-    photo: 'Photo de l’animal (facultatif)',
+    photo: 'Photo de l’animal (obligatoire)',
     upload: 'Ajouter une photo',
     analyze: 'Évaluer les symptômes',
     analyzing: 'Évaluation en cours...',
@@ -139,7 +139,7 @@ const COPY = {
     disclaimer: 'Cette évaluation préliminaire est générée par IA et ne remplace pas un diagnostic vétérinaire. Ne donnez aucun médicament et ne choisissez aucune dose sans avis vétérinaire.',
     emergency: 'En cas de forte difficulté respiratoire, incapacité à se lever, saignement important, douleur intense ou décès de plusieurs animaux, contactez immédiatement un vétérinaire.',
     offline: 'Une connexion Internet est nécessaire pour évaluer les symptômes et les photos par IA.',
-    required: 'Sélectionnez au moins un symptôme ou ajoutez une photo.',
+    required: 'Ajoutez une photo nette de l’animal avant de lancer l’analyse.',
     failed: 'L’évaluation a échoué. Veuillez réessayer.',
     select: 'Choisir...',
     animalName: 'Votre nom (facultatif)',
@@ -181,7 +181,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
   };
 
   const assess = async () => {
-    if (!symptoms.length && !photo) {
+    if (!photo) {
       setError(t.required);
       return;
     }
@@ -363,9 +363,10 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#00549E] hover:bg-[#EEF4FB]">
             <Camera className="h-5 w-5" />
             {t.upload}
-            <input type="file" accept="image/*" capture="environment" onChange={handlePhoto} className="sr-only" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={handlePhoto} className="sr-only" />
           </label>
           {photo && <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3"><img src={photo} alt="Animal uploaded" className="h-20 w-20 rounded-lg object-cover" /><span className="text-sm text-[#15803D]">Photo attached</span><button type="button" onClick={() => setPhoto('')} className="ml-auto text-sm text-[#B91C1C]">Remove</button></div>}
+          {!photo && <p className="text-xs text-[#B45309]">{language === 'rw' ? 'Ifoto irakenewe mbere yo gusuzuma.' : language === 'fr' ? 'Une photo est obligatoire avant l’analyse.' : 'A photo is required before assessment.'}</p>}
         </div>
 
         {error && <p role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">{error}</p>}

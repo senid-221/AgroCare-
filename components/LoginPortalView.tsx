@@ -96,6 +96,7 @@ export function LoginPortalView({
   const [experienceYears, setExperienceYears] = useState('0');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [noticeMessage, setNoticeMessage] = useState('');
+  const [agrovetStep, setAgrovetStep] = useState(0);
 
   const isSignUp = authMode === 'signup';
 
@@ -130,6 +131,7 @@ export function LoginPortalView({
 
   const handleSelectRole = (nextRole: UserRole) => {
     onChangeRole(nextRole);
+    setAgrovetStep(0);
     setErrorMessage('');
   };
 
@@ -303,90 +305,129 @@ export function LoginPortalView({
                 />
               </div>
 
-              {role === 'agronome' && (
-                <section className="space-y-3 rounded-xl bg-[#F2F7F4] p-3.5 text-left">
+              {role === 'agronome' && agrovetStep < 2 && (
+                <section className="space-y-3 rounded-xl bg-[#F2F7F4] p-3.5 text-left" aria-labelledby="agrovet-form-title">
                   <div>
-                    <h2 className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
-                    <p className="mt-1 text-xs text-[#757575]">Hitamo umwuga wawe, utange ibyangombwa. Konti izafungurwa nyuma yo kwemezwa na Admin.</p>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-type">Umwuga</label>
-                    <select id="agrovet-type" value={professionalType} onChange={(e) => setProfessionalType(e.target.value as 'agronomist' | 'veterinarian')} className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]">
-                      <option value="agronomist">Agronomist</option>
-                      <option value="veterinarian">Veterinarian</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-qualification">Impamyabumenyi / Qualification</label>
-                    <input id="agrovet-qualification" value={qualification} onChange={(e) => setQualification(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Urugero: Diploma in Agriculture / Veterinary Medicine" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-institution">Ishuri / Institution</label>
-                    <input id="agrovet-institution" value={institution} onChange={(e) => setInstitution(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Izina ry’ishuri wizeho" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-registration">License / Reg. No.</label>
-                      <input id="agrovet-registration" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
+                    <h2 id="agrovet-form-title" className="text-sm font-bold text-[#0F172A]">AgroVet · Umwirondoro w’umwuga</h2>
+                    <p className="mt-1 text-xs text-[#757575]">Uzuza intambwe ebyiri ngufi. Konti izafungurwa nyuma yo kwemezwa na Admin.</p>
+                    <div className="mt-3 flex items-center justify-between text-xs font-semibold text-[#334155]">
+                      <span>Intambwe {agrovetStep + 1} kuri 3</span><span>{agrovetStep === 0 ? 'Umwirondoro' : agrovetStep === 1 ? 'Ibyangombwa' : 'Konti yawe'}</span>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-experience">Experience (years)</label>
-                      <input id="agrovet-experience" type="number" min="0" max="60" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DCE7E0]"><div className="h-full rounded-full bg-[#4EA685] transition-all" style={{ width: agrovetStep === 0 ? '33.33%' : agrovetStep === 1 ? '66.66%' : '100%' }} /></div>
+                  </div>
+                  {agrovetStep === 0 ? (
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-type">Umwuga</label>
+                        <select id="agrovet-type" value={professionalType} onChange={(e) => setProfessionalType(e.target.value as 'agronomist' | 'veterinarian')} className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]">
+                          <option value="agronomist">Agronomist</option><option value="veterinarian">Veterinarian</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-qualification">Impamyabumenyi / Qualification</label>
+                        <input id="agrovet-qualification" value={qualification} onChange={(e) => setQualification(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Urugero: Diploma in Agriculture / Veterinary Medicine" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-institution">Ishuri / Institution</label>
+                        <input id="agrovet-institution" value={institution} onChange={(e) => setInstitution(e.target.value)} required className="mt-1 min-h-[44px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-3 text-sm outline-none focus:border-[#4EA685]" placeholder="Izina ry’ishuri wizeho" />
+                      </div>
+                      <button type="button" onClick={() => {
+                        if (!qualification.trim() || !institution.trim()) { setErrorMessage('Andika impamyabumenyi n’izina ry’ishuri mbere yo gukomeza.'); return; }
+                        setErrorMessage(''); setAgrovetStep(1);
+                      }} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Next <ArrowRight className="h-4 w-4" /></button>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-proof">Icyemezo cy’umwuga (PDF, JPG, PNG · max 4 MB)</label>
-                    <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
-                    {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
-                  </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-registration">License / Reg. No.</label>
+                          <input id="agrovet-registration" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-medium text-[#0F172A]" htmlFor="agrovet-experience">Experience (years)</label>
+                          <input id="agrovet-experience" type="number" min="0" max="60" value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-lg border-2 border-white bg-[#EFEFEF] px-2 text-sm outline-none focus:border-[#4EA685]" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0F172A]" htmlFor="agrovet-proof">Icyemezo cy’umwuga (PDF, JPG, PNG · max 4 MB)</label>
+                        <input id="agrovet-proof" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(e) => setProofFile(e.target.files?.[0] || null)} required className="mt-1 block w-full text-xs text-[#334155] file:mr-2 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:font-semibold" />
+                        {proofFile && <p className="mt-1 text-xs text-[#166534]">{proofFile.name}</p>}
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(0); }} className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
+                        <button type="button" onClick={() => {
+                          if (!proofFile) { setErrorMessage('Ongeraho icyemezo cyawe mbere yo gukomeza.'); return; }
+                          if (proofFile.size > 4 * 1024 * 1024) { setErrorMessage('Icyemezo nt kigomba kurenza 4 MB.'); return; }
+                          const years = Number(experienceYears);
+                          if (!Number.isInteger(years) || years < 0 || years > 60) { setErrorMessage('Andika imyaka y’uburambe iri hagati ya 0 na 60.'); return; }
+                          setErrorMessage(''); setAgrovetStep(2);
+                        }} className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#4EA685] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#449375]">Next <ArrowRight className="h-4 w-4" /></button>
+                      </div>
+                    </div>
+                  )}
                 </section>
               )}
 
-              <div className="input-group">
-                <label htmlFor="signup-identifier" className="sr-only">{dict.login.identifierLabel}</label>
-                <Mail className={ICON_CLASS} strokeWidth={1.85} />
-                <input
-                  id="signup-identifier"
-                  type="text"
-                  autoComplete="username"
-                  suppressHydrationWarning
-                  value={signupIdentifier}
-                  onChange={(e) => setSignupIdentifier(e.target.value)}
-                  placeholder={dict.login.identifierPlaceholder}
-                  className={FIELD_CLASS}
-                />
-              </div>
-
-              <div className="input-group">
-                <label htmlFor="signup-password" className="sr-only">{dict.login.passwordLabel}</label>
-                <Lock className={ICON_CLASS} strokeWidth={1.85} />
-                <input
-                  id="signup-password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="new-password"
-                  suppressHydrationWarning
-                  value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
-                  placeholder="••••••"
-                  className={`${FIELD_CLASS} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
-                  className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#757575] hover:bg-[#E4E4E7]"
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={1.85} /> : <Eye className="h-5 w-5" strokeWidth={1.85} />}
-                </button>
-              </div>
+              {role === 'agronome' && agrovetStep === 2 && (
+                <div className="space-y-3">
+                <div className="rounded-xl bg-[#F2F7F4] p-3 text-left">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#334155]"><span>Intambwe 3 kuri 3</span><span>Konti yawe</span></div>
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#DCE7E0]"><div className="h-full w-full rounded-full bg-[#4EA685]" /></div>
+                  <p className="mt-2 text-xs text-[#64748B]">Andika email cyangwa telefone n’ijambo ry’ibanga kugira ngo wohereze ubusabe bwawe.</p>
+                </div>
+                <button type="button" onClick={() => { setErrorMessage(''); setAgrovetStep(1); }} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#334155]"><ArrowLeft className="h-4 w-4" /> Back</button>
+                </div>
+              )}
+              {(role !== 'agronome' || agrovetStep === 2) && (
+                <>
+                                <div className="input-group">
+                                  <label htmlFor="signup-identifier" className="sr-only">{dict.login.identifierLabel}</label>
+                                  <Mail className={ICON_CLASS} strokeWidth={1.85} />
+                                  <input
+                                    id="signup-identifier"
+                                    type="text"
+                                    autoComplete="username"
+                                    suppressHydrationWarning
+                                    value={signupIdentifier}
+                                    onChange={(e) => setSignupIdentifier(e.target.value)}
+                                    placeholder={dict.login.identifierPlaceholder}
+                                    className={FIELD_CLASS}
+                                  />
+                                </div>
+                  
+                                <div className="input-group">
+                                  <label htmlFor="signup-password" className="sr-only">{dict.login.passwordLabel}</label>
+                                  <Lock className={ICON_CLASS} strokeWidth={1.85} />
+                                  <input
+                                    id="signup-password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    autoComplete="new-password"
+                                    suppressHydrationWarning
+                                    value={signupPassword}
+                                    onChange={(e) => setSignupPassword(e.target.value)}
+                                    placeholder="••••••"
+                                    className={`${FIELD_CLASS} pr-12`}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                    aria-label={showPassword ? dict.login.hidePassword : dict.login.showPassword}
+                                    className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#757575] hover:bg-[#E4E4E7]"
+                                  >
+                                    {showPassword ? <EyeOff className="h-5 w-5" strokeWidth={1.85} /> : <Eye className="h-5 w-5" strokeWidth={1.85} />}
+                                  </button>
+                                </div>
+                </>
+              )}
 
               {noticeMessage && <p role="status" className="rounded-xl border border-[#86EFAC] bg-[#F0FDF4] p-3 text-left text-sm font-medium text-[#166534]">{noticeMessage}</p>}
               {errorMessage && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{errorMessage}</p>}
 
-              <button type="submit" className={SUBMIT_CLASS}>
-                <span>{dict.login.createAccountBtn}</span>
-                <ArrowRight className="h-5 w-5" strokeWidth={2} />
-              </button>
+              {(role !== 'agronome' || agrovetStep === 2) && (
+                <button type="submit" className={SUBMIT_CLASS}>
+                  <span>{role === 'agronome' ? 'Ohereza ubusabe bwa AgroVet' : dict.login.createAccountBtn}</span><ArrowRight className="h-5 w-5" strokeWidth={2} />
+                </button>
+              )}
 
               <SwapLink
                 question={dict.login.noAccountPrompt}

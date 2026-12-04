@@ -62,6 +62,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const [knowledge, setKnowledge] = useState<string[]>([]);
   const [loadingLevel, setLoadingLevel] = useState('');
   const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState(0);
   const [error, setError] = useState('');
 
   const loadPlaces = useCallback(async (level: string, parent = ''): Promise<Place[]> => {
@@ -138,8 +139,28 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
   const toggle = (list: string[], value: string, setter: (value: string[]) => void) =>
     setter(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
 
+  const nextStep = () => {
+    setError('');
+    if (step === 0 && (!selectedDistrict || !selectedSector || !selectedCell || !selectedVillage)) {
+      setError('Hitamo Akarere, Umurenge, Akagari n’Umudugudu mbere yo gukomeza.');
+      return;
+    }
+    if (step === 1) {
+      const year = Number(startedYear);
+      if (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear()) { setError('Andika umwaka nyawo watangiriyeho.'); return; }
+      if (modern === null) { setError('Subiza niba ukoresha uburyo bugezweho.'); return; }
+      if (modern === false && !modernReason.trim()) { setError('Sobanura impamvu udakoresha uburyo bugezweho.'); return; }
+    }
+    if (step === 3) {
+      if (inputsAccessible === null) { setError('Subiza niba kubona inyongeramusaruro bikorohera.'); return; }
+      if (inputsAccessible === false && !inputsReason.trim()) { setError('Sobanura impamvu kubona inyongeramusaruro bitakorohera.'); return; }
+    }
+    setStep((current) => Math.min(4, current + 1));
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (step < 4) { nextStep(); return; }
     setError('');
     if (!selectedDistrict || !selectedSector || !selectedCell || !selectedVillage) {
       setError('Hitamo Akarere, Umurenge, Akagari n’Umudugudu.');
@@ -200,10 +221,11 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
           <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-white/90"><img src="/agrocare-logo(1).webp" alt="AgroCare" className="h-12 w-12 rounded-xl bg-white object-contain p-1 shadow-sm" /><span>AgroCare · Umwirondoro</span></div>
           <h2 className="mt-3 text-2xl font-bold sm:text-3xl">Tumenye neza ibikorwa byawe</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85">Turakubaza amakuru make kugira ngo inama za AgroCare zijyane n’aho ukorera n’ibyo ukora mu {activity}.</p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><MapPin className="h-3.5 w-3.5" /> {isFarmer ? 'Umuhinzi' : 'Umworozi'} · Intambwe ya nyuma</div>
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold"><MapPin className="h-3.5 w-3.5" /> {isFarmer ? 'Umuhinzi' : 'Umworozi'} · Intambwe {step + 1} kuri 5</div>
+          <div className="mt-3 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-all" style={{ width: ((step + 1) / 5 * 100) + '%' }} /></div>
         </div>
         <form onSubmit={submit} className="space-y-6 px-5 py-6 sm:px-8">
-          <section>
+          <section hidden={step !== 0}>
             <h3 className="text-base font-bold text-[#00549E]">1. Aho utuye n’aho ukorera</h3>
             <p className="mt-1 text-xs text-[#64748B]">Banza uhitemo Akarere, hanyuma uhitemo Umurenge, Akagari n’Umudugudu.</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -221,14 +243,14 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
             {loadingLevel && <p className="mt-2 flex items-center gap-2 text-xs text-[#00549E]"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Turimo kuzana urutonde rw’{loadingLevel}...</p>}
           </section>
 
-          <section className="border-t border-[#E2E8F0] pt-5">
+          <section hidden={step !== 1} className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">2. Uburambe bwawe muri {activity}</h3>
             <label className={labelClass} htmlFor="started-year">Watangiye {activity} mu wuhe mwaka?</label>
             <input id="started-year" className={fieldClass} type="number" min="1900" max={new Date().getFullYear()} value={startedYear} onChange={(e) => setStartedYear(e.target.value)} placeholder="Urugero: 2018" />
             <div className="mt-4"><label className={labelClass}>Ese ukora {activity} kijyambere?</label>{yesNo(modern, setModern)}{modern === false && <textarea className={reasonClass} value={modernReason} onChange={(e) => setModernReason(e.target.value)} placeholder="Sobanura impamvu..." />}</div>
           </section>
 
-          <section className="border-t border-[#E2E8F0] pt-5">
+          <section hidden={step !== 2} className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">3. Imbogamizi uhura na zo</h3>
             <p className="mt-1 text-sm text-[#475569]">Hitamo izikubangamiye zose.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -237,21 +259,21 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
             <textarea className={reasonClass} value={otherChallenge} onChange={(e) => setOtherChallenge(e.target.value)} placeholder="Izindi mbogamizi (niba zihari)..." />
           </section>
 
-          <section className="border-t border-[#E2E8F0] pt-5">
+          <section hidden={step !== 3} className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">4. Kubona inyongeramusaruro</h3>
             <p className="mt-1 text-sm text-[#475569]">{isFarmer ? 'Ese kubona ifumbire n’imiti y’ibihingwa birakorohera?' : 'Ese kubona ibiryo, imiti n’inkingo by’amatungo birakorohera?'}</p>
             {yesNo(inputsAccessible, setInputsAccessible)}
             {inputsAccessible === false && <textarea className={reasonClass} value={inputsReason} onChange={(e) => setInputsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
           </section>
 
-          <section className="border-t border-[#E2E8F0] pt-5">
+          <section hidden={step !== 4} className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">5. Gukoresha AgroCare</h3>
             <p className="mt-1 text-sm text-[#475569]">Ese ushaka gukoresha AgroCare mu {activity} bwawe?</p>
             {yesNo(wantsAgroCare, setWantsAgroCare)}
             {wantsAgroCare === false && <textarea className={reasonClass} value={wantsReason} onChange={(e) => setWantsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
           </section>
 
-          <section className="border-t border-[#E2E8F0] pt-5">
+          <section hidden={step !== 4} className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">6. Ese AgroCare uyiziho iki?</h3>
             <p className="mt-1 text-sm text-[#475569]">Hitamo ibyo uziho byose.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -261,9 +283,16 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
 
           {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">{error}</p>}
           <div className="border-t border-[#E2E8F0] pt-5">
-            <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
-              {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
-            </button>
+            <div className="flex gap-2">
+              {step > 0 && <button type="button" onClick={() => { setError(''); setStep((current) => Math.max(0, current - 1)); }} disabled={saving} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-bold text-[#334155]">Subira inyuma</button>}
+              {step < 4 ? (
+                <button type="button" onClick={nextStep} disabled={saving || !!loadingLevel} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">Next <ChevronRight className="h-4 w-4" /></button>
+              ) : (
+                <button type="submit" disabled={saving || !!loadingLevel} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60">
+                  {saving ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Turabika amakuru...</> : <>Bika amakuru maze ukomeze <ChevronRight className="h-4 w-4" /></>}
+                </button>
+              )}
+            </div>
           </div>
         </form>
       </div>

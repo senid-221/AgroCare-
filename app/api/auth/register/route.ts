@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           id: string; full_name: string; identifier: string; role: AppRole; district: string;
         }>(
           `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
-           VALUES ($1, $2, $3, $4, $5, 'registered')
+           VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
            RETURNING id, full_name, identifier, role, district`,
           [fullName, identifier, passwordHash, role, district],
         );
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
-    // This short-lived cookie can save onboarding only; it cannot access the app APIs.
+    // Keep the account pending until the complete onboarding profile is saved.
     await createOnboardingSession(user);
     return NextResponse.json({
       user,
