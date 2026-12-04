@@ -229,7 +229,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       kicker: 'RAB · Abahinzi · Agronomes',
       title: 'Isuzuma ry’Igihingwa',
       subtitle:
-        'Hitamo igihingwa, wongereho ibimenyetso cyangwa ifoto, ubone inama z’ubuvuzi — bikora no gihe nta interineti ihari.',
+        'Hitamo igihingwa, shyiraho ifoto isobanutse n’ibimenyetso, ubone inama zishingiye kuri AI. Isuzuma risaba interineti.',
       step1Label: '1. Igihingwa',
       step2Label: '2. Ibimenyetso',
       step3Label: '3. Isuzuma',
@@ -435,7 +435,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
       kicker: 'RAB · Farmers · Agronomists',
       title: 'Crop Health Check',
       subtitle:
-        'Select a crop, tap symptoms or add a leaf photo, and get treatment & yield guidance — works fully offline.',
+        'Select a crop, add a clear leaf photo and symptoms, then get AI-powered treatment and yield guidance. An internet connection is required.',
       step1Label: '1. Crop',
       step2Label: '2. Symptoms',
       step3Label: '3. Diagnosis',
