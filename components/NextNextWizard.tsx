@@ -558,7 +558,7 @@ export function NextNextWizard({
                 <div className="space-y-4 lg:col-span-5">
                   <label
                     htmlFor="leaf-photo-input"
-                    className="flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#00549E]/50 bg-[#F8FAFC] p-5 text-center transition-colors hover:bg-[#EEF4FB]"
+                    className="relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#00549E]/50 bg-[#F8FAFC] p-5 text-center transition-colors hover:bg-[#EEF4FB] focus-within:outline-none focus-within:ring-2 focus-within:ring-[#00549E]"
                   >
                     <Camera className="h-7 w-7 text-[#00549E]" strokeWidth={1.85} />
                     <span className="mt-2.5 text-base font-semibold text-[#0F172A]">
@@ -572,9 +572,9 @@ export function NextNextWizard({
                       id="leaf-photo-input"
                       type="file"
                       accept="image/*"
-                      capture="environment"
                       onChange={handlePhotoUpload}
-                      className="sr-only"
+                      aria-label={language === 'rw' ? 'Hitamo ifoto y’igihingwa muri telefoni' : 'Choose a crop photo from your device'}
+                      className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                     />
                   </label>
 
