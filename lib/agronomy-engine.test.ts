@@ -7,7 +7,7 @@ import {
   formatUssdReport,
   markCasesSynced,
   updateCaseAgronomeReview,
-} from './agronomy-engine';
+} from './agronomy-engine.ts';
 import type { FieldCase } from './types';
 
 const TEST_CASES: FieldCase[] = [

@@ -15,5 +15,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
+      - run: npm run test:i18n
       - run: npm run build
