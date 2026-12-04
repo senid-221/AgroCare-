@@ -8,34 +8,25 @@ import {
   ArrowLeft,
   ArrowRight,
   Bug,
-  Candy,
-  Carrot,
   Camera,
   Check,
   CheckCircle2,
   CircleAlert,
   CircleDot,
-  Citrus,
   CloudFog,
   Droplets,
   Flame,
-  Flower,
-  Flower2,
-  Grape,
   Leaf,
   Loader2,
-  Nut,
   ShieldAlert,
   ShieldCheck,
   Sprout,
   SunMedium,
   Undo2,
   Upload,
-  Wheat,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  CROPS,
   RWANDA_DISTRICTS,
   SYMPTOMS,
   formatUssdReport,
@@ -53,30 +44,6 @@ import type {
   SymptomId,
   UserRole,
 } from '@/lib/types';
-
-/**
- * Crops without a verified field photo get a distinct icon tile. A photo of a
- * different crop is never substituted, because the picker is used to identify
- * the crop a farmer is about to be advised on.
- */
-const CROP_PLACEHOLDER: Record<string, { Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tint: string }> = {
-  sweet_potatoes: { Icon: Sprout, tint: 'bg-[#FDF6E3]' },
-  sorghum: { Icon: Wheat, tint: 'bg-[#FBF0DC]' },
-  wheat: { Icon: Wheat, tint: 'bg-[#FAF6DD]' },
-  millet: { Icon: Wheat, tint: 'bg-[#F1F6DE]' },
-  soybeans: { Icon: Sprout, tint: 'bg-[#EAF5E7]' },
-  groundnuts: { Icon: Nut, tint: 'bg-[#F5EEE3]' },
-  peas: { Icon: Sprout, tint: 'bg-[#E6F5EE]' },
-  onions: { Icon: Flower2, tint: 'bg-[#F3EDF9]' },
-  cabbage: { Icon: Flower2, tint: 'bg-[#E4F4F1]' },
-  carrots: { Icon: Carrot, tint: 'bg-[#FCEDE0]' },
-  peppers: { Icon: Flower, tint: 'bg-[#FBE9EA]' },
-  eggplant: { Icon: Grape, tint: 'bg-[#EFE7F7]' },
-  avocado: { Icon: Leaf, tint: 'bg-[#E9F3E4]' },
-  citrus: { Icon: Citrus, tint: 'bg-[#FBF5D9]' },
-  sunflower: { Icon: Flower, tint: 'bg-[#FCF2D8]' },
-  sugarcane: { Icon: Candy, tint: 'bg-[#EFF1EC]' },
-};
 
 interface NextNextWizardProps {
   dict: Dictionary;
@@ -313,7 +280,7 @@ export function NextNextWizard({
     onStepChange(1);
   };
 
-  const activeCropInfo = getCropById(selectedCrop);
+  const activeCropInfo = getCropById(diagnosis?.detectedCropId || selectedCrop);
   const previewUssd = diagnosis
     ? formatUssdReport({
         cropId: selectedCrop,
@@ -390,51 +357,18 @@ export function NextNextWizard({
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 sm:gap-4">
-                {CROPS.map((crop) => {
-                  const isSelected = selectedCrop === crop.id;
-                  const placeholder = CROP_PLACEHOLDER[crop.id];
-                  return (
-                    <button
-                      key={crop.id}
-                      type="button"
-                      onClick={() => onChangeCrop(crop.id)}
-                      className={`group overflow-hidden rounded-xl border text-left transition-colors ${
-                        isSelected
-                          ? 'border-[#00549E] bg-[#EEF4FB] ring-2 ring-[#00549E]/20'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#00549E]/50'
-                      }`}
-                    >
-                      <div className={`relative h-24 w-full overflow-hidden sm:h-28 ${placeholder ? placeholder.tint : 'bg-[#EEF4FB]'}`}>
-                        {crop.sampleImage ? (
-                          <Image
-                            src={crop.sampleImage}
-                            alt={localize(crop.name, language)}
-                            fill
-                            sizes="(max-width: 640px) 46vw, 230px"
-                            referrerPolicy="no-referrer"
-                            className="object-cover transition-transform duration-200 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center">
-                            <placeholder.Icon
-                              className="h-11 w-11 text-[#1F3A5F]/70 transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12"
-                              strokeWidth={1.5}
-                            />
-                          </div>
-                        )}
-                        {isSelected && (
-                          <span className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#00549E] text-white shadow-xs">
-                            <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] sm:text-base">
-                        {localize(crop.name, language)}
-                      </div>
-                    </button>
-                  );
-                })}
+              <div className="rounded-xl border border-[#00549E]/20 bg-[#EEF4FB] p-4">
+                <div className="flex items-start gap-3">
+                  <Sprout className="mt-0.5 h-6 w-6 shrink-0 text-[#00549E]" strokeWidth={1.8} />
+                  <div>
+                    <p className="text-sm font-semibold text-[#0F172A]">
+                      {language === 'rw' ? 'Ntugomba guhitamo igihingwa.' : language === 'fr' ? 'Vous n’avez pas besoin de choisir la culture.' : 'You do not need to select a crop.'}
+                    </p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#334155]">
+                      {language === 'rw' ? 'Shyiraho ifoto isobanutse. AI izabanza kumenya igihingwa kiri ku ifoto, hanyuma isuzume ibimenyetso by’indwara. Iyo itacyemeje neza, izakubwira ko hakenewe andi makuru aho gukeka.' : language === 'fr' ? 'Ajoutez une photo nette. L’IA identifiera d’abord la culture, puis examinera les signes de maladie. En cas de doute, elle demandera des informations supplémentaires au lieu de deviner.' : 'Upload a clear photo. AI will identify the crop first, then assess disease signs. If it is uncertain, it will ask for more information instead of guessing.'}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -549,7 +483,7 @@ export function NextNextWizard({
                   <p className="mt-1 text-sm leading-relaxed text-[#4C5A67] sm:text-base">{dict.wizard.step2Hint}</p>
                 </div>
                 <span className="text-sm font-medium text-[#4C5A67] tabular-nums">
-                  {localize(activeCropInfo.name, language)} · {selectedDistrict}
+                  {selectedDistrict}
                 </span>
               </div>
 

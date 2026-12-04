@@ -202,10 +202,10 @@ export async function POST(req: NextRequest) {
 
     const promptText = buildCropAssessmentPrompt({
       langName,
-      farmerCropName: localize(crop.name, "en"),
-      farmerCropId: crop.id,
-      analysisCropName: localize(analysisCrop.name, "en"),
-      analysisCropId: analysisCrop.id,
+      farmerCropName: 'No crop selected; legacy default only',
+      farmerCropId: 'not_selected',
+      analysisCropName: detectedCropId ? localize(analysisCrop.name, "en") : 'No specialist crop identification; infer from the attached image or state uncertainty',
+      analysisCropId: detectedCropId || 'unknown',
       district,
       symptomIds,
       cropHealthEvidence,
@@ -220,6 +220,8 @@ export async function POST(req: NextRequest) {
 
     const requiredLists = ['immediateActions', 'treatmentPlan', 'yieldProtectionAdvice'];
     const validAssessment = typeof parsed?.diseaseName === 'string' && parsed.diseaseName.trim().length > 0
+      && typeof parsed?.identifiedCropName === 'string' && parsed.identifiedCropName.trim().length > 0
+      && typeof parsed?.identifiedCropId === 'string'
       && typeof parsed?.summary === 'string' && parsed.summary.trim().length > 0
       && ['low', 'medium', 'high'].includes(parsed?.severity)
       && typeof parsed?.confidencePct === 'number'
@@ -229,6 +231,12 @@ export async function POST(req: NextRequest) {
       console.error('Crop assessment rejected: OpenAI returned an incomplete diagnosis object.');
       return NextResponse.json({ error: 'AI did not return a complete crop assessment. Please retake the photo and try again.' }, { status: 502, headers: NO_STORE });
     }
+
+    const identifiedCropName = safeText(parsed?.identifiedCropName, cropHealthEvidence.cropSuggestions[0]?.name || 'Ntibizwi neza');
+    const normalizedIdentifiedCrop = identifiedCropName.toLowerCase().replace(/[^a-z]/g, '');
+    const aiDetectedCropId = CROP_NAME_MAP.find(([pattern]) => pattern.test(normalizedIdentifiedCrop))?.[1];
+    const modelCropId = typeof parsed?.identifiedCropId === 'string' && CROPS.some((item) => item.id === parsed.identifiedCropId) ? parsed.identifiedCropId as CropId : undefined;
+    const finalDetectedCropId = detectedCropId || modelCropId || aiDetectedCropId;
 
     const differentials = Array.isArray(parsed?.differentials)
       ? parsed.differentials
@@ -271,8 +279,8 @@ export async function POST(req: NextRequest) {
       plantNetStatus,
       cropHealthEvidence,
       cropHealthStatus,
-      detectedCropId,
-      detectedCropName: cropHealthEvidence.cropSuggestions[0]?.name || null,
+      detectedCropId: finalDetectedCropId,
+      detectedCropName: identifiedCropName,
       detectedCropProbability: cropHealthEvidence.cropSuggestions[0]?.probability ?? null,
     }, { headers: NO_STORE });
   } catch (err) {
