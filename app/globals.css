@@ -303,12 +303,10 @@
     display: none;
   }
 
+  /* The sticky header already carries the AgroCare mark, so the duplicate logo
+     card inside the form is dropped on phones to keep the footer on screen. */
   .agro-auth-form > div:first-child {
-    min-height: 2.5rem;
-  }
-
-  .agro-auth-form > div:first-child img {
-    max-height: 2.5rem;
+    display: none;
   }
 
   .agro-auth-form .input-group {
@@ -321,5 +319,37 @@
 
   .agro-auth-text h2 {
     font-size: 1.15rem;
+  }
+
+  /* The RAB / MINAGRI credit must be readable without scrolling, so on the sign-in
+     screen it is pinned to the bottom and the form reserves room for it. */
+  .agro-login-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .agro-auth {
+    padding-bottom: 3rem;
+  }
+
+  .agro-auth-form {
+    padding: 0.85rem;
+  }
+
+  .agro-auth-form .input-group {
+    margin: 0.4rem 0;
+  }
+
+  .agro-auth-form > p:last-child {
+    margin-top: 0.5rem;
+  }
+
+  .agro-auth-text {
+    padding: 0.4rem 1rem 0.1rem;
   }
 }

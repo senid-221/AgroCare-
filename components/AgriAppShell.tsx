@@ -435,7 +435,7 @@ export function AgriAppShell() {
 
       <footer
         className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-3 text-center text-xs text-[#4C5A67] sm:px-6 ${
-          isAuthenticated ? 'pb-[72px] md:pb-3' : ''
+          isAuthenticated ? 'pb-[72px] md:pb-3' : 'agro-login-footer'
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-center sm:justify-end">
