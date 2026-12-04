@@ -280,6 +280,7 @@ export function NextNextWizard({
     onStepChange(1);
   };
 
+  const activeCropInfo = getCropById(diagnosis?.detectedCropId || selectedCrop);
   const previewUssd = diagnosis
     ? formatUssdReport({
         cropId: selectedCrop,
