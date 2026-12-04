@@ -56,6 +56,15 @@ export interface Dictionary {
       medium: string;
       high: string;
     };
+    verification: {
+      title: string;
+      corroborated: string;
+      partial: string;
+      conflicting: string;
+      insufficient: string;
+      hint: string;
+      gapsTitle: string;
+    };
     immediateTitle: string;
     treatmentTitle: string;
     yieldTitle: string;
@@ -244,6 +253,15 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         low: 'Boroheje',
         medium: 'Buriringaniye',
         high: 'Bukabije',
+      },
+      verification: {
+        title: 'Kwemeza ibisubizo',
+        corroborated: 'Birahuye',
+        partial: 'Birahuye ku gice',
+        conflicting: 'Ntibihuye',
+        insufficient: 'Amakuru ntahagije',
+        hint: 'Ibi gereranya ibisubizo by\'ifoto n\'isesengura ry\'ubwenge bw\'ikoranabuhanga. Ntabwo ari gihamya y\'indwara.',
+        gapsTitle: 'Ibindi bikenewe mu murima',
       },
       immediateTitle: 'Ibyo ukora ako kanya',
       treatmentTitle: 'Umuti n’inama za Agronome / RAB',
@@ -435,6 +453,15 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         medium: 'Moderate',
         high: 'High',
       },
+      verification: {
+        title: 'Evidence agreement',
+        corroborated: 'Sources agree',
+        partial: 'Partly agree',
+        conflicting: 'Sources conflict',
+        insufficient: 'Not enough evidence',
+        hint: 'This compares the photo-analysis results with the AI differential. It is not a confirmed diagnosis.',
+        gapsTitle: 'Field evidence still needed',
+      },
       immediateTitle: 'Immediate field actions',
       treatmentTitle: 'Recommended treatment & Agronomist steps',
       yieldTitle: 'Yield protection & recovery',
@@ -624,6 +651,15 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
         low: 'Faible',
         medium: 'Modérée',
         high: 'Élevée',
+      },
+      verification: {
+        title: 'Accord des preuves',
+        corroborated: 'Sources concordantes',
+        partial: 'Accord partiel',
+        conflicting: 'Sources contradictoires',
+        insufficient: 'Preuves insuffisantes',
+        hint: 'Ce volet compare les résultats de l\'analyse photo avec le diagnostic différentiel de l\'IA. Ce n\'est pas un diagnostic confirmé.',
+        gapsTitle: 'Preuves de terrain encore nécessaires',
       },
       immediateTitle: 'Actions immédiates au champ',
       treatmentTitle: 'Traitement et suivi Agronome / RAB',

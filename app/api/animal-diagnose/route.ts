@@ -4,6 +4,7 @@ import type { Language } from '@/lib/types';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 import { VETERINARY_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
+import { describeOutbreakIntelForPrompt, getOutbreakIntel, type OutbreakIntel } from '@/lib/outbreak-intel';
 
 export async function POST(req: NextRequest) {
   try {
@@ -107,6 +108,22 @@ export async function POST(req: NextRequest) {
       ? animalImageDetection.detections.map((item) => `${item.label} (${Math.round(item.score * 100)}% image detector score)`).join('; ')
       : 'No animal detector labels available.';
 
+    // Live outbreak reporting. An unreachable or stale feed must not fail the assessment,
+    // and must never be described to the model as a confirmed local case.
+    let outbreakIntel: OutbreakIntel = {
+      status: 'unavailable',
+      fetchedAt: new Date().toISOString(),
+      newestPublishedAt: null,
+      windowDays: 0,
+      events: [],
+      note: 'Outbreak lookup did not run.',
+    };
+    try {
+      outbreakIntel = await getOutbreakIntel();
+    } catch {
+      outbreakIntel = { ...outbreakIntel, note: 'Outbreak lookup failed and was excluded from this assessment.' };
+    }
+
     const prompt = `${VETERINARY_EXPERT_SYSTEM}
 
 Assess the following animal case and respond strictly in ${languageName}. This is decision support, not a veterinary diagnosis.
@@ -116,6 +133,7 @@ Age: ${age}
 District: ${district}
 Duration: ${duration}
 Animal labels from Animal Detect (species/animal image detection only; NOT a disease result): ${animalDetectionHint}
+${describeOutbreakIntelForPrompt(outbreakIntel)}
 Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
 Give a differential assessment, never claim certainty from a photo. Consider common infectious, parasitic, nutritional, toxic and environmental causes when relevant. Do not prescribe drugs, dosages, injections, or withdrawal periods. Recommend contacting a qualified veterinarian for examination and treatment. Emphasize isolation/biosecurity when contagious disease is possible, clean water, and not slaughtering or selling a sick animal until veterinary advice. If signs could indicate a notifiable outbreak or multiple sudden deaths, advise immediate contact with local veterinary authorities. Avoid panic and avoid unsupported claims.`;
 
@@ -131,6 +149,7 @@ Provide ranked differential diagnoses, compare them against the symptoms and spe
 and explicitly mark verificationStatus (partial|conflicting|insufficient).
 Do not claim that two disease-diagnosis APIs agree because the first API did not diagnose disease.
 Do not provide medicines, prescriptions, doses, injections, or withdrawal periods.
+If live outbreak reports were supplied, state whether this species and area plausibly overlap with them. If the outbreak lookup was not live, say no current outbreak signal was available instead of implying one exists.
 If signs are severe, contagious, zoonotic, or potentially notifiable, recommend urgent veterinary examination.`,
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
       image: imageBase64 ? { data: imageBase64.includes(',') ? imageBase64.split(',')[1] : imageBase64, mimeType: imageMimeType } : undefined,
@@ -157,6 +176,7 @@ If signs are severe, contagious, zoonotic, or potentially notifiable, recommend 
           status: 'reference_link_only',
         },
       ],
+      outbreakIntel,
       verificationStatus: ['partial', 'conflicting', 'insufficient'].includes(parsed?.verificationStatus) ? parsed.verificationStatus : 'insufficient',
       agreementSummary: typeof parsed?.agreementSummary === 'string' ? parsed.agreementSummary.slice(0, 1200) : 'Animal image detection does not verify disease; veterinary assessment is required.',
       apiPipeline: {
@@ -165,9 +185,17 @@ If signs are severe, contagious, zoonotic, or potentially notifiable, recommend 
         secondStage: { provider: 'OpenAI', status: 'completed', model: process.env.OPENAI_MODEL || 'gpt-4o-mini', scope: 'clinical symptom and image reasoning; differential assessment, not confirmed diagnosis' },
         referenceStage: {
           providers: ['WOAH', 'FAO EMPRES-i'],
-          status: 'reference_links_only',
-          liveLookupPerformed: false,
-          scope: 'official outbreak and disease surveillance references; no documented public clinical diagnosis endpoint was verified for this integration',
+          status: outbreakIntel.status === 'live' ? 'reference_links_plus_live_reports' : 'reference_links_only',
+          liveLookupPerformed: outbreakIntel.status === 'live',
+          outbreakLookup: {
+            status: outbreakIntel.status,
+            fetchedAt: outbreakIntel.fetchedAt,
+            windowDays: outbreakIntel.windowDays,
+            newestPublishedAt: outbreakIntel.newestPublishedAt,
+            eventCount: outbreakIntel.events.length,
+            note: outbreakIntel.note,
+          },
+          scope: 'official outbreak and disease surveillance references plus freshness-checked public outbreak reports; WOAH WAHIS and FAO EMPRES-i publish no open machine-readable endpoint, so no official record was queried directly',
         },
         note: 'Animal Detect identifies animal labels only. WOAH and FAO EMPRES-i are surveillance references, not clinical diagnosis APIs. A veterinarian and, where indicated, laboratory tests are required to confirm disease.',
       },

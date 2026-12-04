@@ -32,6 +32,9 @@ export type SyncStatus = 'synced' | 'pending_sync';
 
 export type CaseStatus = 'pending_agronome' | 'verified' | 'escalated_rab';
 
+/** How well the specialist image evidence and the model's differential agree. */
+export type VerificationStatus = 'corroborated' | 'partial' | 'conflicting' | 'insufficient';
+
 export interface LocalizedText {
   rw: string;
   en: string;
@@ -77,6 +80,9 @@ export interface DiagnosisResult {
   detectedCropId?: CropId;
   detectedCropName?: string | null;
   detectedCropProbability?: number | null;
+  verificationStatus?: VerificationStatus;
+  agreementSummary?: string;
+  evidenceGaps?: string[];
 }
 
 export interface FieldCase {

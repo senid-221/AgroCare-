@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Activity, AlertTriangle, ArrowRight, Camera, CheckCircle2, HeartPulse, Loader2, ShieldAlert } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Camera, CheckCircle2, HeartPulse, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { compressImageForLowBandwidth } from '@/lib/image-compress';
+import { AiFollowUpChat } from './AiFollowUpChat';
 import type { Language } from '@/lib/types';
 
 type AnimalDiagnosis = {
@@ -17,6 +18,16 @@ type AnimalDiagnosis = {
   warningSigns: string[];
   animalImageDetection?: { status: 'used' | 'not_configured' | 'no_image' | 'unavailable'; detections: Array<{ label: string; score: number; family?: string; species?: string }> };
   referenceSources?: Array<{ provider: string; name: string; url: string; scope: string; status: string }>;
+  verificationStatus?: 'partial' | 'conflicting' | 'insufficient';
+  agreementSummary?: string;
+  outbreakIntel?: {
+    status: 'live' | 'stale' | 'no_match' | 'unavailable' | 'disabled';
+    fetchedAt: string;
+    newestPublishedAt: string | null;
+    windowDays: number;
+    note: string;
+    events: Array<{ title: string; url: string; publishedAt: string; source: string; diseases: string[]; places: string[] }>;
+  };
 };
 
 interface AnimalHealthViewProps {
@@ -220,6 +231,23 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             ...(typeof item.species === 'string' ? { species: item.species } : {}),
           }))
         : [];
+      const rawIntel = raw.outbreakIntel && typeof raw.outbreakIntel === 'object' && !Array.isArray(raw.outbreakIntel)
+        ? raw.outbreakIntel as Record<string, unknown>
+        : null;
+      const intelStatus = rawIntel?.status;
+      const outbreakEvents = rawIntel && Array.isArray(rawIntel.events)
+        ? rawIntel.events
+            .filter((item): item is Record<string, unknown> => !!item && typeof item === 'object' && !Array.isArray(item))
+            .map((item) => ({
+              title: toText(item.title).slice(0, 220),
+              url: toText(item.url),
+              publishedAt: toText(item.publishedAt).slice(0, 40),
+              source: toText(item.source).slice(0, 60),
+              diseases: toList(item.diseases).slice(0, 4),
+              places: toList(item.places).slice(0, 4),
+            }))
+            .filter((event) => event.title && /^https:\/\/[^\s"'<>]{5,400}$/.test(event.url))
+        : [];
       const normalized: AnimalDiagnosis = {
         possibleDisease: toText(raw.possibleDisease, language === 'rw' ? 'Ntihabonetse izina ry’indwara' : 'No condition identified'),
         confidencePct: Math.max(0, Math.min(100, Number(raw.confidencePct) || 0)),
@@ -247,6 +275,20 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
                 status: typeof item.status === 'string' ? item.status : 'reference_link_only',
               }))
           : [],
+        verificationStatus: raw.verificationStatus === 'partial' || raw.verificationStatus === 'conflicting' || raw.verificationStatus === 'insufficient'
+          ? raw.verificationStatus
+          : undefined,
+        agreementSummary: toText(raw.agreementSummary, ''),
+        outbreakIntel: intelStatus === 'live' || intelStatus === 'stale' || intelStatus === 'no_match' || intelStatus === 'unavailable' || intelStatus === 'disabled'
+          ? {
+              status: intelStatus,
+              fetchedAt: toText(rawIntel?.fetchedAt),
+              newestPublishedAt: typeof rawIntel?.newestPublishedAt === 'string' ? rawIntel.newestPublishedAt : null,
+              windowDays: Number(rawIntel?.windowDays) || 0,
+              note: toText(rawIntel?.note),
+              events: outbreakEvents,
+            }
+          : undefined,
       };
       setResult(normalized);
     } catch {
@@ -333,6 +375,35 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             <p className="mt-1 text-sm text-[#334155]">{result.summary}</p>
             <p className="mt-2 text-xs text-[#64748B]">{result.confidencePct}% preliminary AI confidence</p>
           </div>
+          {result.verificationStatus ? (
+            <div className={`rounded-xl border p-4 ${
+              result.verificationStatus === 'partial' ? 'border-[#CBD5E1] bg-[#F8FAFC]' : result.verificationStatus === 'conflicting' ? 'border-[#FCD34D] bg-[#FFFBEB]' : 'border-[#FECACA] bg-[#FEF2F2]'
+            }`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                  <ShieldCheck className="h-4 w-4 text-[#00549E]" />
+                  {language === 'rw' ? 'Ubwumvikane bw\'ibisubizo' : language === 'fr' ? 'Accord des preuves' : 'Evidence agreement'}
+                </h3>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                  result.verificationStatus === 'partial' ? 'bg-[#EEF4FB] text-[#00549E]' : result.verificationStatus === 'conflicting' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#B91C1C]'
+                }`}>
+                  {result.verificationStatus === 'partial'
+                    ? (language === 'rw' ? 'Bihamye gake' : language === 'fr' ? 'Accord partiel' : 'Partly supported')
+                    : result.verificationStatus === 'conflicting'
+                    ? (language === 'rw' ? 'Birahanganye' : language === 'fr' ? 'Sources contradictoires' : 'Evidence conflicts')
+                    : (language === 'rw' ? 'Amakuru ntahagije' : language === 'fr' ? 'Preuves insuffisantes' : 'Not enough evidence')}
+                </span>
+              </div>
+              {result.agreementSummary ? <p className="mt-2 text-sm leading-relaxed text-[#334155]">{result.agreementSummary}</p> : null}
+              <p className="mt-2 text-xs text-[#64748B]">
+                {language === 'rw'
+                  ? 'Isuzuma rya mbere ry\'ifoto rimenya itungo gusa, ntirimenya indwara. Bityo ibisubizo ntibishobora kwemezwa n\'amasoko abiri.'
+                  : language === 'fr'
+                  ? 'Le premier contrôle photo identifie l\'animal seulement, pas la maladie. Aucun accord entre deux diagnostics n\'est possible.'
+                  : 'The first image check identifies the animal only, not the disease, so no two-source diagnosis agreement is possible.'}
+              </p>
+            </div>
+          ) : null}
           {result.referenceSources?.length ? (
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <h3 className="text-sm font-semibold text-[#0F172A]">{language === 'rw' ? 'Amakuru yizewe ku ndwara z’amatungo' : language === 'fr' ? 'Sources officielles sur les maladies animales' : 'Official animal-health references'}</h3>
@@ -345,6 +416,46 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
                   </li>
                 ))}
               </ul>
+            </div>
+          ) : null}
+          {result.outbreakIntel ? (
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+                  <AlertTriangle className="h-4 w-4 text-[#00549E]" />
+                  {language === 'rw' ? 'Ibyegeranyo by\'ibyorezo by\'amatungo' : language === 'fr' ? 'Rapports de foyers animaux' : 'Livestock outbreak reports'}
+                </h3>
+                <span className={`rounded-full px-3 py-1 text-xs font-bold ${result.outbreakIntel.status === 'live' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEF3C7] text-[#92400E]'}`}>
+                  {result.outbreakIntel.status === 'live'
+                    ? (language === 'rw' ? 'Bishya' : language === 'fr' ? 'À jour' : 'Current')
+                    : result.outbreakIntel.status === 'stale'
+                    ? (language === 'rw' ? 'Bya kera' : language === 'fr' ? 'Anciens' : 'Stale')
+                    : result.outbreakIntel.status === 'no_match'
+                    ? (language === 'rw' ? 'Ntabihariye u Rwanda' : language === 'fr' ? 'Aucun rapport pertinent' : 'No matching reports')
+                    : (language === 'rw' ? 'Ntibibonetse' : language === 'fr' ? 'Indisponibles' : 'Unavailable')}
+                </span>
+              </div>
+              {result.outbreakIntel.events.length ? (
+                <ul className="mt-3 space-y-2.5">
+                  {result.outbreakIntel.events.slice(0, 4).map((event) => (
+                    <li key={event.url}>
+                      <a href={event.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#00549E] underline underline-offset-2">{event.title}</a>
+                      <p className="mt-0.5 text-xs text-[#64748B]">
+                        {[event.places.join(', '), event.diseases.join(', '), event.publishedAt.slice(0, 10), event.source].filter(Boolean).join(' · ')}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-sm text-[#64748B]">{result.outbreakIntel.note}</p>
+              )}
+              <p className="mt-2 text-xs text-[#64748B]">
+                {language === 'rw'
+                  ? 'Ibi ni ibinyamakuru by\'ibyorezo; si gihamya y\'uko indwara iri mu tuno twawe. Gereranya n\'aho utuye maze uhamagare veterineri.'
+                  : language === 'fr'
+                  ? 'Il s\'agit de rapports médiatiques, non d\'une confirmation dans votre troupeau. Vérifiez auprès d\'un vétérinaire.'
+                  : 'These are reported outbreak news items, not confirmation of disease in your own animals. Check with a veterinarian for your area.'}
+              </p>
             </div>
           ) : null}
           {result.animalImageDetection?.detections?.length ? (
@@ -374,6 +485,24 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             </div>
           ))}
         </div>
+      )}
+
+      {result && (
+        <AiFollowUpChat
+          language={language}
+          contextType="animal"
+          offline={effectiveOffline}
+          caseSummary={{
+            species: t.species[speciesIndex],
+            district,
+            possibleDisease: result.possibleDisease,
+            urgency: result.urgency,
+            confidencePct: result.confidencePct,
+            verificationStatus: result.verificationStatus,
+            summary: result.summary,
+            agreementSummary: result.agreementSummary,
+          }}
+        />
       )}
 
       <div className="space-y-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm leading-relaxed text-[#92400E]">

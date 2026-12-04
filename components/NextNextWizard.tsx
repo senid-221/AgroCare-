@@ -19,6 +19,7 @@ import {
   Leaf,
   Loader2,
   ShieldAlert,
+  ShieldCheck,
   SunMedium,
   Undo2,
   Upload,
@@ -34,6 +35,7 @@ import {
   localize,
 } from '@/lib/agronomy-engine';
 import { compressImageForLowBandwidth } from '@/lib/image-compress';
+import { AiFollowUpChat } from './AiFollowUpChat';
 import type { Dictionary } from '@/lib/i18n';
 import type {
   CropId,
@@ -742,6 +744,51 @@ export function NextNextWizard({
                       </ul>
                     </div>
                   )}
+                  {diagnosis.verificationStatus && (
+                    <div className={`space-y-2 rounded-xl border p-4 ${
+                      diagnosis.verificationStatus === 'corroborated'
+                        ? 'border-[#B7D7C8] bg-[#F0FDF4]'
+                        : diagnosis.verificationStatus === 'partial'
+                        ? 'border-[#CBD5E1] bg-[#F8FAFC]'
+                        : diagnosis.verificationStatus === 'conflicting'
+                        ? 'border-[#FCD34D] bg-[#FFFBEB]'
+                        : 'border-[#FECACA] bg-[#FEF2F2]'
+                    }`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                          <ShieldCheck className="h-4 w-4 text-[#00549E]" strokeWidth={1.85} />
+                          {dict.wizard.verification.title}
+                        </h3>
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                            diagnosis.verificationStatus === 'corroborated'
+                              ? 'bg-[#DCFCE7] text-[#166534]'
+                              : diagnosis.verificationStatus === 'partial'
+                              ? 'bg-[#EEF4FB] text-[#00549E]'
+                              : diagnosis.verificationStatus === 'conflicting'
+                              ? 'bg-[#FEF3C7] text-[#92400E]'
+                              : 'bg-[#FEE2E2] text-[#B91C1C]'
+                          }`}
+                        >
+                          {dict.wizard.verification[diagnosis.verificationStatus]}
+                        </span>
+                      </div>
+                      {diagnosis.agreementSummary ? (
+                        <p className="text-sm leading-relaxed text-[#334155]">{diagnosis.agreementSummary}</p>
+                      ) : null}
+                      {Array.isArray(diagnosis.evidenceGaps) && diagnosis.evidenceGaps.length > 0 ? (
+                        <div className="border-t border-[#D1D5DB] pt-2">
+                          <p className="mb-1 text-xs font-semibold text-[#475569]">{dict.wizard.verification.gapsTitle}</p>
+                          <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#475569]">
+                            {diagnosis.evidenceGaps.slice(0, 4).map((item, index) => (
+                              <li key={index}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                      <p className="text-xs text-[#64748B]">{dict.wizard.verification.hint}</p>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div className="space-y-3">
                       <h3 className="text-base font-bold text-[#0F172A]">
@@ -789,6 +836,23 @@ export function NextNextWizard({
                       </div>
                     </div>
                   </div>
+
+                  <AiFollowUpChat
+                    language={language}
+                    contextType="crop"
+                    offline={effectiveOffline}
+                    caseSummary={{
+                      crop: localize(activeCropInfo.name, language),
+                      district: selectedDistrict,
+                      diseaseName: diagnosis.diseaseName,
+                      pathogenType: diagnosis.pathogenType,
+                      severity: diagnosis.severity,
+                      confidencePct: diagnosis.confidencePct,
+                      verificationStatus: diagnosis.verificationStatus,
+                      summary: diagnosis.summary,
+                      agreementSummary: diagnosis.agreementSummary,
+                    }}
+                  />
 
                   <div className="flex flex-col-reverse gap-3 border-t border-[#E2E8F0] pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <button
