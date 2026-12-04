@@ -331,7 +331,7 @@ export function AgriAppShell() {
         </main>
       ) : (
         <>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-6 sm:px-6 sm:py-8 md:pb-12">
             {(role === 'agronome' || agroVetApprovalPending) && (
               <AgroVetWorkspace name={activeUserName} />
             )}
@@ -434,8 +434,8 @@ export function AgriAppShell() {
       )}
 
       <footer
-        className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-4 text-center text-xs text-[#4C5A67] sm:px-6 ${
-          isAuthenticated ? 'pb-20 md:pb-4' : ''
+        className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-3 text-center text-xs text-[#4C5A67] sm:px-6 ${
+          isAuthenticated ? 'pb-[72px] md:pb-3' : ''
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-center sm:justify-end">

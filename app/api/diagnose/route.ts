@@ -4,7 +4,7 @@ import { CROPS, SYMPTOMS, getCropById, localize } from '@/lib/agronomy-engine';
 import type { CropId, Language, SymptomId } from '@/lib/types';
 import { NO_STORE, readJsonBody } from '@/lib/http';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
-import { CROP_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
+import { buildCropAssessmentPrompt } from '@/lib/ai-prompts';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -195,27 +195,17 @@ export async function POST(req: NextRequest) {
 
     const analysisCrop = detectedCropId ? getCropById(detectedCropId) : crop;
 
-    const promptText = `${CROP_EXPERT_SYSTEM}
-
-You are a Rwanda-focused senior crop pathologist and extension agronomist working through a field inspection. Answer strictly in ${langName}.
-- Farmer-selected crop: ${localize(crop.name, 'en')} (${crop.id})
-- Crop used after image cross-check: ${localize(analysisCrop.name, 'en')} (${analysisCrop.id})
-- Rwanda District: ${district}
-- Reported field symptom codes: ${symptomIds.length > 0 ? symptomIds.join(', ') : 'None selected (rely on the attached photo)'}
-- Kindwise Crop.health crop and disease evidence: ${JSON.stringify(cropHealthEvidence)}. Treat probabilities as image-model scores, not field-validated accuracy. If the image is not a plant or crop confidence is weak, say the photo is insufficient and ask for a clearer one. If the top crop differs from the farmer's choice, name the mismatch and prefer the model crop only above 0.65.
-- Pl@ntNet disease-image evidence (supporting only, may not cover this crop): ${plantNetEvidence.length ? JSON.stringify(plantNetEvidence) : 'No Pl@ntNet result available'}.
-- Context: practical, safe guidance for smallholder farmers, Sector Agronomists and RAB surveillance officers. Reference Smart Nkunganire System (SNS) inputs where relevant. Never fabricate approved products, doses, tank mixes, spray intervals or fertilizer rates.
-
-WORK THROUGH THE CASE LIKE A CLINICIAN BEFORE ANSWERING:
-1. List every explanation that fits, across disease, insect pest, weed pressure, nutrient deficiency, water stress and abiotic injury — do not stop at the first match.
-2. For each, write the findings that support it and the findings that argue against it, then rank them.
-3. Choose the leading explanation and state what is still unknown.
-4. Only then give the advice, as integrated pest management first and chemicals only with label and RAB registration checks.
-
-SECOND-STAGE VERIFICATION:
-Compare your differential with the Kindwise and Pl@ntNet outputs. Identify where both sources agree, where they disagree or one is unsupported, whether image quality and crop identity are sufficient, and what extra field evidence is needed. Do not treat either API score as a calibrated probability. When evidence conflicts or is weak, keep confidencePct low and recommend in-person agronomist verification.
-
-Return JSON with: diseaseCode, diseaseName, pathogenType, summary, immediateActions[], treatmentPlan[], yieldProtectionAdvice[], smartNkunganireInput, severity (low|medium|high), confidencePct (0-100), verificationStatus (corroborated|partial|conflicting|insufficient), agreementSummary, evidenceGaps[], differentials[] where each item is { condition, likelihoodPct, supportingEvidence, contradictingEvidence, recommendedNextCheck } ranked best first with 2 to 4 items.`;
+    const promptText = buildCropAssessmentPrompt({
+      langName,
+      farmerCropName: localize(crop.name, "en"),
+      farmerCropId: crop.id,
+      analysisCropName: localize(analysisCrop.name, "en"),
+      analysisCropId: analysisCrop.id,
+      district,
+      symptomIds,
+      cropHealthEvidence,
+      plantNetEvidence,
+    });
 
     const parsed = await generateOpenAIJson({
       prompt: promptText,

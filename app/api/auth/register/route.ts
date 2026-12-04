@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           id: string; full_name: string; identifier: string; role: AppRole; district: string;
         }>(
           `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
-           VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
+           VALUES ($1, $2, $3, $4, $5, 'registered')
            RETURNING id, full_name, identifier, role, district`,
           [fullName, identifier, passwordHash, role, district],
         );

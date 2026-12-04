@@ -4,7 +4,7 @@ import type { Language } from '@/lib/types';
 import { NO_STORE, readJsonBody } from '@/lib/http';
 import { getSessionUser, requireAgroVetProfessional } from '@/lib/auth-server';
 import { query } from '@/lib/db';
-import { VETERINARY_EXPERT_SYSTEM } from '@/lib/agrocare-expert-knowledge';
+import { buildAnimalAssessmentPrompt } from '@/lib/ai-prompts';
 import { describeOutbreakIntelForPrompt, getOutbreakIntel, type OutbreakIntel } from '@/lib/outbreak-intel';
 
 export const runtime = 'nodejs';
@@ -135,32 +135,19 @@ export async function POST(req: NextRequest) {
       ? animalImageDetection.detections.map((item) => `${item.label} (${Math.round(item.score * 100)}% image detector score)`).join('; ')
       : 'No animal detector labels available.';
 
-    const prompt = `${VETERINARY_EXPERT_SYSTEM}
-
-Assess the following animal case and respond strictly in ${languageName}. This is decision support, not a veterinary diagnosis.
-Use WOAH and FAO EMPRES-i as authoritative surveillance references when discussing reportable diseases. They provide disease and outbreak information, not individual-animal diagnoses. Do not claim that live WOAH or FAO records were queried by AgroCare.
-Animal: ${species}
-Age: ${age}
-District: ${district}
-Duration: ${duration}
-Animal labels from Animal Detect (species/animal image detection only; NOT a disease result): ${animalDetectionHint}
-${describeOutbreakIntelForPrompt(outbreakIntel)}
-Observed symptoms: ${symptoms.length ? symptoms.join('; ') : 'No text symptoms; inspect the photo cautiously'}.
-
-WORK THROUGH THE CASE LIKE A VETERINARIAN BEFORE ANSWERING:
-1. Screen first for emergencies and for notifiable, zoonotic or transboundary disease.
-2. List every explanation that fits across infectious, parasitic, nutritional, toxic and environmental causes — not just the first match.
-3. For each, give the findings that support it and those that argue against it, then rank them.
-4. Give only safe supportive actions: clean water, shade and ventilation, separating sick animals, hygiene, preserving samples, recording onset and affected numbers.
-5. Do not prescribe medicines, antibiotics, antiparasitics, vaccines, injections, doses, routes, schedules or withdrawal periods. A veterinarian sets those.
-6. If signs could indicate a notifiable outbreak or several sudden deaths, advise immediate contact with the Sector or District veterinarian. Avoid panic and unsupported claims.`;
+    const prompt = buildAnimalAssessmentPrompt({
+      langName: languageName,
+      species,
+      age,
+      district,
+      duration,
+      animalDetectionHint,
+      outbreakPromptBlock: describeOutbreakIntelForPrompt(outbreakIntel),
+      symptoms,
+    });
 
     const parsed = await generateOpenAIJson({
-      prompt: prompt + `
-
-SECOND-STAGE VERIFICATION:
-Review the animal image detector output and the reported symptoms. State clearly that Animal Detect only identifies animal labels and does not confirm disease, so no two-source diagnosis agreement is possible. Compare your differential against the species and symptoms, and set verificationStatus to partial, conflicting or insufficient. If live outbreak reports were supplied, say whether this species and area plausibly overlap with them; if the lookup was not live, say no current outbreak signal was available rather than implying one exists.
-Return the normal animal JSON plus differentials[] where each item is { condition, likelihoodPct, supportingEvidence, contradictingEvidence, recommendedNextCheck } ranked best first with 2 to 4 items, and agreementSummary.`,
+      prompt,
       model: process.env.OPENAI_MODEL || 'gpt-4o',
       image: imageBase64 ? { data: cleanImageBase64, mimeType: imageMimeType } : undefined,
     });

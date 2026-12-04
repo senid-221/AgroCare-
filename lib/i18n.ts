@@ -420,7 +420,7 @@ export const DICTIONARIES: Record<Language, Dictionary> = {
     roles: {
       farmer: 'Farmer',
       agronome: 'Agronomist',
-      umworozi: 'Livestock Farmer',
+      umworozi: 'Livestock',
     },
     connectivity: {
       online: 'Online',

@@ -34,7 +34,11 @@ export async function POST(request: NextRequest) {
       await createOnboardingSession(user);
       return NextResponse.json({ user, onboardingRequired: false, approvalPending: true }, { headers: NO_STORE });
     }
-    if (row.registration_status !== 'registered') {
+    if (row.registration_status === 'pending_onboarding') {
+      // Onboarding belongs to registration only. A returning sign-in completes any
+      // unfinished profile step silently instead of forcing the wizard again.
+      await query("UPDATE users SET registration_status = 'registered' WHERE id = $1", [user.id]);
+    } else if (row.registration_status !== 'registered') {
       await createOnboardingSession(user);
       return NextResponse.json({ user, onboardingRequired: true, approvalPending: false }, { headers: NO_STORE });
     }
