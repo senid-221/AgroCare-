@@ -17,7 +17,6 @@ import {
   Droplets,
   Flame,
   Leaf,
-  Loader2,
   ShieldAlert,
   ShieldCheck,
   ScanSearch,
@@ -632,12 +631,106 @@ export function NextNextWizard({
               className="space-y-6"
             >
               {isAnalyzing && (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#00549E]" strokeWidth={1.75} />
-                  <h2 className="mt-4 text-lg font-semibold text-[#0F172A]">
-                    {dict.wizard.analyzingTitle}
-                  </h2>
-                  <p className="mt-1 text-sm text-[#4C5A67]">{dict.wizard.analyzingSub}</p>
+                <div
+                  role="status"
+                  aria-live="polite"
+                  aria-label={language === 'rw' ? 'AI iri gusuzuma ifoto' : language === 'fr' ? 'L’IA analyse la photo' : 'AI is analyzing the photo'}
+                  className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-[#D8E5F2] bg-gradient-to-b from-[#F4F8FD] to-white p-5 sm:p-7"
+                >
+                  <div className="flex flex-col items-center text-center">
+                    <div className="relative flex h-28 w-28 items-center justify-center">
+                      <motion.div
+                        aria-hidden="true"
+                        className="absolute inset-1 rounded-full border border-[#00549E]/15"
+                        animate={{ scale: [1, 1.12, 1], opacity: [0.7, 0.25, 0.7] }}
+                        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                      />
+                      <motion.div
+                        aria-hidden="true"
+                        className="absolute inset-3 rounded-full border-2 border-dashed border-[#00549E]/35"
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
+                      />
+                      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00549E] text-white shadow-lg shadow-[#00549E]/20">
+                        <ScanSearch className="h-9 w-9" strokeWidth={1.6} />
+                      </div>
+                      <motion.span
+                        aria-hidden="true"
+                        className="absolute right-2 top-3 h-3 w-3 rounded-full bg-[#16A36A] ring-4 ring-white"
+                        animate={{ scale: [1, 1.25, 1] }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                      />
+                    </div>
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#00549E]">
+                      AgroCare AI
+                    </p>
+                    <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
+                      {language === 'rw' ? 'AI iri gusuzuma ifoto yawe' : language === 'fr' ? 'L’IA analyse votre photo' : 'AI is analyzing your photo'}
+                    </h2>
+                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#526274]">
+                      {language === 'rw'
+                        ? 'Turabanza kumenya igihingwa, tugereranye ibimenyetso n’amakuru y’indwara, hanyuma dutegure inama zikwiriye.'
+                        : language === 'fr'
+                        ? 'Nous identifions la culture, comparons les symptômes aux données sur les maladies, puis préparons des recommandations.'
+                        : 'We identify the crop, compare visible symptoms with disease evidence, then prepare practical recommendations.'}
+                    </p>
+                  </div>
+
+                  <div className="mt-7 space-y-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                        <ScanSearch className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#172B43]">
+                          {language === 'rw' ? 'Kumenya igihingwa kiri ku ifoto' : language === 'fr' ? 'Identifier la culture sur la photo' : 'Identify the crop in the photo'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#64748B]">
+                          {language === 'rw' ? 'Gusesengura ifoto n’imiterere y’igihingwa' : language === 'fr' ? 'Examiner l’image et les caractéristiques de la plante' : 'Examining the image and plant characteristics'}
+                        </p>
+                      </div>
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
+                    </div>
+                    <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                        <Activity className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#172B43]">
+                          {language === 'rw' ? 'Kugereranya ibimenyetso n’indwara zishoboka' : language === 'fr' ? 'Comparer les symptômes aux maladies possibles' : 'Compare symptoms with possible diseases'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#64748B]">
+                          {language === 'rw' ? 'Guhuza ibisubizo by’ubushakashatsi bwihariye' : language === 'fr' ? 'Croiser les résultats des services spécialisés' : 'Cross-checking specialist image-analysis results'}
+                        </p>
+                      </div>
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.35 }} />
+                    </div>
+                    <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                        <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#172B43]">
+                          {language === 'rw' ? 'Gutegura ibisubizo n’inama zifatika' : language === 'fr' ? 'Préparer les résultats et les conseils pratiques' : 'Prepare findings and practical recommendations'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#64748B]">
+                          {language === 'rw' ? 'Gusuzuma amakuru mbere yo gutanga igisubizo' : language === 'fr' ? 'Vérifier les éléments avant de présenter le résultat' : 'Reviewing the evidence before presenting the result'}
+                        </p>
+                      </div>
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.7 }} />
+                    </div>
+                  </div>
+
+                  <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#DCE7F2]" aria-hidden="true">
+                    <motion.div
+                      className="h-full w-1/3 rounded-full bg-[#00549E]"
+                      animate={{ x: ['-100%', '300%'] }}
+                      transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                  </div>
+                  <p className="mt-3 text-center text-xs text-[#64748B]">
+                    {language === 'rw' ? 'Bitewe n’ingano y’ifoto n’ubushakashatsi, bishobora gufata akanya. Ntufunge iyi paji.' : language === 'fr' ? 'La durée dépend de la photo et de l’analyse. Ne fermez pas cette page.' : 'Analysis time depends on the photo and evidence. Please keep this page open.'}
+                  </p>
                 </div>
               )}
 
