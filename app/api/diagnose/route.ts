@@ -56,7 +56,7 @@ async function queryPlantNet(imageBase64: string, imageMimeType: string, languag
     const bytes = Buffer.from(clean, 'base64');
     const mime = imageMimeType === 'image/png' ? 'image/png' : 'image/jpeg';
     const form = new FormData();
-    form.append('image', new Blob([bytes], { type: mime }), mime === 'image/png' ? 'crop.png' : 'crop.jpg');
+    form.append('images', new Blob([bytes], { type: mime }), mime === 'image/png' ? 'crop.png' : 'crop.jpg');
     form.append('organs', 'auto');
     form.append('lang', language === 'fr' ? 'fr' : 'en');
     const response = await fetch('https://my-api.plantnet.org/v2/diseases/identify?api-key=' + encodeURIComponent(plantNetKey) + '&nb-results=5', {
