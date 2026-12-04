@@ -38,7 +38,6 @@ import {
   CROPS,
   RWANDA_DISTRICTS,
   SYMPTOMS,
-  diagnoseCropOffline,
   formatUssdReport,
   getCropById,
   localize,
@@ -213,15 +212,21 @@ export function NextNextWizard({
     }
   };
 
-  const runDiagnosis = async (forceOffline = false) => {
-    if (selectedSymptoms.length === 0 && !imageDataUrl) {
+  const runDiagnosis = async () => {
+    if (!imageDataUrl) {
       setValidationError(
         language === 'rw'
-          ? 'Hitamo nibura ikimenyetso kimwe cyangwa ushyiremo ifoto y’ikibabi.'
+          ? 'Banza wohereze ifoto isobanutse y’igihingwa cyangwa ikibabi kugira ngo AI igisuzume.'
           : language === 'fr'
-          ? 'Sélectionnez au moins un symptôme ou ajoutez une photo.'
-          : 'Please select at least one symptom or attach a leaf photo.'
+          ? 'Ajoutez une photo nette de la plante ou de la feuille avant de lancer l’analyse.'
+          : 'Upload a clear photo of the crop or leaf before starting the AI assessment.'
       );
+      return;
+    }
+    if (effectiveOffline) {
+      setValidationError(language === 'rw'
+        ? 'Isuzuma nyaryo rya AI risaba internet. Nta bisubizo bya demo cyangwa offline bikoreshwa.'
+        : 'A live AI assessment requires an internet connection. Demo/offline diagnosis is disabled.');
       return;
     }
 
@@ -229,18 +234,6 @@ export function NextNextWizard({
     setApiError('');
     setSubmittedCaseId('');
     onStepChange(3);
-
-    if (effectiveOffline || forceOffline) {
-      const offlineResult = diagnoseCropOffline({
-        cropId: selectedCrop,
-        symptomIds: selectedSymptoms,
-        district: selectedDistrict,
-        language,
-      });
-      setDiagnosis(offlineResult);
-      return;
-    }
-
     setIsAnalyzing(true);
     try {
       const res = await fetch('/api/diagnose', {
@@ -560,7 +553,7 @@ export function NextNextWizard({
                 </span>
               </div>
 
-              {/* Photo capture + 3 sample leaf presets */}
+              {/* Required real field photo for live AI assessment */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="space-y-4 lg:col-span-5">
                   <label
@@ -569,7 +562,7 @@ export function NextNextWizard({
                   >
                     <Camera className="h-7 w-7 text-[#00549E]" strokeWidth={1.85} />
                     <span className="mt-2.5 text-base font-semibold text-[#0F172A]">
-                      {dict.wizard.uploadPhoto}
+                      {language === 'rw' ? 'Ongeraho ifoto isabwa' : language === 'fr' ? 'Ajouter une photo obligatoire' : 'Upload required photo'}
                     </span>
                     <span className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#4C5A67]">
                       <Upload className="h-4 w-4" strokeWidth={1.85} />
@@ -685,7 +678,7 @@ export function NextNextWizard({
 
                 <button
                   type="button"
-                  onClick={() => void runDiagnosis(false)}
+                  onClick={() => void runDiagnosis()}
                   className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
                 >
                   <span>{dict.wizard.analyzeBtn}</span>
@@ -726,10 +719,10 @@ export function NextNextWizard({
                   <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
-                      onClick={() => void runDiagnosis(true)}
+                      onClick={() => onStepChange(2)}
                       className="min-h-[44px] rounded-lg bg-[#00549E] px-4 py-2 text-sm font-semibold text-[#F8FAFC] hover:bg-[#00427D]"
                     >
-                      {dict.wizard.useOfflineFallbackBtn}
+                      {dict.wizard.backBtn}
                     </button>
                     <button
                       type="button"
