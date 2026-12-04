@@ -44,6 +44,7 @@ function clampProbability(value: unknown): number {
 async function queryPlantNet(imageBase64: string, imageMimeType: string, language: Language): Promise<{
   status: 'used' | 'not_configured' | 'unsupported_or_unavailable';
   reason: string;
+  detail?: string;
   evidence: Evidence[];
 }> {
   const plantNetKey = process.env.PLANTNET_API_KEY;
@@ -322,7 +323,7 @@ export async function POST(req: NextRequest) {
       differentials,
       apiDiagnostics: [
         { provider: 'Crop.health', status: diagnosticStatus(cropHealth.reason), reason: cropHealth.reason },
-        { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason },
+        { provider: 'Pl@ntNet', status: diagnosticStatus(plantNet.reason), reason: plantNet.reason, detail: plantNet.detail },
         { provider: 'OpenAI', status: 'connected', reason: 'ok' },
       ],
       apiPipeline: {
