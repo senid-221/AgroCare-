@@ -125,8 +125,8 @@ export async function POST(request: NextRequest) {
       const evidenceUrl = textField(body.evidenceUrl, 2000);
       const reportUrl = textField(body.reportUrl, 2000);
       const publicationUrl = textField(body.publicationUrl, 2000);
-      const validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(completedOn) && !Number.isNaN(Date.parse(completedOn)) && new Date(completedOn).toISOString().slice(0, 10) === completedOn;
-      const secureUrl = (value: string) => !value || /^https:\\/\\//i.test(value);
+      const validDate = /^\d{4}-\d{2}-\d{2}$/.test(completedOn) && !Number.isNaN(Date.parse(completedOn)) && new Date(completedOn).toISOString().slice(0, 10) === completedOn;
+      const secureUrl = (value: string) => !value || /^https:\/\//i.test(value);
       if (!title || !abstract || !methodology || !findings || !conclusion || !validDate || !['draft', 'completed', 'published'].includes(status) || !secureUrl(evidenceUrl) || !secureUrl(reportUrl) || !secureUrl(publicationUrl)) {
         return NextResponse.json({ error: 'Complete all required research fields, use a valid completion date and HTTPS links.' }, { status: 400 });
       }
