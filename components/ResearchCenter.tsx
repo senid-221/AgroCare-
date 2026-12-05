@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen, CheckCircle2, ClipboardList, ExternalLink, FileText, FlaskConical,
-  Loader2, Plus, RefreshCw, Users, Sprout, PawPrint, ShieldCheck, X,
+  Loader2, Plus, RefreshCw, Users, Wheat, PawPrint, ShieldCheck, X,
 } from 'lucide-react';
 
 type Project = { id: string; title: string; researchArea: 'crop' | 'livestock' | 'cross_cutting'; focus: string; objective: string; status: string; leadOrganization: string; createdAt: string };
@@ -111,7 +111,7 @@ export function ResearchCenter() {
         <aside className="space-y-3">
           <div className="flex items-center justify-between"><h2 className="font-bold text-slate-900">Imishinga</h2><span className="text-xs text-slate-500">{data.projects.length}</span></div>
           {data.projects.map(project => <button key={project.id} onClick={() => { setSelectedId(project.id); setTab('overview'); }} className={`w-full rounded-2xl border p-4 text-left transition ${selected?.id === project.id ? 'border-blue-400 bg-blue-50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-            <div className="flex items-start justify-between gap-2"><span className="text-sm font-bold leading-5 text-slate-900">{project.title}</span>{project.researchArea === 'crop' ? <Sprout className="h-4 w-4 shrink-0 text-emerald-700"/> : <PawPrint className="h-4 w-4 shrink-0 text-amber-700"/>}</div>
+            <div className="flex items-start justify-between gap-2"><span className="text-sm font-bold leading-5 text-slate-900">{project.title}</span>{project.researchArea === 'crop' ? <Wheat className="h-4 w-4 shrink-0 text-emerald-700"/> : <PawPrint className="h-4 w-4 shrink-0 text-amber-700"/>}</div>
             <p className="mt-1 text-xs text-slate-500">{project.focus}</p><span className={`mt-3 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClass(project.status)}`}>{statusLabels[project.status] || project.status}</span>
           </button>)}
           {data.projects.length === 0 && <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">Nta mushinga uraboneka. Reba niba migration 006 yarashyizwe muri database.</p>}
