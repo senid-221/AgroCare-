@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, ExternalLink, Search, ShieldAlert, Stethoscope, Wheat, PawPrint, Pill, ShieldCheck, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Search, ShieldAlert, Stethoscope, Wheat, PawPrint, Pill, ShieldCheck, Plus, Trash2, RefreshCw } from 'lucide-react';
 
 type Disease = {
   id: string; category: 'crop' | 'livestock'; name: string; scientificName?: string | null;
@@ -35,7 +35,23 @@ export function DiseaseLibrary() {
     } catch(e) { setError(e instanceof Error ? e.message : 'Habaye ikibazo.'); }
     finally { setLoading(false); }
   },[]);
-  useEffect(()=>{ void load(); },[load]);
+  useEffect(() => {
+    let cancelled = false;
+    async function initialLoad() {
+      try {
+        const response = await fetch('/api/admin/disease-library', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Ntibishobotse gufungura ububiko.');
+        if (!cancelled) setDiseases(data.diseases || []);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Habaye ikibazo.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void initialLoad();
+    return () => { cancelled = true; };
+  }, []);
 
   const records = useMemo(()=>{
     const term=search.trim().toLocaleLowerCase();
