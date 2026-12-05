@@ -39,3 +39,5 @@ try {
 } finally {
   await pool.end();
 }
+
+// Production migrations are orchestrated by .github/workflows/database-migrate.yml.
