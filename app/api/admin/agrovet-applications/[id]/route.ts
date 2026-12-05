@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUser, isAgroVetAdmin } from '@/lib/auth-server';
+import { getAdminSession } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 
 export const runtime = 'nodejs';
@@ -9,8 +9,8 @@ const validId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[8
 
 export async function GET(_request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
-    const user = await getSessionUser();
-    if (!user || !isAgroVetAdmin(user)) {
+    const admin = await getAdminSession();
+    if (!admin) {
       return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
     }
     const { id } = await context.params;
@@ -37,8 +37,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
-    const admin = await getSessionUser();
-    if (!admin || !isAgroVetAdmin(admin)) {
+    const admin = await getAdminSession();
+    if (!admin) {
       return NextResponse.json({ error: 'Administrator access required.' }, { status: 403 });
     }
     const { id } = await context.params;
@@ -70,7 +70,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
          RETURNING u.id
        )
        SELECT id FROM updated_user`,
-      [status, note || null, admin.id, id],
+      [status, note || null, null, id],
     );
     if (!result.rowCount) return NextResponse.json({ error: 'Pending application not found.' }, { status: 404 });
     return NextResponse.json({ success: true, status }, { headers: { 'Cache-Control': 'no-store' } });
