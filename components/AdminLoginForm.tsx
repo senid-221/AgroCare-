@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sprout } from 'lucide-react';
 
@@ -78,7 +79,7 @@ export function AdminLoginForm() {
 
         <section className="flex items-center justify-center px-6 py-10 sm:px-10 md:px-12">
           <div className="w-full max-w-md">
-            <a href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-emerald-700">
+            <Link href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-emerald-700">
               <ArrowLeft className="h-4 w-4" /> Back to AgroCare
             </a>
 
@@ -148,7 +149,7 @@ export function AdminLoginForm() {
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
               <p>This portal is restricted to approved administrators. Regular farmer, livestock keeper and AgroVet accounts cannot access it.</p>
             </div>
-            <p className="mt-8 text-center text-[11px] text-slate-400">© {new Date().getFullYear()} AgroCare · Secure administration</p>
+            <p className="mt-8 text-center text-[11px] text-slate-400">© 2026 AgroCare · Secure administration</p>
           </div>
         </section>
       </div>
