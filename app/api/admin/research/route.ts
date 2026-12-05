@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionUser, isAgroVetAdmin } from '@/lib/auth-server';
+import { getAdminSession } from '@/lib/auth-server';
 import { query } from '@/lib/db';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function requireAdmin() {
-  const user = await getSessionUser();
-  return user && isAgroVetAdmin(user) ? user : null;
+  return getAdminSession();
 }
 
 const textField = (value: unknown, max: number) =>
@@ -78,7 +77,7 @@ export async function POST(request: NextRequest) {
       const result = await query(
         `INSERT INTO research_projects (slug, title, research_area, focus, objective, status, created_by)
          VALUES ($1,$2,$3,$4,$5,'planning',$6) RETURNING id`,
-        [slug, title, researchArea, focus, objective, admin.id],
+        [slug, title, researchArea, focus, objective, null],
       );
       return NextResponse.json({ success: true, id: result.rows[0].id }, { status: 201 });
     }
@@ -140,7 +139,7 @@ export async function POST(request: NextRequest) {
       [projectId, title, textField(body.studyLocation, 220) || null, textField(body.leadResearcher, 160) || null,
         abstract, methodology, findings, conclusion, textField(body.limitations, 6000) || null,
         textField(body.recommendations, 6000) || null, completedOn, evidenceUrl || null, reportUrl || null,
-        publicationUrl || null, status, admin.id]);
+        publicationUrl || null, status, null]);
       return NextResponse.json({ success: true, id: result.rows[0].id }, { status: 201 });
     }
     if (type === 'reference') {
@@ -167,7 +166,7 @@ export async function POST(request: NextRequest) {
       const result = await query(`INSERT INTO research_documents
         (project_id, title, document_type, file_url, notes, uploaded_by)
         VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-      [projectId, title, documentType, url, textField(body.notes, 2000) || null, admin.id]);
+      [projectId, title, documentType, url, textField(body.notes, 2000) || null, null]);
       return NextResponse.json({ success: true, id: result.rows[0].id }, { status: 201 });
     }
 
