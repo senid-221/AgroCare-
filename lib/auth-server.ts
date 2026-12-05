@@ -14,6 +14,7 @@ export interface SessionUser {
 
 const COOKIE_NAME = 'agrocare_session';
 const ONBOARDING_COOKIE_NAME = 'agrocare_onboarding';
+const ADMIN_COOKIE_NAME = 'agrocare_admin_session';
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const ONBOARDING_SECONDS = 60 * 60 * 2;
 
@@ -42,6 +43,37 @@ async function setSignedCookie(name: string, user: SessionUser, maxAge: number) 
   });
 }
 
+export async function createAdminSession() {
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (!email) throw new Error('ADMIN_EMAIL is not configured.');
+  const token = await new SignJWT({ scope: 'admin', email })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject('env-admin')
+    .setIssuedAt()
+    .setExpirationTime('8h')
+    .sign(secret());
+  const store = await cookies();
+  store.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax', path: '/', maxAge: 60 * 60 * 8,
+  });
+  store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+}
+
+async function readAdminSession(): Promise<SessionUser | null> {
+  const store = await cookies();
+  const token = store.get(ADMIN_COOKIE_NAME)?.value;
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    const configuredEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    if (payload.sub !== 'env-admin' || payload.scope !== 'admin' ||
+        typeof payload.email !== 'string' || !configuredEmail || payload.email !== configuredEmail) return null;
+    return { id: 'env-admin', fullName: 'AgroCare Administrator', identifier: configuredEmail, role: 'farmer', district: '' };
+  } catch { return null; }
+}
+
 export async function createSession(user: SessionUser) {
   await setSignedCookie(COOKIE_NAME, user, SESSION_SECONDS);
   const store = await cookies();
@@ -63,6 +95,7 @@ export async function clearSession() {
   const store = await cookies();
   store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
   store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ADMIN_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
 async function readCookieUser(cookieName: string): Promise<SessionUser | null> {
@@ -94,6 +127,8 @@ async function readCookieUser(cookieName: string): Promise<SessionUser | null> {
 }
 
 export async function getSessionUser(): Promise<SessionUser | null> {
+  const admin = await readAdminSession();
+  if (admin) return admin;
   const user = await readCookieUser(COOKIE_NAME);
   if (!user) return null;
   try {
@@ -155,6 +190,7 @@ export async function requireAgroVetProfessional(
 }
 
 export function isAgroVetAdmin(user: SessionUser): boolean {
+  if (user.id === 'env-admin' && user.identifier === (process.env.ADMIN_EMAIL || '').trim().toLowerCase()) return true;
   const allowed = (process.env.AGROVET_ADMIN_IDENTIFIERS || '')
     .split(',')
     .map((value) => value.trim().toLowerCase())
