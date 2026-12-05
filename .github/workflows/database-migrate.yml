@@ -1,0 +1,72 @@
+name: AgroCare database migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "db/migrations/**"
+      - "scripts/migrate.mjs"
+      - ".github/workflows/database-migrate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agrocare-production-database-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply and verify Neon migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_SSL: ${{ secrets.DATABASE_SSL }}
+    steps:
+      - name: Check database secret
+        shell: bash
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::GitHub Actions secret DATABASE_URL is missing. Add the Neon production connection string under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Apply database migrations
+        run: npm run db:migrate
+      - name: Verify completed disease research records
+        run: |
+          node --input-type=module <<'NODE'
+          import pg from 'pg';
+          const pool = new pg.Pool({
+            connectionString: process.env.DATABASE_URL,
+            max: 1,
+            connectionTimeoutMillis: 15000,
+            ssl: process.env.DATABASE_SSL === 'disable' ? false : { rejectUnauthorized: true },
+          });
+          try {
+            const result = await pool.query(`
+              SELECT p.research_area, COUNT(o.id)::int AS records
+              FROM research_projects p
+              LEFT JOIN research_outputs o ON o.project_id = p.id
+              WHERE p.slug IN ('crop-disease-evidence-library', 'livestock-disease-evidence-library')
+              GROUP BY p.research_area
+              ORDER BY p.research_area
+            `);
+            const counts = Object.fromEntries(result.rows.map(row => [row.research_area, row.records]));
+            console.log('Research library counts:', JSON.stringify(counts));
+            if (counts.crop !== 2 || counts.livestock !== 3) {
+              throw new Error('Expected 2 crop and 3 livestock research records.');
+            }
+            console.log('RESEARCH_SEED_VERIFIED');
+          } finally {
+            await pool.end();
+          }
+          NODE
