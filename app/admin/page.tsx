@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { ArrowRight, FlaskConical, ShieldCheck, Stethoscope } from 'lucide-react';
+import { ArrowRight, FlaskConical, ShieldCheck, Stethoscope, BookOpen } from 'lucide-react';
 import { getAdminSession } from '@/lib/auth-server';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +11,7 @@ export default async function AdminHubPage() {
   if (!admin) redirect('/admin/login');
   const items = [
     { href: '/admin/research', title: 'Research Center', description: 'Manage research projects, collaborators, experiments, scientific references and documents.', icon: FlaskConical },
+    { href: '/admin/disease-library', title: 'Diseases & Medicines', description: 'Browse sourced crop and livestock diseases, symptoms, prevention and veterinarian-guided treatment references.', icon: BookOpen },
     { href: '/admin/agrovet', title: 'AgroVet applications', description: 'Review professional applications and access evidence submitted by specialists.', icon: Stethoscope },
   ];
   return <main className="mx-auto min-h-screen max-w-5xl space-y-6 bg-slate-50 px-4 py-8">
