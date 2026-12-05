@@ -162,6 +162,10 @@ export function LoginPortalView({
         return;
       }
       setErrorMessage('');
+      if (data.admin) {
+        window.location.assign('/admin');
+        return;
+      }
       if (data.approvalPending) {
         setNoticeMessage('Konti yawe ya AgroVet iracyasuzumwa na Admin. Uzabona dashboard yawe nyuma yo kwemezwa.');
         return;
