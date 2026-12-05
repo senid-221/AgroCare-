@@ -26,6 +26,7 @@ try {
     '004_rwanda_locations.sql',
     '005_agrovet_professional_access.sql',
     '006_research_center.sql',
+    '007_completed_research_outputs.sql',
   ]) {
     const sql = await readFile(new URL('../db/migrations/' + file, import.meta.url), 'utf8');
     await pool.query(sql);
