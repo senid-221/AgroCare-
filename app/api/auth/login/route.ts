@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { compare } from 'bcryptjs';
+import { timingSafeEqual } from 'node:crypto';
 import { query } from '@/lib/db';
 import { NO_STORE, readJsonBody } from '@/lib/http';
-import { createOnboardingSession, createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
+import { createAdminSession, createOnboardingSession, createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,19 @@ export async function POST(request: NextRequest) {
     if (!identifier || !password || password.length > 128) {
       return NextResponse.json({ error: 'Enter your email/phone and password.' }, { status: 400, headers: NO_STORE });
     }
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const adminPassword = process.env.ADMIN_PASSWORD || '';
+    if (adminEmail && adminPassword && identifier === adminEmail) {
+      const supplied = Buffer.from(password);
+      const expected = Buffer.from(adminPassword);
+      const passwordMatches = supplied.length === expected.length && timingSafeEqual(supplied, expected);
+      if (!passwordMatches) {
+        return NextResponse.json({ error: 'Incorrect Admin email or password.' }, { status: 401, headers: NO_STORE });
+      }
+      await createAdminSession();
+      return NextResponse.json({ admin: true, user: { fullName: 'AgroCare Administrator', identifier: adminEmail } }, { headers: NO_STORE });
+    }
+
     const result = await query<{
       id: string; full_name: string; identifier: string; password_hash: string;
       role: AppRole; district: string; registration_status: string;
