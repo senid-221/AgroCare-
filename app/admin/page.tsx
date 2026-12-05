@@ -7,7 +7,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminHubPage() {
   const user = await getSessionUser();
-  if (!user || !isAgroVetAdmin(user)) redirect('/');
+  if (!user) redirect('/admin/login');
+  if (!isAgroVetAdmin(user)) redirect('/');
   const items = [
     { href: '/admin/research', title: 'Research Center', description: 'Manage research projects, collaborators, experiments, scientific references and documents.', icon: FlaskConical },
     { href: '/admin/agrovet', title: 'AgroVet applications', description: 'Review professional applications and access evidence submitted by specialists.', icon: Stethoscope },
