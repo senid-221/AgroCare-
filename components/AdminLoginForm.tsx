@@ -81,7 +81,7 @@ export function AdminLoginForm() {
           <div className="w-full max-w-md">
             <Link href="/" className="mb-10 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-emerald-700">
               <ArrowLeft className="h-4 w-4" /> Back to AgroCare
-            </a>
+            </Link>
 
             <div className="mb-8 md:hidden">
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
