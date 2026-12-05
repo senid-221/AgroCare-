@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
-import { query } from '@/lib/db';
 import { NO_STORE, readJsonBody } from '@/lib/http';
-import { createSession, isAgroVetAdmin, type AppRole, type SessionUser } from '@/lib/auth-server';
+import { createAdminSession, isConfiguredAdminEmail } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,42 +19,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Enter your admin email and password.' }, { status: 400, headers: NO_STORE });
     }
 
-    if (!adminPassword) {
-      console.error('ADMIN_PASSWORD is not configured.');
+    if (!process.env.ADMIN_EMAIL || !adminPassword) {
+      console.error('ADMIN_EMAIL or ADMIN_PASSWORD is not configured.');
       return NextResponse.json({ error: 'Admin login is not configured. Contact the system administrator.' }, { status: 503, headers: NO_STORE });
     }
 
-    const result = await query<{
-      id: string;
-      full_name: string;
-      identifier: string;
-      role: AppRole;
-      district: string;
-    }>(
-      `SELECT id, full_name, identifier, role, district
-       FROM users
-       WHERE LOWER(identifier) = LOWER($1)
-         AND is_active = TRUE
-         AND registration_status = 'registered'
-       LIMIT 1`,
-      [identifier],
-    );
-
-    const row = result.rows[0];
-    if (!row) {
-      return NextResponse.json({ error: 'Invalid administrator credentials.' }, { status: 401, headers: NO_STORE });
-    }
-
-    const user: SessionUser = {
-      id: row.id,
-      fullName: row.full_name,
-      identifier: row.identifier,
-      role: row.role,
-      district: row.district,
-    };
-
-    if (!isAgroVetAdmin(user)) {
-      return NextResponse.json({ error: 'This account is not authorized to access the Admin Dashboard.' }, { status: 403, headers: NO_STORE });
+    if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+      console.error('SESSION_SECRET is missing or too short.');
+      return NextResponse.json({ error: 'Admin login security is not configured. Contact the system administrator.' }, { status: 503, headers: NO_STORE });
     }
 
     const suppliedPassword = Buffer.from(password, 'utf8');
@@ -63,13 +34,11 @@ export async function POST(request: NextRequest) {
     const passwordMatches = suppliedPassword.length === configuredPassword.length
       && timingSafeEqual(suppliedPassword, configuredPassword);
 
-    if (!passwordMatches) {
+    if (!isConfiguredAdminEmail(identifier) || !passwordMatches) {
       return NextResponse.json({ error: 'Invalid administrator credentials.' }, { status: 401, headers: NO_STORE });
     }
 
-    await createSession(user);
-    await query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [user.id]);
-
+    await createAdminSession(identifier);
     return NextResponse.json({ success: true }, { headers: NO_STORE });
   } catch (error) {
     console.error('Admin login failed:', error);
