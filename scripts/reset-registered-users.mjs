@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+// One-time production cleanup; remove this script after successful execution.\nimport dotenv from 'dotenv';
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
 
