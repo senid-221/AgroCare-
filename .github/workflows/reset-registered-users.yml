@@ -1,0 +1,39 @@
+name: AgroCare one-time registered user reset
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/reset-registered-users.mjs"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agrocare-one-time-user-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Remove registrations and preserve case history
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_SSL: ${{ secrets.DATABASE_SSL }}
+    steps:
+      - name: Check production database secret
+        shell: bash
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::GitHub Actions secret DATABASE_URL is missing."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install
+      - name: Reset registered accounts transactionally
+        run: node scripts/reset-registered-users.mjs
