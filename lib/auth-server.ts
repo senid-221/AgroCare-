@@ -155,7 +155,7 @@ export async function requireAgroVetProfessional(
 }
 
 export function isAgroVetAdmin(user: SessionUser): boolean {
-  const allowed = (process.env.AGROVET_ADMIN_IDENTIFIERS || '')
+  const allowed = (process.env.ADMIN_EMAIL || '')
     .split(',')
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
