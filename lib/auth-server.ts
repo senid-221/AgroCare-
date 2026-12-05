@@ -13,6 +13,7 @@ export interface SessionUser {
 }
 
 const COOKIE_NAME = 'agrocare_session';
+const ADMIN_COOKIE_NAME = 'agrocare_admin_session';
 const ONBOARDING_COOKIE_NAME = 'agrocare_onboarding';
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
 const ONBOARDING_SECONDS = 60 * 60 * 2;
@@ -23,6 +24,55 @@ function secret() {
     throw new Error('SESSION_SECRET must be set to a random value of at least 32 characters.');
   }
   return new TextEncoder().encode(value);
+}
+
+function configuredAdminEmails() {
+  return (process.env.ADMIN_EMAIL || '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isConfiguredAdminEmail(identifier: string) {
+  return configuredAdminEmails().includes(identifier.trim().toLowerCase());
+}
+
+export async function createAdminSession(identifier: string) {
+  if (!isConfiguredAdminEmail(identifier)) {
+    throw new Error('The supplied identifier is not an authorized administrator.');
+  }
+  const token = await new SignJWT({ role: 'admin', identifier: identifier.trim().toLowerCase() })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(identifier.trim().toLowerCase())
+    .setIssuedAt()
+    .setExpirationTime(`${SESSION_SECONDS}s`)
+    .sign(secret());
+  const store = await cookies();
+  store.set(ADMIN_COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: SESSION_SECONDS,
+  });
+  store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+}
+
+export async function getAdminSession(): Promise<{ identifier: string } | null> {
+  const store = await cookies();
+  const token = store.get(ADMIN_COOKIE_NAME)?.value;
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    const identifier = typeof payload.identifier === 'string' ? payload.identifier : '';
+    if (payload.role !== 'admin' || !payload.sub || payload.sub !== identifier || !isConfiguredAdminEmail(identifier)) {
+      return null;
+    }
+    return { identifier };
+  } catch {
+    return null;
+  }
 }
 
 async function setSignedCookie(name: string, user: SessionUser, maxAge: number) {
@@ -46,12 +96,14 @@ export async function createSession(user: SessionUser) {
   await setSignedCookie(COOKIE_NAME, user, SESSION_SECONDS);
   const store = await cookies();
   store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ADMIN_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
 export async function createOnboardingSession(user: SessionUser) {
   await setSignedCookie(ONBOARDING_COOKIE_NAME, user, ONBOARDING_SECONDS);
   const store = await cookies();
   store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ADMIN_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
 export async function clearOnboardingSession() {
@@ -63,6 +115,7 @@ export async function clearSession() {
   const store = await cookies();
   store.set(COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
   store.set(ONBOARDING_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
+  store.set(ADMIN_COOKIE_NAME, '', { httpOnly: true, path: '/', maxAge: 0, sameSite: 'lax' });
 }
 
 async function readCookieUser(cookieName: string): Promise<SessionUser | null> {
@@ -155,9 +208,5 @@ export async function requireAgroVetProfessional(
 }
 
 export function isAgroVetAdmin(user: SessionUser): boolean {
-  const allowed = (process.env.ADMIN_EMAIL || '')
-    .split(',')
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  return allowed.includes(user.identifier.toLowerCase());
+  return isConfiguredAdminEmail(user.identifier);
 }
