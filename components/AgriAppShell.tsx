@@ -98,7 +98,9 @@ export function AgriAppShell() {
     fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.json())
       .then((data) => {
-        if (cancelled || !data.user) return;
+        if (cancelled) return;
+        if (data.admin) { window.location.assign('/admin'); return; }
+        if (!data.user) return;
         if (data.approvalPending) {
           setAgroVetApprovalPending(true);
           setPendingOnboarding(null);
