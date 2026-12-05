@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, Sprout } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 
 export function AdminLoginForm() {
   const router = useRouter();
@@ -52,8 +53,8 @@ export function AdminLoginForm() {
           <div aria-hidden="true" className="absolute -right-24 top-24 h-72 w-72 rounded-full border border-white/10" />
           <div aria-hidden="true" className="absolute -right-10 top-40 h-44 w-44 rounded-full border border-white/10" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-              <Sprout className="h-7 w-7" />
+            <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-white/20">
+              <Image src="/agrocare-logo(1).webp" alt="AgroCare logo" width={56} height={56} priority className="h-full w-full object-contain" />
             </div>
             <div>
               <p className="text-lg font-bold tracking-wide">AgroCare</p>
@@ -84,8 +85,8 @@ export function AdminLoginForm() {
             </Link>
 
             <div className="mb-8 md:hidden">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-                <Sprout className="h-7 w-7" />
+              <div className="mb-4 flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-200">
+                <Image src="/agrocare-logo(1).webp" alt="AgroCare logo" width={56} height={56} priority className="h-full w-full object-contain" />
               </div>
               <p className="text-sm font-bold tracking-wide text-emerald-700">AGROCARE ADMINISTRATION</p>
             </div>
