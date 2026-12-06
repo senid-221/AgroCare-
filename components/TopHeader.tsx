@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LogOut } from 'lucide-react';
+import { LogOut } from '@/lib/icons';
 import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
