@@ -22,7 +22,6 @@ import { NextNextWizard } from './NextNextWizard';
 import { CasesCollaborationView } from './CasesCollaborationView';
 import { YieldOptimizerView } from './YieldOptimizerView';
 import { AnimalHealthView } from './AnimalHealthView';
-import { AgroCareOnboarding } from './AgroCareOnboarding';
 import { AgroVetWorkspace } from './AgroVetWorkspace';
 import { AnnouncementPopup } from './AnnouncementPopup';
 import { pickAnnouncement } from '@/lib/announcements';
@@ -46,7 +45,6 @@ export function AgriAppShell() {
   const [areaAres, setAreaAres] = useState(30);
   const [cases, setCases] = useState<FieldCase[]>([]);
   const [hydrated, setHydrated] = useState(false);
-  const [pendingOnboarding, setPendingOnboarding] = useState<{ role: UserRole; district: string } | null>(null);
   const [dismissedAnnouncements, setDismissedAnnouncements] = useState<string[]>([]);
   const [agroVetApprovalPending, setAgroVetApprovalPending] = useState(false);
 
@@ -103,18 +101,11 @@ export function AgriAppShell() {
         if (cancelled || !data.user) return;
         if (data.approvalPending) {
           setAgroVetApprovalPending(true);
-          setPendingOnboarding(null);
           setRole('agronome');
           setActiveUserName(data.user.fullName);
           setIsAuthenticated(false);
           return;
         }
-        if (data.onboardingRequired) {
-          setPendingOnboarding({ role: data.user.role, district: data.user.district });
-          setIsAuthenticated(false);
-          return;
-        }
-        setPendingOnboarding(null);
         setAgroVetApprovalPending(false);
         setRole(data.user.role);
         setActiveUserName(data.user.fullName);
@@ -178,7 +169,7 @@ export function AgriAppShell() {
 
   const effectiveOffline = !browserOnline;
   const dict = DICTIONARIES[language];
-  const activeAnnouncement = hydrated && isAuthenticated && !pendingOnboarding && !agroVetApprovalPending
+  const activeAnnouncement = hydrated && isAuthenticated && !agroVetApprovalPending
     ? pickAnnouncement(dismissedAnnouncements)
     : null;
 
@@ -421,26 +412,6 @@ export function AgriAppShell() {
         onDismiss={handleDismissAnnouncement}
       />
 
-      {pendingOnboarding && (
-        <AgroCareOnboarding
-          role={pendingOnboarding.role}
-          initialDistrict={pendingOnboarding.district}
-          onComplete={() => {
-            void fetch('/api/auth/session', { credentials: 'same-origin', cache: 'no-store' })
-              .then((response) => response.json())
-              .then((data) => {
-                if (!data.user || data.onboardingRequired) return;
-                setPendingOnboarding(null);
-                setRole(data.user.role);
-                setActiveUserName(data.user.fullName);
-                setSelectedDistrict(data.user.district || 'Musanze');
-                setIsAuthenticated(true);
-                setActiveSection(data.user.role === 'agronome' ? 'cases' : 'wizard');
-              })
-              .catch(() => undefined);
-          }}
-        />
-      )}
 
       <footer
         className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-3 text-center text-xs text-[#4C5A67] sm:px-6 ${
