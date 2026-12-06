@@ -121,7 +121,7 @@ export function CasesCollaborationView({
               type="button"
               onClick={onSyncAll}
               disabled={effectiveOffline}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#00549E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#00427D] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#1453B8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0E3E8C] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
             >
               <RefreshCw className="h-4 w-4" strokeWidth={1.85} />
               <span className="tabular-nums">
@@ -136,7 +136,7 @@ export function CasesCollaborationView({
             }
             className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-[#EEF4FB] whitespace-nowrap"
           >
-            <Download className="h-5 w-5 text-[#00549E]" strokeWidth={1.85} />
+            <Download className="h-5 w-5 text-[#1453B8]" strokeWidth={1.85} />
             <span>{dict.cases.exportCsv}</span>
           </button>
           <button
@@ -193,7 +193,7 @@ export function CasesCollaborationView({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={dict.cases.searchPlaceholder}
             aria-label={dict.cases.searchPlaceholder}
-            className="min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-white pr-4 pl-11 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+            className="min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-white pr-4 pl-11 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none"
           />
         </div>
 
@@ -264,7 +264,7 @@ export function CasesCollaborationView({
                               ? 'text-[#B91C1C]'
                               : c.diagnosis.severity === 'medium'
                               ? 'text-[#B45309]'
-                              : 'text-[#00549E]'
+                              : 'text-[#1453B8]'
                           }`}
                         >
                           {dict.wizard.severity[c.diagnosis.severity]}
@@ -279,7 +279,7 @@ export function CasesCollaborationView({
                           className={
                             c.syncStatus === 'pending_sync'
                               ? 'font-semibold text-[#B45309]'
-                              : 'font-semibold text-[#00549E]'
+                              : 'font-semibold text-[#1453B8]'
                           }
                         >
                           {c.syncStatus === 'pending_sync'
@@ -319,7 +319,7 @@ export function CasesCollaborationView({
                             <button
                               type="button"
                               onClick={() => handleSelectCase(c)}
-                              className="text-left focus-visible:outline-2 focus-visible:outline-[#00549E]"
+                              className="text-left focus-visible:outline-2 focus-visible:outline-[#1453B8]"
                             >
                               <div className="text-base font-semibold text-[#0F172A]">{cropName}</div>
                               <div className="text-sm text-[#4C5A67]">
@@ -337,7 +337,7 @@ export function CasesCollaborationView({
                                   ? 'text-[#B91C1C]'
                                   : c.diagnosis.severity === 'medium'
                                   ? 'text-[#B45309]'
-                                  : 'text-[#00549E]'
+                                  : 'text-[#1453B8]'
                               }
                             >
                               {dict.wizard.severity[c.diagnosis.severity]}
@@ -349,7 +349,7 @@ export function CasesCollaborationView({
                           <td className="px-4 py-3.5 text-right text-sm font-semibold tabular-nums">
                             <span
                               className={
-                                c.syncStatus === 'pending_sync' ? 'text-[#B45309]' : 'text-[#00549E]'
+                                c.syncStatus === 'pending_sync' ? 'text-[#B45309]' : 'text-[#1453B8]'
                               }
                             >
                               {c.syncStatus === 'pending_sync'
@@ -417,7 +417,7 @@ export function CasesCollaborationView({
                 <button
                   type="button"
                   onClick={() => void handleCopyUssd(activeCase.ussdPayload)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[#00549E] hover:bg-[#EEF4FB] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[#1453B8] hover:bg-[#EEF4FB] whitespace-nowrap shrink-0"
                 >
                   {copiedUssd ? (
                     <>
@@ -449,7 +449,7 @@ export function CasesCollaborationView({
                     type="text"
                     value={agronomeName}
                     onChange={(e) => setAgronomeName(e.target.value)}
-                    className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                    className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none"
                   />
                 </div>
 
@@ -462,7 +462,7 @@ export function CasesCollaborationView({
                     rows={3}
                     value={agronomeNotes}
                     onChange={(e) => setAgronomeNotes(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none"
                   />
                 </div>
 
@@ -472,7 +472,7 @@ export function CasesCollaborationView({
                     onClick={() =>
                       onUpdateReview(activeCase.id, 'verified', agronomeNotes, agronomeName)
                     }
-                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#00549E] px-4 py-2.5 text-sm font-semibold text-[#F8FAFC] hover:bg-[#00427D] whitespace-nowrap"
+                    className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#1453B8] px-4 py-2.5 text-sm font-semibold text-[#F8FAFC] hover:bg-[#0E3E8C] whitespace-nowrap"
                   >
                     <CheckCircle2 className="h-5 w-5" strokeWidth={1.85} />
                     <span>{dict.cases.verifyBtn}</span>

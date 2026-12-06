@@ -219,7 +219,7 @@ export function YieldOptimizerView({
         </div>
         <div>
           <div className="text-sm text-[#4C5A67]">{dict.yield.yieldRate}</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-[#00549E] tabular-nums sm:text-3xl">
+          <div className="mt-1 font-mono text-2xl font-bold text-[#1453B8] tabular-nums sm:text-3xl">
             {plan.yieldPerHaTons} t/ha
           </div>
         </div>
@@ -237,7 +237,7 @@ export function YieldOptimizerView({
                 ? 'text-[#B91C1C]'
                 : plan.blightRiskLevel === 'medium'
                 ? 'text-[#B45309]'
-                : 'text-[#00549E]'
+                : 'text-[#1453B8]'
             }`}
           >
             {dict.wizard.severity[plan.blightRiskLevel]}
@@ -282,7 +282,7 @@ export function YieldOptimizerView({
         <div className="space-y-4 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.04)] p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="inline-flex items-center gap-2 text-lg font-bold text-[#0F172A]">
-              <TrendingUp className="h-5 w-5 text-[#00549E]" strokeWidth={1.85} />
+              <TrendingUp className="h-5 w-5 text-[#1453B8]" strokeWidth={1.85} />
               <span>{dict.yield.guidanceTitle}</span>
             </h2>
 
@@ -291,12 +291,12 @@ export function YieldOptimizerView({
                 type="button"
                 onClick={() => void handleAskAiTips()}
                 disabled={aiLoading}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#00549E]/40 bg-[#EEF4FB] px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-[#DBEAFE] disabled:opacity-60"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#1453B8]/40 bg-[#EEF4FB] px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-[#DBEAFE] disabled:opacity-60"
               >
                 {aiLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#00549E]" strokeWidth={1.85} />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#1453B8]" strokeWidth={1.85} />
                 ) : (
-                  <Sparkles className="h-4 w-4 text-[#00549E]" strokeWidth={1.85} />
+                  <Sparkles className="h-4 w-4 text-[#1453B8]" strokeWidth={1.85} />
                 )}
                 <span>{aiLoading ? dict.yield.aiTipsLoading : dict.yield.askAiTipsBtn}</span>
               </button>
@@ -306,7 +306,7 @@ export function YieldOptimizerView({
           <ul className="space-y-3 text-base leading-relaxed text-[#4C5A67]">
             {plan.recommendations.map((rec, i) => (
               <li key={i} className="flex items-start gap-2.5">
-                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#00549E]" />
+                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1453B8]" />
                 <span>{localize(rec, language)}</span>
               </li>
             ))}
@@ -316,7 +316,7 @@ export function YieldOptimizerView({
 
           {aiTips.length > 0 && (
             <div className="space-y-2.5 border-t border-[#E2E8F0] pt-4">
-              <h3 className="text-sm font-semibold text-[#00549E]">{dict.yield.aiTipsTitle}</h3>
+              <h3 className="text-sm font-semibold text-[#1453B8]">{dict.yield.aiTipsTitle}</h3>
               <ul className="space-y-2.5 text-base leading-relaxed text-[#0F172A]">
                 {aiTips.map((tip, i) => (
                   <li key={i} className="flex items-start gap-2.5">

@@ -352,14 +352,14 @@ export function NextNextWizard({
                   disabled={s.num > wizardStep && !(s.num === 3 && diagnosis)}
                   className={`flex min-h-[50px] w-full items-center justify-between rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-colors whitespace-nowrap ${
                     isCurrent
-                      ? 'border-[#00549E] bg-[#00549E] text-[#F8FAFC]'
+                      ? 'border-[#1453B8] bg-[#1453B8] text-[#F8FAFC]'
                       : isCompleted
-                      ? 'border-[#00549E]/40 bg-[#EEF4FB] text-[#0F172A]'
+                      ? 'border-[#1453B8]/40 bg-[#EEF4FB] text-[#0F172A]'
                       : 'border-[#E2E8F0] bg-white text-[#4C5A67] disabled:opacity-60'
                   }`}
                 >
                   <span className="truncate">{s.label}</span>
-                  {isCompleted && <Check className="h-5 w-5 shrink-0 text-[#00549E]" strokeWidth={2.2} />}
+                  {isCompleted && <Check className="h-5 w-5 shrink-0 text-[#1453B8]" strokeWidth={2.2} />}
                 </button>
               </li>
             );
@@ -386,9 +386,9 @@ export function NextNextWizard({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-[#00549E]/20 bg-[#EEF4FB] p-4">
+              <div className="rounded-xl border border-[#1453B8]/20 bg-[#EEF4FB] p-4">
                 <div className="flex items-start gap-3">
-                  <ScanSearch className="mt-0.5 h-6 w-6 shrink-0 text-[#00549E]" strokeWidth={1.8} aria-hidden="true" />
+                  <ScanSearch className="mt-0.5 h-6 w-6 shrink-0 text-[#1453B8]" strokeWidth={1.8} aria-hidden="true" />
                   <div>
                     <p className="text-sm font-semibold text-[#0F172A]">
                       {language === 'rw' ? 'Ntugomba guhitamo igihingwa.' : language === 'fr' ? 'Vous n’avez pas besoin de choisir la culture.' : 'You do not need to select a crop.'}
@@ -412,7 +412,7 @@ export function NextNextWizard({
                       onChangeDistrict(e.target.value);
                       setSector('');
                     }}
-                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none"
                   >
                     {RWANDA_DISTRICTS.map((d) => (
                       <option key={d} value={d}>
@@ -432,7 +432,7 @@ export function NextNextWizard({
                       value={sector}
                       onChange={(e) => setSector(e.target.value)}
                       disabled={sectorLookup === 'loading'}
-                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none disabled:opacity-60"
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none disabled:opacity-60"
                     >
                       <option value="">
                         {sectorLookup === 'loading' ? dict.wizard.sectorLoading : dict.wizard.sectorPlaceholder}
@@ -450,7 +450,7 @@ export function NextNextWizard({
                       value={sector}
                       onChange={(e) => setSector(e.target.value)}
                       placeholder={dict.wizard.sectorPlaceholder}
-                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#00549E] focus:outline-none"
+                      className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#CBD5E1] bg-white px-3.5 text-base text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1453B8] focus:outline-none"
                     />
                   )}
                 </div>
@@ -466,7 +466,7 @@ export function NextNextWizard({
                     max={5000}
                     value={areaAres}
                     onChange={(e) => onChangeAreaAres(Math.max(1, Number(e.target.value) || 1))}
-                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#00549E] focus:outline-none"
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#1453B8] focus:outline-none"
                   />
                 </div>
 
@@ -479,7 +479,7 @@ export function NextNextWizard({
                     type="text"
                     value={farmerName}
                     onChange={(e) => setFarmerName(e.target.value)}
-                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#00549E] focus:outline-none"
+                    className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] focus:border-[#1453B8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -488,7 +488,7 @@ export function NextNextWizard({
                 <button
                   type="button"
                   onClick={() => onStepChange(2)}
-                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap sm:w-auto"
+                  className="inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#1453B8] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#0E3E8C] whitespace-nowrap sm:w-auto"
                 >
                   <span>{dict.wizard.nextBtn}</span>
                   <ArrowRight className="h-5 w-5" strokeWidth={2} />
@@ -521,9 +521,9 @@ export function NextNextWizard({
                 <div className="space-y-4 lg:col-span-5">
                   <label
                     htmlFor="leaf-photo-input"
-                    className="relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#00549E]/50 bg-[#F8FAFC] p-5 text-center transition-colors hover:bg-[#EEF4FB] focus-within:outline-none focus-within:ring-2 focus-within:ring-[#00549E]"
+                    className="relative flex min-h-[160px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#1453B8]/50 bg-[#F8FAFC] p-5 text-center transition-colors hover:bg-[#EEF4FB] focus-within:outline-none focus-within:ring-2 focus-within:ring-[#1453B8]"
                   >
-                    <Camera className="h-7 w-7 text-[#00549E]" strokeWidth={1.85} />
+                    <Camera className="h-7 w-7 text-[#1453B8]" strokeWidth={1.85} />
                     <span className="mt-2.5 text-base font-semibold text-[#0F172A]">
                       {language === 'rw' ? 'Ongeraho ifoto isabwa' : language === 'fr' ? 'Ajouter une photo obligatoire' : 'Upload required photo'}
                     </span>
@@ -595,13 +595,13 @@ export function NextNextWizard({
                           aria-pressed={active}
                           className={`flex min-h-[72px] items-start gap-3.5 rounded-xl border p-3.5 text-left transition-colors ${
                             active
-                              ? 'border-[#00549E] bg-[#EEF4FB] text-[#0F172A]'
-                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#4C5A67] hover:border-[#00549E]/40'
+                              ? 'border-[#1453B8] bg-[#EEF4FB] text-[#0F172A]'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#4C5A67] hover:border-[#1453B8]/40'
                           }`}
                         >
                           <Icon
                             className={`mt-0.5 h-5 w-5 shrink-0 ${
-                              active ? 'text-[#00549E]' : 'text-[#4C5A67]'
+                              active ? 'text-[#1453B8]' : 'text-[#4C5A67]'
                             }`}
                             strokeWidth={1.85}
                           />
@@ -614,7 +614,7 @@ export function NextNextWizard({
                             </div>
                           </div>
                           {active && (
-                            <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#00549E]" strokeWidth={2.2} />
+                            <Check className="mt-0.5 h-5 w-5 shrink-0 text-[#1453B8]" strokeWidth={2.2} />
                           )}
                         </button>
                       );
@@ -642,7 +642,7 @@ export function NextNextWizard({
                 <button
                   type="button"
                   onClick={() => void runDiagnosis()}
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#1453B8] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#0E3E8C] whitespace-nowrap"
                 >
                   <span>{dict.wizard.analyzeBtn}</span>
                   <ArrowRight className="h-5 w-5" strokeWidth={2} />
@@ -671,17 +671,17 @@ export function NextNextWizard({
                     <div className="relative flex h-28 w-28 items-center justify-center">
                       <motion.div
                         aria-hidden="true"
-                        className="absolute inset-1 rounded-full border border-[#00549E]/15"
+                        className="absolute inset-1 rounded-full border border-[#1453B8]/15"
                         animate={{ scale: [1, 1.12, 1], opacity: [0.7, 0.25, 0.7] }}
                         transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
                       />
                       <motion.div
                         aria-hidden="true"
-                        className="absolute inset-3 rounded-full border-2 border-dashed border-[#00549E]/35"
+                        className="absolute inset-3 rounded-full border-2 border-dashed border-[#1453B8]/35"
                         animate={{ rotate: 360 }}
                         transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
                       />
-                      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#00549E] text-white shadow-lg shadow-[#00549E]/20">
+                      <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#1453B8] text-white shadow-lg shadow-[#1453B8]/20">
                         <ScanSearch className="h-9 w-9" strokeWidth={1.6} />
                       </div>
                       <motion.span
@@ -691,7 +691,7 @@ export function NextNextWizard({
                         transition={{ duration: 1.5, repeat: Infinity }}
                       />
                     </div>
-                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#00549E]">
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-[#1453B8]">
                       AgroCare AI
                     </p>
                     <h2 className="mt-2 text-xl font-bold tracking-tight text-[#0F172A] sm:text-2xl">
@@ -708,7 +708,7 @@ export function NextNextWizard({
 
                   <div className="mt-7 space-y-3">
                     <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#1453B8]">
                         <ScanSearch className="h-5 w-5" strokeWidth={1.8} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -719,10 +719,10 @@ export function NextNextWizard({
                           {language === 'rw' ? 'Gusesengura ifoto n’imiterere y’igihingwa' : language === 'fr' ? 'Examiner l’image et les caractéristiques de la plante' : 'Examining the image and plant characteristics'}
                         </p>
                       </div>
-                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1453B8]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity }} />
                     </div>
                     <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#1453B8]">
                         <Activity className="h-5 w-5" strokeWidth={1.8} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -733,10 +733,10 @@ export function NextNextWizard({
                           {language === 'rw' ? 'Guhuza ibisubizo by’ubushakashatsi bwihariye' : language === 'fr' ? 'Croiser les résultats des services spécialisés' : 'Cross-checking specialist image-analysis results'}
                         </p>
                       </div>
-                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.35 }} />
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1453B8]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.35 }} />
                     </div>
                     <div className="flex items-center gap-3 rounded-xl border border-[#DCE7F2] bg-white/90 p-3.5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#00549E]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FB] text-[#1453B8]">
                         <ShieldCheck className="h-5 w-5" strokeWidth={1.8} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -747,13 +747,13 @@ export function NextNextWizard({
                           {language === 'rw' ? 'Gusuzuma amakuru mbere yo gutanga igisubizo' : language === 'fr' ? 'Vérifier les éléments avant de présenter le résultat' : 'Reviewing the evidence before presenting the result'}
                         </p>
                       </div>
-                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#00549E]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.7 }} />
+                      <motion.span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#1453B8]" animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.7 }} />
                     </div>
                   </div>
 
                   <div className="mt-6 h-1.5 overflow-hidden rounded-full bg-[#DCE7F2]" aria-hidden="true">
                     <motion.div
-                      className="h-full w-1/3 rounded-full bg-[#00549E]"
+                      className="h-full w-1/3 rounded-full bg-[#1453B8]"
                       animate={{ x: ['-100%', '300%'] }}
                       transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
                     />
@@ -798,7 +798,7 @@ export function NextNextWizard({
                     <button
                       type="button"
                       onClick={() => onStepChange(2)}
-                      className="min-h-[44px] rounded-lg bg-[#00549E] px-4 py-2 text-sm font-semibold text-[#F8FAFC] hover:bg-[#00427D]"
+                      className="min-h-[44px] rounded-lg bg-[#1453B8] px-4 py-2 text-sm font-semibold text-[#F8FAFC] hover:bg-[#0E3E8C]"
                     >
                       {dict.wizard.backBtn}
                     </button>
@@ -844,7 +844,7 @@ export function NextNextWizard({
                               ? 'text-[#B91C1C]'
                               : diagnosis.severity === 'medium'
                               ? 'text-[#B45309]'
-                              : 'text-[#00549E]'
+                              : 'text-[#1453B8]'
                           }`}
                         >
                           <ShieldAlert className="h-5 w-5" strokeWidth={1.85} />
@@ -922,7 +922,7 @@ export function NextNextWizard({
                   {((diagnosis.apiDiagnostics || apiDiagnostics)?.length ?? 0) > 0 && (
                     <div className="space-y-3 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4" role="status" aria-live="polite">
                       <div className="flex items-center gap-2">
-                        <Activity className="h-4 w-4 text-[#00549E]" />
+                        <Activity className="h-4 w-4 text-[#1453B8]" />
                         <h3 className="text-sm font-bold text-[#0F172A]">
                           {language === 'rw' ? 'Imikorere ya APIs n’impamvu' : language === 'fr' ? 'État des API et explications' : 'API status and explanations'}
                         </h3>
@@ -960,7 +960,7 @@ export function NextNextWizard({
                     }`}>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                          <ShieldCheck className="h-4 w-4 text-[#00549E]" strokeWidth={1.85} />
+                          <ShieldCheck className="h-4 w-4 text-[#1453B8]" strokeWidth={1.85} />
                           {dict.wizard.verification.title}
                         </h3>
                         <span
@@ -968,7 +968,7 @@ export function NextNextWizard({
                             diagnosis.verificationStatus === 'corroborated'
                               ? 'bg-[#DCFCE7] text-[#166534]'
                               : diagnosis.verificationStatus === 'partial'
-                              ? 'bg-[#EEF4FB] text-[#00549E]'
+                              ? 'bg-[#EEF4FB] text-[#1453B8]'
                               : diagnosis.verificationStatus === 'conflicting'
                               ? 'bg-[#FEF3C7] text-[#92400E]'
                               : 'bg-[#FEE2E2] text-[#B91C1C]'
@@ -1016,7 +1016,7 @@ export function NextNextWizard({
                                 <div><dt className="inline font-semibold text-[#B45309]">{dict.wizard.differentials.against}: </dt><dd className="inline text-[#334155]">{item.contradictingEvidence}</dd></div>
                               ) : null}
                               {item.recommendedNextCheck ? (
-                                <div><dt className="inline font-semibold text-[#00549E]">{dict.wizard.differentials.nextCheck}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div>
+                                <div><dt className="inline font-semibold text-[#1453B8]">{dict.wizard.differentials.nextCheck}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div>
                               ) : null}
                             </dl>
                           </li>
@@ -1032,7 +1032,7 @@ export function NextNextWizard({
                       <ul className="space-y-2.5 text-base leading-relaxed text-[#4C5A67]">
                         {diagnosis.immediateActions.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2.5">
-                            <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#00549E]" />
+                            <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1453B8]" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -1102,7 +1102,7 @@ export function NextNextWizard({
                     <button
                       type="button"
                       onClick={() => onStepChange(4)}
-                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#1453B8] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#0E3E8C] whitespace-nowrap"
                     >
                       <span>{dict.wizard.nextBtn}</span>
                       <ArrowRight className="h-5 w-5" strokeWidth={2} />
@@ -1125,7 +1125,7 @@ export function NextNextWizard({
               {submittedCaseId ? (
                 <div className="space-y-5 py-4">
                   <div className="flex items-start gap-3.5">
-                    <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-[#00549E]" strokeWidth={1.9} />
+                    <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-[#1453B8]" strokeWidth={1.9} />
                     <div>
                       <h2 className="text-xl font-bold text-[#0F172A] sm:text-2xl">{dict.wizard.submittedSuccess}</h2>
                       <p className="mt-1.5 text-base text-[#4C5A67] tabular-nums">
@@ -1139,7 +1139,7 @@ export function NextNextWizard({
                     <button
                       type="button"
                       onClick={onGoToCases}
-                      className="min-h-[48px] rounded-xl bg-[#00549E] px-6 py-2.5 text-base font-semibold text-[#F8FAFC] hover:bg-[#00427D]"
+                      className="min-h-[48px] rounded-xl bg-[#1453B8] px-6 py-2.5 text-base font-semibold text-[#F8FAFC] hover:bg-[#0E3E8C]"
                     >
                       {dict.wizard.viewInCasesBtn}
                     </button>
@@ -1170,7 +1170,7 @@ export function NextNextWizard({
                         placeholder="078..."
                         value={farmerPhone}
                         onChange={(e) => setFarmerPhone(e.target.value)}
-                        className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#00549E] focus:outline-none"
+                        className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 text-base text-[#0F172A] tabular-nums focus:border-[#1453B8] focus:outline-none"
                       />
                     </div>
 
@@ -1197,7 +1197,7 @@ export function NextNextWizard({
                     <button
                       type="button"
                       onClick={() => void handleSaveAndSubmit()}
-                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#00549E] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#00427D] whitespace-nowrap"
+                      className="inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-xl bg-[#1453B8] px-7 py-3 text-base font-semibold text-[#F8FAFC] transition-colors hover:bg-[#0E3E8C] whitespace-nowrap"
                     >
                       <Check className="h-5 w-5" strokeWidth={2.1} />
                       <span>
