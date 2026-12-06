@@ -1,57 +1,77 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-cream: #F7F9FC;
+  --color-oat: #EEF3FA;
+  --color-ivory: #FFFFFF;
+  --color-forest: #1453B8;
+  --color-moss: #0E3E8C;
+  --color-sage: #E6EFFC;
+  --color-sand-border: #D2DCEB;
+  --color-ink: #0B0E14;
+  --color-ink-muted: #3D4756;
+}
+
 @layer base {
-  html {
-    background-color: #f6f8fc;
-    color: #0f172a;
+  :root {
+    color-scheme: light;
+    background: #F7F9FC;
+    color: #0B0E14;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  body {
-    background-color: #f6f8fc;
-    color: #0f172a;
-    font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
   }
 
-  h1, h2, h3, h4 {
+  body {
+    position: relative;
+    margin: 0;
+    background: #F7F9FC;
+    color: #0B0E14;
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-display), system-ui, -apple-system, sans-serif;
     letter-spacing: -0.025em;
+  }
+
+  img, svg, video, canvas {
+    max-width: 100%;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1453B8;
+    outline-offset: 2px;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .text-balance {
+    text-wrap: balance;
   }
-}
-
-/* Prevent intrinsic-width children and the mobile header from widening the viewport. */
-html,
-body {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-body {
-  position: relative;
-}
-
-img,
-svg,
-video,
-canvas {
-  max-width: 100%;
 }
 
 @media (max-width: 639px) {
@@ -63,11 +83,20 @@ canvas {
 
   header > div > button:first-child {
     min-width: 0;
-    max-width: calc(100% - 170px);
+    max-width: calc(100% - 150px);
   }
 
   header > div > button:first-child > span {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

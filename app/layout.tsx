@@ -3,7 +3,7 @@ import { ServiceWorkerRegistrar } from '@/components/PwaManager';
 import './globals.css';
 
 export const viewport: Viewport = {
-  themeColor: '#00549E',
+  themeColor: '#1453B8',
   width: 'device-width',
   initialScale: 1,
 };
@@ -11,7 +11,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: 'AgroCare — RAB, Farmers & Agronomists',
   description:
-    'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
+    'AI crop and livestock disease diagnosis, research and farm health support for Rwanda.',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'AgroCare',
     description:
-      'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
+      'AI crop and livestock disease diagnosis, research and farm health support for Rwanda.',
     type: 'website',
     images: ['/pwa-512x512.png'],
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'AgroCare',
     description:
-      'Offline-first AI crop disease surveillance and yield advisory platform for RAB, Farmers (Abahinzi), and Agronomists.',
+      'AI crop and livestock disease diagnosis, research and farm health support for Rwanda.',
     images: ['/pwa-512x512.png'],
   },
 };
@@ -44,12 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="rw"
       suppressHydrationWarning
       style={{
-        '--font-display': 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
-        '--font-body': 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
+        '--font-display': '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif',
+        '--font-body': '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif',
         '--font-mono': 'ui-monospace, SFMono-Regular, Menlo, monospace',
       } as React.CSSProperties}
     >
-      <body suppressHydrationWarning className="min-h-screen bg-[#F6F8FC] text-[#0F172A]">
+      <body suppressHydrationWarning className="min-h-screen bg-cream text-ink">
         <ServiceWorkerRegistrar />
         {children}
       </body>

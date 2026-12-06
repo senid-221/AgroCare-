@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { hash } from 'bcryptjs';
 import { query } from '@/lib/db';
 import { NO_STORE, readJsonBody } from '@/lib/http';
-import { createOnboardingSession, type AppRole, type SessionUser } from '@/lib/auth-server';
+import { createOnboardingSession, createSession, type AppRole, type SessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           id: string; full_name: string; identifier: string; role: AppRole; district: string;
         }>(
           `INSERT INTO users (full_name, identifier, password_hash, role, district, registration_status)
-           VALUES ($1, $2, $3, $4, $5, 'pending_onboarding')
+           VALUES ($1, $2, $3, $4, $5, 'registered')
            RETURNING id, full_name, identifier, role, district`,
           [fullName, identifier, passwordHash, role, district],
         );
@@ -110,11 +110,12 @@ export async function POST(request: NextRequest) {
     const user: SessionUser = {
       id: row.id, fullName: row.full_name, identifier: row.identifier, role: row.role, district: row.district,
     };
-    // Keep the account pending until the complete onboarding profile is saved.
-    await createOnboardingSession(user);
+    // Farmer and livestock accounts are active immediately; no extra onboarding step.
+    if (role !== 'agronome') await createSession(user);
+    else await createOnboardingSession(user);
     return NextResponse.json({
       user,
-      onboardingRequired: role !== 'agronome',
+      onboardingRequired: false,
       approvalPending: role === 'agronome',
       message: role === 'agronome' ? 'Your AgroVet application is pending administrator review.' : undefined,
     }, { status: 201, headers: NO_STORE });
