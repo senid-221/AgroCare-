@@ -32,7 +32,7 @@ export function LanguageSwitcher({
       className={`relative inline-flex items-center rounded-full p-1 ${
         isHeader
           ? 'border border-white/20 bg-[#003D73]'
-          : 'border border-[#CBD5E1] bg-[#E2E8F0]/80'
+          : 'border border-[#D2DCEB] bg-[#EEF3FA]'
       }`}
     >
       {LANGUAGES.map((item) => {
@@ -50,8 +50,8 @@ export function LanguageSwitcher({
                   ? 'text-[#00549E] focus-visible:outline-white'
                   : 'text-white/85 hover:text-white focus-visible:outline-white'
                 : isActive
-                  ? 'text-[#0F172A] focus-visible:outline-[#00549E]'
-                  : 'text-[#4C5A67] hover:text-[#0F172A] focus-visible:outline-[#00549E]'
+                  ? 'text-[#1453B8] focus-visible:outline-[#1453B8]'
+                  : 'text-[#3D4756] hover:text-[#1453B8] focus-visible:outline-[#1453B8]'
             }`}
           >
             {isActive && (

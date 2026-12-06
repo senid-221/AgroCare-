@@ -40,12 +40,12 @@ export function TopHeader({
       ];
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#00427D] bg-[#00549E] text-white shadow-xs">
+    <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#D2DCEB] bg-white text-[#0B0E14] shadow-sm">
       <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 px-3.5 py-2 sm:gap-6 sm:px-6 sm:py-3">
         <button
           type="button"
           onClick={() => (isAuthenticated ? onSelectSection('wizard') : onOpenLogin())}
-          className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-150px)] shrink items-center gap-2 overflow-hidden text-left text-base font-bold tracking-tight text-white sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-150px)] shrink items-center gap-2 overflow-hidden text-left text-base font-bold tracking-tight text-[#0B0E14] sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8]"
         >
           <img
             src="/pwa-192x192.png"
@@ -63,10 +63,10 @@ export function TopHeader({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSection(item.id)}
-                className={`min-h-[44px] border-b-2 px-1.5 text-base font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                className={`min-h-[44px] border-b-2 px-1.5 text-base font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] ${
                   isActive
-                    ? 'border-white text-white'
-                    : 'border-transparent text-white/80 hover:text-white'
+                    ? 'border-[#1453B8] text-[#1453B8]'
+                    : 'border-transparent text-[#3D4756] hover:text-[#1453B8]'
                 }`}
               >
                 {item.label}
@@ -79,7 +79,7 @@ export function TopHeader({
           <LanguageSwitcher
             language={language}
             onChangeLanguage={onChangeLanguage}
-            variant="header"
+            variant="light"
             layoutId="header-trilingual-pill"
           />
 
@@ -87,7 +87,7 @@ export function TopHeader({
             <button
               type="button"
               onClick={onStartNewWizard}
-              className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-[#00549E] transition-colors hover:bg-[#EEF4FB] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-5"
+              className="hidden sm:inline-flex min-h-[40px] items-center rounded-xl bg-[#1453B8] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0E3E8C] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] sm:px-5"
             >
               {dict.primaryCta}
             </button>
@@ -99,7 +99,7 @@ export function TopHeader({
               onClick={onSignOut}
               aria-label={dict.login.switchAccountBtn}
               title={dict.login.switchAccountBtn}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-[40px] sm:px-3.5"
+              className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-[#D2DCEB] bg-[#F7F9FC] px-2.5 py-1.5 text-sm font-semibold text-[#3D4756] transition-colors hover:bg-[#EEF3FA] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] sm:min-h-[40px] sm:px-3.5"
             >
               <LogOut className="h-4 w-4 shrink-0" strokeWidth={2} />
               <span className="hidden sm:inline">{dict.login.switchAccountBtn}</span>
