@@ -35,9 +35,39 @@
   }
 }
 
-/* Authentication screens use a single responsive card; keep the page within the viewport. */
+/* Prevent intrinsic-width children and the mobile header from widening the viewport. */
 html,
 body {
+  width: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
+}
+
+body {
+  position: relative;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  header > div {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  header > div > button:first-child {
+    min-width: 0;
+    max-width: calc(100% - 170px);
+  }
+
+  header > div > button:first-child > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
