@@ -296,6 +296,7 @@ export function LoginPortalView({
                 <input
                   id="signup-fullname"
                   type="text"
+                  required
                   autoComplete="name"
                   suppressHydrationWarning
                   value={fullName}
@@ -386,6 +387,7 @@ export function LoginPortalView({
                                   <input
                                     id="signup-identifier"
                                     type="text"
+                                    required
                                     autoComplete="username"
                                     suppressHydrationWarning
                                     value={signupIdentifier}
@@ -401,6 +403,8 @@ export function LoginPortalView({
                                   <input
                                     id="signup-password"
                                     type={showPassword ? 'text' : 'password'}
+                                    required
+                                    minLength={8}
                                     autoComplete="new-password"
                                     suppressHydrationWarning
                                     value={signupPassword}
@@ -452,6 +456,7 @@ export function LoginPortalView({
                 <input
                   id="login-identifier"
                   type="text"
+                  required
                   autoComplete="username"
                   suppressHydrationWarning
                   value={identifier}
@@ -467,6 +472,7 @@ export function LoginPortalView({
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
+                  required
                   autoComplete="current-password"
                   suppressHydrationWarning
                   value={password}
