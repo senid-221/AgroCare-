@@ -349,8 +349,8 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             {t.symptomsList.map((symptom) => {
               const checked = symptoms.includes(symptom);
               return (
-                <label key={symptom} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors ${checked ? 'border-[#00549E] bg-[#EEF4FB] text-[#00549E]' : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'}`}>
-                  <input type="checkbox" checked={checked} onChange={() => toggleSymptom(symptom)} className="h-4 w-4 accent-[#00549E]" />
+                <label key={symptom} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition-colors ${checked ? 'border-[#1453B8] bg-[#EEF4FB] text-[#1453B8]' : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#334155]'}`}>
+                  <input type="checkbox" checked={checked} onChange={() => toggleSymptom(symptom)} className="h-4 w-4 accent-[#1453B8]" />
                   <span>{symptom}</span>
                 </label>
               );
@@ -360,7 +360,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
 
         <div className="space-y-2">
           <h2 className="text-base font-semibold text-[#0F172A]">{t.photo}</h2>
-          <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#00549E] hover:bg-[#EEF4FB]">
+          <label className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-4 py-3 text-sm font-semibold text-[#1453B8] hover:bg-[#EEF4FB]">
             <Camera className="h-5 w-5" />
             {t.upload}
             <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={handlePhoto} className="sr-only" />
@@ -371,7 +371,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
 
         {error && <p role="alert" className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]">{error}</p>}
 
-        <button type="button" onClick={assess} disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00549E] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#00427D] disabled:opacity-60 sm:w-auto">
+        <button type="button" onClick={assess} disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1453B8] px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-[#0E3E8C] disabled:opacity-60 sm:w-auto">
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
           {loading ? t.analyzing : t.analyze}
         </button>
@@ -385,7 +385,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
           </div>
           <div className="rounded-xl bg-[#EEF4FB] p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#4C5A67]">{t.possible}</p>
-            <p className="mt-1 text-lg font-bold text-[#00549E]">{result.possibleDisease}</p>
+            <p className="mt-1 text-lg font-bold text-[#1453B8]">{result.possibleDisease}</p>
             <p className="mt-1 text-sm text-[#334155]">{result.summary}</p>
             <p className="mt-2 text-xs text-[#64748B]">{result.confidencePct}% preliminary AI confidence</p>
           </div>
@@ -395,11 +395,11 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             }`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                  <ShieldCheck className="h-4 w-4 text-[#00549E]" />
+                  <ShieldCheck className="h-4 w-4 text-[#1453B8]" />
                   {language === 'rw' ? 'Ubwumvikane bw\'ibisubizo' : language === 'fr' ? 'Accord des preuves' : 'Evidence agreement'}
                 </h3>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                  result.verificationStatus === 'partial' ? 'bg-[#EEF4FB] text-[#00549E]' : result.verificationStatus === 'conflicting' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#B91C1C]'
+                  result.verificationStatus === 'partial' ? 'bg-[#EEF4FB] text-[#1453B8]' : result.verificationStatus === 'conflicting' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#B91C1C]'
                 }`}>
                   {result.verificationStatus === 'partial'
                     ? (language === 'rw' ? 'Bihamye gake' : language === 'fr' ? 'Accord partiel' : 'Partly supported')
@@ -425,7 +425,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
               <ul className="mt-3 space-y-2 text-sm">
                 {result.referenceSources.map((source) => (
                   <li key={source.provider}>
-                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#00549E] underline underline-offset-2">{source.name}</a>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#1453B8] underline underline-offset-2">{source.name}</a>
                     <p className="mt-0.5 text-xs text-[#64748B]">{source.scope}</p>
                   </li>
                 ))}
@@ -436,7 +436,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                  <AlertTriangle className="h-4 w-4 text-[#00549E]" />
+                  <AlertTriangle className="h-4 w-4 text-[#1453B8]" />
                   {language === 'rw' ? 'Ibyegeranyo by\'ibyorezo by\'amatungo' : language === 'fr' ? 'Rapports de foyers animaux' : 'Livestock outbreak reports'}
                 </h3>
                 <span className={`rounded-full px-3 py-1 text-xs font-bold ${result.outbreakIntel.status === 'live' ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEF3C7] text-[#92400E]'}`}>
@@ -453,7 +453,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
                 <ul className="mt-3 space-y-2.5">
                   {result.outbreakIntel.events.slice(0, 4).map((event) => (
                     <li key={event.url}>
-                      <a href={event.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#00549E] underline underline-offset-2">{event.title}</a>
+                      <a href={event.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#1453B8] underline underline-offset-2">{event.title}</a>
                       <p className="mt-0.5 text-xs text-[#64748B]">
                         {[event.places.join(', '), event.diseases.join(', '), event.publishedAt.slice(0, 10), event.source].filter(Boolean).join(' · ')}
                       </p>
@@ -499,15 +499,15 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
                   <li key={index} className="rounded-xl border border-[#E2E8F0] bg-white p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-sm font-bold text-[#0F172A]"><span className="mr-1.5 text-[#64748B] tabular-nums">{index + 1}.</span>{item.condition}</span>
-                      <span className="text-xs font-semibold text-[#4EA685] tabular-nums">{item.likelihoodPct}%</span>
+                      <span className="text-xs font-semibold text-[#1453B8] tabular-nums">{item.likelihoodPct}%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                      <div className="h-full rounded-full bg-[#4EA685]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
+                      <div className="h-full rounded-full bg-[#1453B8]" style={{ width: `${Math.max(2, Math.min(100, item.likelihoodPct))}%` }} />
                     </div>
                     <dl className="mt-2 space-y-1 text-xs leading-relaxed">
                       {item.supportingEvidence ? <div><dt className="inline font-semibold text-[#166534]">{language === 'rw' ? 'Ibibishyigikira' : language === 'fr' ? 'Arguments pour' : 'Supporting findings'}: </dt><dd className="inline text-[#334155]">{item.supportingEvidence}</dd></div> : null}
                       {item.contradictingEvidence ? <div><dt className="inline font-semibold text-[#B45309]">{language === 'rw' ? 'Ibibitera gushidikanya' : language === 'fr' ? 'Arguments contre' : 'Findings against'}: </dt><dd className="inline text-[#334155]">{item.contradictingEvidence}</dd></div> : null}
-                      {item.recommendedNextCheck ? <div><dt className="inline font-semibold text-[#00549E]">{language === 'rw' ? 'Igisubizo gikurikira' : language === 'fr' ? 'Vérification suivante' : 'Next check'}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div> : null}
+                      {item.recommendedNextCheck ? <div><dt className="inline font-semibold text-[#1453B8]">{language === 'rw' ? 'Igisubizo gikurikira' : language === 'fr' ? 'Vérification suivante' : 'Next check'}: </dt><dd className="inline text-[#334155]">{item.recommendedNextCheck}</dd></div> : null}
                     </dl>
                   </li>
                 ))}
@@ -522,7 +522,7 @@ export function AnimalHealthView({ language, district, currentUserName, effectiv
             { title: t.warning, items: result.warningSigns, icon: AlertTriangle },
           ].map((group) => (
             <div key={group.title} className="space-y-2">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"><group.icon className="h-4 w-4 text-[#00549E]" />{group.title}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]"><group.icon className="h-4 w-4 text-[#1453B8]" />{group.title}</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-[#475569]">{group.items.map((item, index) => <li key={index}>{item}</li>)}</ul>
             </div>
           ))}
