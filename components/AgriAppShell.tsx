@@ -15,6 +15,7 @@ import type {
   UserRole,
 } from '@/lib/types';
 import { TopHeader } from './TopHeader';
+import { DiagnosisChoice } from './DiagnosisChoice';
 import { MobileBottomNav } from './MobileBottomNav';
 import { LoginPortalView } from './LoginPortalView';
 import { NextNextWizard } from './NextNextWizard';
@@ -37,6 +38,7 @@ export function AgriAppShell() {
   const [role, setRole] = useState<UserRole>('farmer');
   const [language, setLanguage] = useState<Language>('rw');
   const [activeSection, setActiveSection] = useState<AppSection>('wizard');
+  const [diagnosisDomain, setDiagnosisDomain] = useState<'crop' | 'animal' | null>(null);
   const [wizardStep, setWizardStep] = useState<1 | 2 | 3 | 4>(1);
   const [lowDataMode, setLowDataMode] = useState(false);
   const [selectedCrop, setSelectedCrop] = useState<CropId>('potatoes');
@@ -275,11 +277,13 @@ export function AgriAppShell() {
   const handleSelectSection = (section: AppSection) => {
     setIsAuthenticated(true);
     setActiveSection(section);
+    if (section === 'wizard') setDiagnosisDomain(null);
   };
 
   const handleStartNewWizard = () => {
     setIsAuthenticated(true);
     setActiveSection('wizard');
+    setDiagnosisDomain(null);
     setWizardStep(1);
   };
 
@@ -287,6 +291,7 @@ export function AgriAppShell() {
     setRole(selectedRole);
     setActiveUserName(fullName);
     setIsAuthenticated(true);
+    setDiagnosisDomain(null);
     setActiveSection(selectedRole === 'agronome' ? 'cases' : 'wizard');
     if (selectedRole === 'farmer' || selectedRole === 'umworozi') setWizardStep(1);
   };
@@ -336,7 +341,11 @@ export function AgriAppShell() {
               <AgroVetWorkspace name={activeUserName} />
             )}
 
-            {activeSection === 'wizard' && role === 'umworozi' && (
+            {activeSection === 'wizard' && diagnosisDomain === null && role !== 'agronome' && (
+              <DiagnosisChoice language={language} onChoose={setDiagnosisDomain} />
+            )}
+
+            {activeSection === 'wizard' && diagnosisDomain === 'animal' && role !== 'agronome' && (
               <AnimalHealthView
                 language={language}
                 district={selectedDistrict}
@@ -345,7 +354,7 @@ export function AgriAppShell() {
               />
             )}
 
-            {activeSection === 'wizard' && role !== 'umworozi' && role !== 'agronome' && !agroVetApprovalPending && (
+            {activeSection === 'wizard' && diagnosisDomain === 'crop' && role !== 'agronome' && !agroVetApprovalPending && (
               <NextNextWizard
                 dict={dict}
                 language={language}
