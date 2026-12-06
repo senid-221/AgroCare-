@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Activity, ClipboardCheck, Clock3, RefreshCw, Sprout } from 'lucide-react';
+import { Activity, ClipboardCheck, Clock3, RefreshCw, Wheat } from 'lucide-react';
 
 type Payload = {
   summary: { total: string; pending: string; verified: string; escalated: string };
@@ -53,7 +53,7 @@ export function AgronomistDashboard({ name }: { name: string }) {
     finally { setReviewingId(''); }
   };
   const cards = [
-    { label: 'Imanza z’imyaka', value: data?.summary.total ?? '—', icon: Sprout },
+    { label: 'Imanza z’imyaka', value: data?.summary.total ?? '—', icon: Wheat },
     { label: 'Zitegereje isuzuma', value: data?.summary.pending ?? '—', icon: Clock3 },
     { label: 'Zemejwe', value: data?.summary.verified ?? '—', icon: ClipboardCheck },
     { label: 'Zoherejwe kuri RAB', value: data?.summary.escalated ?? '—', icon: Activity },
