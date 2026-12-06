@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { ArrowRight, FlaskConical, ShieldCheck, Stethoscope, BookOpen, FileSearch } from 'lucide-react';
+import { ArrowRight, FlaskConical, ShieldCheck, Stethoscope, BookOpen, FileSearch } from '@/lib/icons';
 import { getAdminSession } from '@/lib/auth-server';
 
 export const dynamic = 'force-dynamic';
