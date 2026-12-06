@@ -2,7 +2,7 @@ export type Language = 'rw' | 'en' | 'fr';
 
 export type UserRole = 'farmer' | 'agronome' | 'umworozi';
 
-export type AppSection = 'wizard' | 'cases' | 'yield';
+export type AppSection = 'wizard' | 'cases' | 'yield' | 'guide';
 
 export type CropId =
   | 'beans'
