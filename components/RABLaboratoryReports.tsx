@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ExternalLink, FileText, FlaskConical, Leaf, PawPrint, Search } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileText, FlaskConical, Leaf, PawPrint, Search } from '@/lib/icons';
 import { useMemo, useState } from 'react';
 
 type Report = { title: string; year: string; category: 'Livestock laboratory' | 'Crop and soil laboratory' | 'General RAB report'; description: string; url: string; format: string };
