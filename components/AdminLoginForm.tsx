@@ -12,7 +12,7 @@ import {
   LockKeyhole,
   Mail,
   ShieldCheck,
-} from 'lucide-react';
+} from '@/lib/icons';
 import styles from './AdminLoginForm.module.css';
 
 export function AdminLoginForm() {
