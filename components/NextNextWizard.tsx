@@ -23,7 +23,7 @@ import {
   SunMedium,
   Undo2,
   Upload,
-} from 'lucide-react';
+} from '@/lib/icons';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   RWANDA_DISTRICTS,
