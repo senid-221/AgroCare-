@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import type { Dictionary } from '@/lib/i18n';
 import type { UserRole } from '@/lib/types';
-import { AgroCareOnboarding } from './AgroCareOnboarding';
 
 interface LoginPortalViewProps {
   dict: Dictionary;
@@ -12,14 +11,6 @@ interface LoginPortalViewProps {
   onChangeRole: (role: UserRole) => void;
   onChangeDistrict: (district: string) => void;
   onSignIn: (selectedRole: UserRole, identifier: string, fullName: string) => void;
-}
-
-interface OnboardingState {
-  mode: 'signup';
-  name: string;
-  role: UserRole;
-  identifier: string;
-  district?: string;
 }
 
 const INPUT_CLASS = 'min-h-12 w-full rounded-2xl border border-[#D2DCEB] bg-[#F7F9FC] px-4 text-[15px] text-[#0B0E14] outline-none transition placeholder:text-[#778397] focus:border-[#1453B8] focus:ring-2 focus:ring-[#1453B8]/15';
@@ -51,7 +42,6 @@ export function LoginPortalView({
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [noticeMessage, setNoticeMessage] = useState('');
-  const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
   const [professionalType, setProfessionalType] = useState<'agronomist' | 'veterinarian'>('agronomist');
   const [qualification, setQualification] = useState('');
   const [institution, setInstitution] = useState('');
@@ -95,16 +85,6 @@ export function LoginPortalView({
       }
       if (data.approvalPending) {
         setNoticeMessage('Konti yawe ya AgroVet iracyasuzumwa na Admin. Uzabona dashboard yawe nyuma yo kwemezwa.');
-        return;
-      }
-      if (data.onboardingRequired) {
-        setOnboarding({
-          mode: 'signup',
-          name: data.user.fullName,
-          role: data.user.role,
-          identifier: data.user.identifier,
-          district: data.user.district,
-        });
         return;
       }
       if (data.user.district) onChangeDistrict(data.user.district);
@@ -182,13 +162,8 @@ export function LoginPortalView({
         setAuthMode('signin');
         return;
       }
-      setOnboarding({
-        mode: 'signup',
-        name: data.user.fullName,
-        role: data.user.role,
-        identifier: data.user.identifier,
-        district: data.user.district,
-      });
+      if (data.user.district) onChangeDistrict(data.user.district);
+      onSignIn(data.user.role, data.user.identifier, data.user.fullName);
     } catch {
       setErrorMessage('Registration failed. Check your connection and try again.');
     }
@@ -308,17 +283,6 @@ export function LoginPortalView({
         </div>
       </main>
 
-      {onboarding && (
-        <AgroCareOnboarding
-          role={onboarding.role}
-          initialDistrict={onboarding.district || ''}
-          onComplete={() => {
-            if (onboarding.district) onChangeDistrict(onboarding.district);
-            onSignIn(onboarding.role, onboarding.identifier, onboarding.name);
-            setOnboarding(null);
-          }}
-        />
-      )}
     </>
   );
 }
