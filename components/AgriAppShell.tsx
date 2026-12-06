@@ -16,6 +16,7 @@ import type {
 } from '@/lib/types';
 import { TopHeader } from './TopHeader';
 import { DiagnosisChoice } from './DiagnosisChoice';
+import { FieldGuideView } from './FieldGuideView';
 import { MobileBottomNav } from './MobileBottomNav';
 import { LoginPortalView } from './LoginPortalView';
 import { NextNextWizard } from './NextNextWizard';
@@ -378,6 +379,10 @@ export function AgriAppShell() {
                 onSyncAll={handleSyncAll}
                 onUpdateReview={handleUpdateReview}
               />
+            )}
+
+            {activeSection === 'guide' && role !== 'agronome' && (
+              <FieldGuideView language={language} onStartCheck={handleStartNewWizard} />
             )}
 
             {activeSection === 'yield' && role !== 'agronome' && (
