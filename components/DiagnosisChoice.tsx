@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, PawPrint, Wheat } from 'lucide-react';
+import { ArrowRight, PawPrint, Wheat } from '@/lib/icons';
 import type { Language } from '@/lib/types';
 
 interface DiagnosisChoiceProps {
