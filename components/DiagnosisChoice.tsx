@@ -51,8 +51,8 @@ export function DiagnosisChoice({ language, onChoose }: DiagnosisChoiceProps) {
   return (
     <section className="mx-auto w-full max-w-3xl space-y-5 sm:space-y-7">
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4E8A68]">{t.eyebrow}</p>
-        <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#163B2B] sm:text-3xl">{t.title}</h1>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#1453B8]">{t.eyebrow}</p>
+        <h1 className="text-2xl font-bold leading-tight tracking-tight text-[#0B0E14] sm:text-3xl">{t.title}</h1>
         <p className="max-w-2xl text-sm leading-6 text-[#526174] sm:text-base">{t.subtitle}</p>
       </div>
 
@@ -60,33 +60,33 @@ export function DiagnosisChoice({ language, onChoose }: DiagnosisChoiceProps) {
         <button
           type="button"
           onClick={() => onChoose('crop')}
-          className="group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#D7E6DB] bg-white p-5 text-left shadow-sm transition hover:border-[#4E8A68] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#276749] active:scale-[0.99] sm:min-h-[190px] sm:p-6"
+          className="group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#D2DCEB] bg-white p-5 text-left shadow-sm transition hover:border-[#1453B8] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] active:scale-[0.99] sm:min-h-[190px] sm:p-6"
         >
-          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F4EB] text-[#276749]">
+          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6EFFC] text-[#1453B8]">
             <Sprout className="h-6 w-6" strokeWidth={1.9} />
           </span>
-          <span className="flex w-full items-center justify-between gap-3 text-lg font-bold text-[#163B2B]">
+          <span className="flex w-full items-center justify-between gap-3 text-lg font-bold text-[#0B0E14]">
             {t.crop}
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#4E8A68] transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#1453B8] transition-transform group-hover:translate-x-1" />
           </span>
-          <span className="mt-1 text-sm leading-5 text-[#64748B]">{t.cropDescription}</span>
-          <span className="mt-4 text-sm font-semibold text-[#276749]">{t.action}</span>
+          <span className="mt-1 text-sm leading-5 text-[#3D4756]">{t.cropDescription}</span>
+          <span className="mt-4 text-sm font-semibold text-[#1453B8]">{t.action}</span>
         </button>
 
         <button
           type="button"
           onClick={() => onChoose('animal')}
-          className="group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#D7E6DB] bg-white p-5 text-left shadow-sm transition hover:border-[#4E8A68] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#276749] active:scale-[0.99] sm:min-h-[190px] sm:p-6"
+          className="group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#D2DCEB] bg-white p-5 text-left shadow-sm transition hover:border-[#1453B8] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] active:scale-[0.99] sm:min-h-[190px] sm:p-6"
         >
-          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2E8] text-[#526B36]">
+          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6EFFC] text-[#0E3E8C]">
             <PawPrint className="h-6 w-6" strokeWidth={1.9} />
           </span>
-          <span className="flex w-full items-center justify-between gap-3 text-lg font-bold text-[#163B2B]">
+          <span className="flex w-full items-center justify-between gap-3 text-lg font-bold text-[#0B0E14]">
             {t.animal}
-            <ArrowRight className="h-5 w-5 shrink-0 text-[#4E8A68] transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-5 w-5 shrink-0 text-[#1453B8] transition-transform group-hover:translate-x-1" />
           </span>
-          <span className="mt-1 text-sm leading-5 text-[#64748B]">{t.animalDescription}</span>
-          <span className="mt-4 text-sm font-semibold text-[#276749]">{t.action}</span>
+          <span className="mt-1 text-sm leading-5 text-[#3D4756]">{t.animalDescription}</span>
+          <span className="mt-4 text-sm font-semibold text-[#1453B8]">{t.action}</span>
         </button>
       </div>
 
