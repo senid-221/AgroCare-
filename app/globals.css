@@ -353,3 +353,85 @@
     padding: 0.4rem 1rem 0.1rem;
   }
 }
+
+
+/* Mobile authentication: keep both modes inside the viewport and let long
+   registration forms scroll naturally instead of squeezing into half a column. */
+@media (max-width: 768px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .agro-auth {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    padding: 0 0 1rem;
+    background: linear-gradient(145deg, #4ea685 0%, #57b894 100%);
+  }
+
+  .agro-auth::before,
+  .agro-auth.is-sign-in::before,
+  .agro-auth.is-sign-up::before {
+    display: none;
+    content: none;
+  }
+
+  .agro-auth-content,
+  .agro-auth-forms,
+  .agro-auth-col,
+  .agro-auth-form-wrapper,
+  .agro-auth-form {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .agro-auth-forms {
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-left)) 1rem;
+  }
+
+  .agro-auth-form-wrapper {
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .agro-auth-form {
+    overflow-wrap: anywhere;
+    border-radius: 1.25rem;
+  }
+
+  .agro-auth-form input,
+  .agro-auth-form select,
+  .agro-auth-form button {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .agro-auth-form [role="group"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .agro-auth-form [role="group"] button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .agro-login-footer {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+  }
+
+  .agro-auth {
+    padding-bottom: 0.5rem;
+  }
+}
