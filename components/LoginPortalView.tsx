@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from '@/lib/icons';
 import type { Dictionary } from '@/lib/i18n';
 import type { UserRole } from '@/lib/types';
 
