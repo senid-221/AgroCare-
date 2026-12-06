@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight, PawPrint, Sprout } from 'lucide-react';
+import { ArrowRight, PawPrint, Wheat } from 'lucide-react';
 import type { Language } from '@/lib/types';
 
 interface DiagnosisChoiceProps {
@@ -63,7 +63,7 @@ export function DiagnosisChoice({ language, onChoose }: DiagnosisChoiceProps) {
           className="group flex min-h-[168px] w-full flex-col items-start rounded-2xl border border-[#D2DCEB] bg-white p-5 text-left shadow-sm transition hover:border-[#1453B8] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1453B8] active:scale-[0.99] sm:min-h-[190px] sm:p-6"
         >
           <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6EFFC] text-[#1453B8]">
-            <Sprout className="h-6 w-6" strokeWidth={1.9} />
+            <Wheat className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
           </span>
           <span className="flex w-full items-center justify-between gap-3 text-lg font-bold text-[#0B0E14]">
             {t.crop}
