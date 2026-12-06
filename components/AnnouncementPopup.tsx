@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Megaphone, Sprout, X } from 'lucide-react';
+import { ArrowUpRight, Megaphone, Sprout, X } from '@/lib/icons';
 import type { Language } from '@/lib/types';
 import type { Announcement } from '@/lib/announcements';
 

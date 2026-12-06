@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ClipboardList, Clock3, RefreshCw, Stethoscope, Save } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Clock3, RefreshCw, Stethoscope, Save } from '@/lib/icons';
 
 type Payload = {
   summary: { total: string; urgent: string; today: string };

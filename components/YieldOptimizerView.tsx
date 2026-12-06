@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Loader2, Sparkles, TrendingUp } from 'lucide-react';
+import { Loader2, Sparkles, TrendingUp } from '@/lib/icons';
 import {
   CROPS,
   RWANDA_DISTRICTS,

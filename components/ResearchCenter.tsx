@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen, CheckCircle2, ClipboardList, ExternalLink, FileText, FlaskConical,
   Loader2, Plus, RefreshCw, Users, Wheat, PawPrint, ShieldCheck, X,
-} from 'lucide-react';
+} from '@/lib/icons';
 
 type Project = { id: string; title: string; researchArea: 'crop' | 'livestock' | 'cross_cutting'; focus: string; objective: string; status: string; leadOrganization: string; createdAt: string };
 type Member = { id: string; projectId: string; fullName: string; institution: string; expertise: string; email: string | null; role: string; status: string };

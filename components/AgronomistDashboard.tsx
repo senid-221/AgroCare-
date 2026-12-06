@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Activity, ClipboardCheck, Clock3, RefreshCw, Wheat } from 'lucide-react';
+import { Activity, ClipboardCheck, Clock3, RefreshCw, Wheat } from '@/lib/icons';
 
 type Payload = {
   summary: { total: string; pending: string; verified: string; escalated: string };

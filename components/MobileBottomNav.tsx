@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Stethoscope, ClipboardList, TrendingUp } from 'lucide-react';
+import { Stethoscope, ClipboardList, TrendingUp } from '@/lib/icons';
 import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 

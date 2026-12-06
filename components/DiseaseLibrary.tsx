@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, Search, ShieldAlert, Stethoscope, Wheat, PawPrint, Pill, ShieldCheck, Plus, Trash2, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Search, ShieldAlert, Stethoscope, Wheat, PawPrint, Pill, ShieldCheck, Plus, Trash2, RefreshCw } from '@/lib/icons';
 
 type Disease = {
   id: string; category: 'crop' | 'livestock'; name: string; scientificName?: string | null;

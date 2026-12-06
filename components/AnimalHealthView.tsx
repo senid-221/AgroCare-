@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Activity, AlertTriangle, ArrowRight, Camera, CheckCircle2, HeartPulse, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Camera, CheckCircle2, HeartPulse, Loader2, ShieldAlert, ShieldCheck } from '@/lib/icons';
 import { compressImageForLowBandwidth } from '@/lib/image-compress';
 import { AiFollowUpChat } from './AiFollowUpChat';
 import type { Language } from '@/lib/types';

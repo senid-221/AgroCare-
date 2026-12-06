@@ -11,7 +11,7 @@ import {
   Search,
   ShieldAlert,
   Terminal,
-} from 'lucide-react';
+} from '@/lib/icons';
 import { exportCasesToCsv, getCropById, localize } from '@/lib/agronomy-engine';
 import type { Dictionary } from '@/lib/i18n';
 import type { CaseStatus, FieldCase, Language, UserRole } from '@/lib/types';
