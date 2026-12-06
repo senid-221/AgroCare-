@@ -37,6 +37,7 @@ export function TopHeader({
         { id: 'wizard', label: dict.nav.wizard },
         { id: 'cases', label: dict.nav.cases },
         { id: 'yield', label: dict.nav.yield },
+        { id: 'guide', label: language === 'rw' ? 'Inama z’ubuhinzi' : language === 'fr' ? 'Guide pratique' : 'Field Guide' },
       ];
 
   return (
