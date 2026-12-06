@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, FileText, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
+import { CheckCircle2, FileText, RefreshCw, ShieldCheck, XCircle } from '@/lib/icons';
 
 type Application = {
   id: string; fullName: string; identifier: string; professionalType: 'agronomist' | 'veterinarian';
