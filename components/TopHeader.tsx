@@ -40,23 +40,21 @@ export function TopHeader({
       ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#00427D] bg-[#00549E] text-white shadow-xs">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2 sm:gap-6 sm:px-6 sm:py-3">
-        {/* Zone 1: Single-element brand wordmark */}
+    <header className="sticky top-0 z-30 w-full max-w-full overflow-x-clip border-b border-[#00427D] bg-[#00549E] text-white shadow-xs">
+      <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 px-3.5 py-2 sm:gap-6 sm:px-6 sm:py-3">
         <button
           type="button"
           onClick={() => (isAuthenticated ? onSelectSection('wizard') : onOpenLogin())}
-          className="inline-flex min-h-[44px] items-center gap-2 text-left text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0 sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex min-h-[44px] min-w-0 max-w-[calc(100%-150px)] shrink items-center gap-2 overflow-hidden text-left text-base font-bold tracking-tight text-white sm:gap-2.5 sm:text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <img
             src="/pwa-192x192.png"
             alt="AgroCare logo"
             className="h-9 w-9 shrink-0 rounded-full object-contain bg-white p-0.5 shadow-2xs sm:h-10 sm:w-10"
           />
-          <span>{dict.brand}</span>
+          <span className="truncate">{dict.brand}</span>
         </button>
 
-        {/* Zone 2: 4 concise single-line navigation links */}
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
           {navItems.map((item) => {
             const isActive = isAuthenticated && activeSection === item.id;
@@ -77,8 +75,7 @@ export function TopHeader({
           })}
         </nav>
 
-        {/* Zone 3: Fluid trilingual button + desktop primary CTA + logout when authenticated */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
           <LanguageSwitcher
             language={language}
             onChangeLanguage={onChangeLanguage}
@@ -86,7 +83,6 @@ export function TopHeader({
             layoutId="header-trilingual-pill"
           />
 
-          {/* Sign-in lives in the portal itself, so the header only carries the in-app CTA. */}
           {isAuthenticated && (
             <button
               type="button"
