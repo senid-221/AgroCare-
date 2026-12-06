@@ -301,7 +301,7 @@ export function AgriAppShell() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F8FC] text-[#0F172A]">
+    <div className="flex min-h-screen flex-col bg-cream text-ink">
       <TopHeader
         dict={dict}
         role={role}
@@ -327,7 +327,7 @@ export function AgriAppShell() {
         </main>
       ) : (
         <>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-6 sm:px-6 sm:py-8 md:pb-12">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12">
             {(role === 'agronome' || agroVetApprovalPending) && (
               <AgroVetWorkspace name={activeUserName} />
             )}
@@ -414,7 +414,7 @@ export function AgriAppShell() {
 
 
       <footer
-        className={`border-t border-[#E2E8F0] bg-white/80 px-4 py-3 text-center text-xs text-[#4C5A67] sm:px-6 ${
+        className={`border-t border-[#D2DCEB] bg-white/80 px-4 py-3 text-center text-xs text-[#3D4756] sm:px-6 ${
           isAuthenticated ? 'pb-[72px] md:pb-3' : 'agro-login-footer'
         }`}
       >
