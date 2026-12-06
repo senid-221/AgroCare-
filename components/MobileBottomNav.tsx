@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Stethoscope, ClipboardList, TrendingUp } from 'lucide-react';
+import { Stethoscope, ClipboardList, TrendingUp, BookOpen } from 'lucide-react';
 import type { AppSection, Language, UserRole } from '@/lib/types';
 import type { Dictionary } from '@/lib/i18n';
 
@@ -32,12 +32,13 @@ export function MobileBottomNav({
         { id: 'wizard', label: dict.nav.wizard, Icon: Stethoscope },
         { id: 'cases', label: dict.nav.cases, Icon: ClipboardList },
         { id: 'yield', label: dict.nav.yield, Icon: TrendingUp },
+        { id: 'guide', label: language === 'rw' ? 'Inama' : language === 'fr' ? 'Guide' : 'Guide', Icon: BookOpen },
       ];
 
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 border-t border-[#D2DCEB] bg-white/95 backdrop-blur-md md:hidden`}
+      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-4 border-t border-[#D2DCEB] bg-white/95 backdrop-blur-md md:hidden`}
     >
       {items.map(({ id, label, Icon }) => {
         const isActive = activeSection === id;
