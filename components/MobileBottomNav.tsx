@@ -37,7 +37,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 border-t border-[#E2E8F0] bg-white/95 backdrop-blur-md md:hidden`}
+      className={`fixed bottom-0 left-0 right-0 z-40 grid h-[60px] grid-cols-3 border-t border-[#D2DCEB] bg-white/95 backdrop-blur-md md:hidden`}
     >
       {items.map(({ id, label, Icon }) => {
         const isActive = activeSection === id;
@@ -47,7 +47,7 @@ export function MobileBottomNav({
             type="button"
             onClick={() => onSelectSection(id)}
             className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold leading-tight transition-colors ${
-              isActive ? 'text-[#00549E]' : 'text-[#4C5A67]'
+              isActive ? 'text-[#1453B8]' : 'text-[#3D4756]'
             }`}
           >
             <Icon className="h-5 w-5" strokeWidth={isActive ? 2.15 : 1.85} />
