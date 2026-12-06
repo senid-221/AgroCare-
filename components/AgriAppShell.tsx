@@ -341,11 +341,11 @@ export function AgriAppShell() {
               <AgroVetWorkspace name={activeUserName} />
             )}
 
-            {activeSection === 'wizard' && diagnosisDomain === null && role !== 'agronome' && (
+            {activeSection === 'wizard' && diagnosisDomain === null && role === 'farmer' && (
               <DiagnosisChoice language={language} onChoose={setDiagnosisDomain} />
             )}
 
-            {activeSection === 'wizard' && diagnosisDomain === 'animal' && role !== 'agronome' && (
+            {activeSection === 'wizard' && (diagnosisDomain === 'animal' || role === 'umworozi') && role !== 'agronome' && (
               <AnimalHealthView
                 language={language}
                 district={selectedDistrict}
