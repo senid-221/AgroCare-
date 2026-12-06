@@ -126,6 +126,13 @@ export function LoginPortalView({
       setErrorMessage('AgroVet: uzuza umwuga, impamyabumenyi n’ishuri, wongereho icyemezo cyawe (PDF/JPG/PNG).');
       return;
     }
+    if (role === 'agronome') {
+      const years = Number(experienceYears);
+      if (!Number.isInteger(years) || years < 0 || years > 60) {
+        setErrorMessage('Andika imyaka y’uburambe iri hagati ya 0 na 60.');
+        return;
+      }
+    }
     if (proofFile && proofFile.size > 4 * 1024 * 1024) {
       setErrorMessage('Icyemezo nt kigomba kurenza 4 MB.');
       return;
