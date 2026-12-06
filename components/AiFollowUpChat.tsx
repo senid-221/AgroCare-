@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { ArrowUp, Loader2, MessageCircleQuestion } from 'lucide-react';
+import { ArrowUp, Loader2, MessageCircleQuestion } from '@/lib/icons';
 import type { Language } from '@/lib/types';
 
 type Turn = { role: 'user' | 'assistant'; content: string };
