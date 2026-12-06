@@ -253,7 +253,7 @@ export function AgroCareOnboarding({ role, initialDistrict, onComplete }: Props)
             {wantsAgroCare === false && <textarea className={reasonClass} value={wantsReason} onChange={(e) => setWantsReason(e.target.value)} placeholder="Sobanura impamvu..." />}
           </section>
 
-          <section hidden={step !== 4} className="border-t border-[#E2E8F0] pt-5">
+          <section className="border-t border-[#E2E8F0] pt-5">
             <h3 className="text-base font-bold text-[#00549E]">6. Ese AgroCare uyiziho iki?</h3>
             <p className="mt-1 text-sm text-[#475569]">Hitamo ibyo uziho byose.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
