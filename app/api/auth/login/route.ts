@@ -35,14 +35,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ user, onboardingRequired: false, approvalPending: true }, { headers: NO_STORE });
     }
     if (row.registration_status === 'pending_onboarding') {
-      // Never promote an account during login. Only the profile endpoint may mark
-      // it registered, after the complete onboarding profile has been persisted.
-      await createOnboardingSession(user);
-      return NextResponse.json({ user, onboardingRequired: true, approvalPending: false }, { headers: NO_STORE });
+      // Legacy farmer accounts are activated without forcing the retired onboarding form.
+      await query("UPDATE users SET registration_status = 'registered' WHERE id = $1", [user.id]);
     }
-    if (row.registration_status !== 'registered') {
-      await createOnboardingSession(user);
-      return NextResponse.json({ user, onboardingRequired: true, approvalPending: false }, { headers: NO_STORE });
+    if (row.registration_status !== 'registered' && row.registration_status !== 'pending_onboarding') {
+      return NextResponse.json({ error: 'Your account is not active. Please contact AgroCare support.' }, { status: 403, headers: NO_STORE });
     }
     await createSession(user);
     await query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [user.id]);
