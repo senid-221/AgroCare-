@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { AgronomistDashboard } from './AgronomistDashboard';
 import { VeterinarianDashboard } from './VeterinarianDashboard';
-import { Clock3, ShieldCheck, XCircle } from 'lucide-react';
+import { Clock3, ShieldCheck, XCircle } from '@/lib/icons';
 
 type Identity = { status: 'approved' | 'pending' | 'rejected'; professionalType: 'agronomist' | 'veterinarian'; reviewerNote?: string | null };
 
